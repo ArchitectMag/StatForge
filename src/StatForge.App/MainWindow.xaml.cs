@@ -287,7 +287,7 @@ public partial class MainWindow : Window
         }
 
         g.Columns.Add(Text(Loc.T("Name", "Ad"), nameof(VariableRow.Name), 110));
-        g.Columns.Add(DialogColumn(Loc.T("Type", "Tür"), nameof(VariableRow.TypeText), 100, OpenTypeDialog));
+        g.Columns.Add(DialogColumn(Loc.T("Type", "Tip"), nameof(VariableRow.TypeText), 100, OpenTypeDialog));
         g.Columns.Add(Text(Loc.T("Width", "Genişlik"), nameof(VariableRow.Width), 60, true));
         g.Columns.Add(Text(Loc.T("Decimals", "Ondalık"), nameof(VariableRow.Decimals), 60, true));
         g.Columns.Add(Text(Loc.T("Label", "Etiket"), nameof(VariableRow.Label), 200));

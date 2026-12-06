@@ -90,7 +90,7 @@ public static class DialogDefinitions
                 Sub("ORDER=ANALYSIS"));
         });
 
-        yield return new DialogDef(Cmd.AnalyzeDescriptives, "Descriptives", "Betimsel İstatistikler",
+        yield return new DialogDef(Cmd.AnalyzeDescriptives, "Descriptives", "Tanımlayıcılar",
         [
             new VarBox("vars", "Variable(s)", "Değişken(ler)", NumericOnly: true, Min: 1),
             new Check("save", "Save standardized values as variables", "Standartlaştırılmış değerleri değişken olarak kaydet"),
@@ -109,7 +109,7 @@ public static class DialogDefinitions
             Sub("STATISTICS=" + Words(v, ("mean", "MEAN"), ("sum", "SUM"), ("stddev", "STDDEV"), ("variance", "VARIANCE"), ("range", "RANGE"),
                 ("min", "MIN"), ("max", "MAX"), ("semean", "SEMEAN"), ("kurt", "KURTOSIS"), ("skew", "SKEWNESS")))));
 
-        yield return new DialogDef(Cmd.AnalyzeExplore, "Explore", "Keşfet",
+        yield return new DialogDef(Cmd.AnalyzeExplore, "Explore", "Araştır",
         [
             new VarBox("dep", "Dependent List", "Bağımlı Liste", NumericOnly: true, Min: 1),
             new VarBox("factor", "Factor List", "Faktör Listesi"),
@@ -117,7 +117,7 @@ public static class DialogDefinitions
             new Radio("display", "Display", "Görüntüle", [new("BOTH", "Both", "Her ikisi"), new("STATS", "Statistics", "İstatistikler"), new("PLOTS", "Plots", "Grafikler")], "BOTH"),
             new Sub("Statistics...", "İstatistikler...",
             [
-                new Check("desc", "Descriptives", "Betimsel", true),
+                new Check("desc", "Descriptives", "Tanımlayıcılar", true),
                 new Field("ci", "Confidence Interval for Mean", "Ortalama için Güven Aralığı", "95", Width: 50),
                 new Check("outliers", "Outliers", "Uç değerler"),
                 new Check("pctl", "Percentiles", "Yüzdelikler"),
@@ -125,7 +125,7 @@ public static class DialogDefinitions
             new Sub("Plots...", "Grafikler...",
             [
                 new Radio("box", "Boxplots", "Kutu Grafikleri", [new("GROUPS", "Factor levels together", "Faktör düzeyleri birlikte"), new("VARIABLES", "Dependents together", "Bağımlılar birlikte"), new("NONE", "None", "Hiçbiri")], "GROUPS"),
-                new Group("Descriptive", "Betimsel", [new Check("stem", "Stem-and-leaf", "Gövde-yaprak", true), new Check("hist", "Histogram", "Histogram")]),
+                new Group("Descriptive", "Tanımlayıcı", [new Check("stem", "Stem-and-leaf", "Gövde-yaprak", true), new Check("hist", "Histogram", "Histogram")]),
                 new Check("npplot", "Normality plots with tests", "Testlerle normallik grafikleri"),
             ]),
         ], v =>
@@ -206,14 +206,14 @@ public static class DialogDefinitions
             return Join($"MEANS TABLES={v.VarText("dep")}{by}", Sub($"CELLS={(cells == "" ? "MEAN COUNT STDDEV" : cells)}"));
         });
 
-        yield return new DialogDef(Cmd.AnalyzeOneSampleT, "One-Sample T Test", "Tek Örneklem T Testi",
+        yield return new DialogDef(Cmd.AnalyzeOneSampleT, "One-Sample T Test", "Bir-Örnek T Testi",
         [
             new VarBox("vars", "Test Variable(s)", "Test Değişken(ler)i", NumericOnly: true, Min: 1),
             new Field("testval", "Test Value", "Test Değeri", "0", Width: 70),
             CiOptions(),
         ], v => Join("T-TEST", Sub($"TESTVAL={Num(v.S("testval"), "0")}"), Sub($"MISSING={v.S("miss")}"), Sub($"VARIABLES={v.VarText("vars")}"), Sub($"CRITERIA=CI({Fraction(v.S("ci"))})")));
 
-        yield return new DialogDef(Cmd.AnalyzeIndependentT, "Independent-Samples T Test", "Bağımsız Örneklemler T Testi",
+        yield return new DialogDef(Cmd.AnalyzeIndependentT, "Independent-Samples T Test", "Bağımsız-Örnekler T Testi",
         [
             new VarBox("vars", "Test Variable(s)", "Test Değişken(ler)i", NumericOnly: true, Min: 1),
             new VarBox("group", "Grouping Variable", "Gruplama Değişkeni", Multi: false, Min: 1),
@@ -223,7 +223,7 @@ public static class DialogDefinitions
             Sub($"MISSING={v.S("miss")}"), Sub($"VARIABLES={v.VarText("vars")}"), Sub($"CRITERIA=CI({Fraction(v.S("ci"))})")))
         { Validate = GroupError };
 
-        yield return new DialogDef(Cmd.AnalyzePairedT, "Paired-Samples T Test", "Eşleştirilmiş Örneklemler T Testi",
+        yield return new DialogDef(Cmd.AnalyzePairedT, "Paired-Samples T Test", "Eşleştirilmiş-Örnekler T Testi",
         [
             new VarBox("v1", "Paired Variables: Variable1", "Eşleştirilmiş Değişkenler: Değişken1", NumericOnly: true, Min: 1),
             new VarBox("v2", "Paired Variables: Variable2", "Eşleştirilmiş Değişkenler: Değişken2", NumericOnly: true, Min: 1),
@@ -250,7 +250,7 @@ public static class DialogDefinitions
             [
                 new Group("Statistics", "İstatistikler",
                 [
-                    new Check("desc", "Descriptive", "Betimsel"), new Check("homog", "Homogeneity of variance test", "Varyans homojenliği testi"),
+                    new Check("desc", "Descriptive", "Tanımlayıcı"), new Check("homog", "Homogeneity of variance test", "Varyans homojenliği testi"),
                     new Check("bf", "Brown-Forsythe", "Brown-Forsythe"), new Check("welch", "Welch", "Welch"),
                 ]),
                 new Check("plot", "Means plot", "Ortalamalar grafiği"),
@@ -322,7 +322,7 @@ public static class DialogDefinitions
                 new Group("Regression Coefficients", "Regresyon Katsayıları", [new Check("coeff", "Estimates", "Tahminler", true), new Check("ci", "Confidence intervals", "Güven aralıkları")]),
                 new Check("fit", "Model fit", "Model uyumu", true),
                 new Check("change", "R squared change", "R kare değişimi"),
-                new Check("desc", "Descriptives", "Betimsel"),
+                new Check("desc", "Descriptives", "Tanımlayıcılar"),
                 new Check("collin", "Collinearity diagnostics", "Eşdoğrusallık tanılamaları"),
                 new Group("Residuals", "Artıklar", [new Check("durbin", "Durbin-Watson", "Durbin-Watson")]),
             ]),
@@ -413,13 +413,13 @@ public static class DialogDefinitions
             new Field("prop", "Test Proportion", "Test Oranı", "0.50", Width: 60),
         ], v => Join("NPAR TESTS", Sub($"BINOMIAL ({Num(v.S("prop"), "0.50")})={v.VarText("vars")}"), Sub("MISSING ANALYSIS")));
 
-        yield return new DialogDef(Cmd.AnalyzeNparKS, "One-Sample Kolmogorov-Smirnov Test", "Tek Örneklem Kolmogorov-Smirnov Testi",
+        yield return new DialogDef(Cmd.AnalyzeNparKS, "One-Sample Kolmogorov-Smirnov Test", "Bir-Örnek Kolmogorov-Smirnov Testi",
         [
             new VarBox("vars", "Test Variable List", "Test Değişkeni Listesi", NumericOnly: true, Min: 1),
             new Group("Test Distribution", "Test Dağılımı", [new Check("normal", "Normal", "Normal", true)]),
         ], v => Join("NPAR TESTS", Sub($"K-S(NORMAL)={v.VarText("vars")}"), Sub("MISSING ANALYSIS")));
 
-        yield return new DialogDef(Cmd.AnalyzeNpar2Ind, "Two-Independent-Samples Tests", "İki Bağımsız Örneklem Testleri",
+        yield return new DialogDef(Cmd.AnalyzeNpar2Ind, "Two-Independent-Samples Tests", "İki Bağımsız Örnek Testleri",
         [
             new VarBox("vars", "Test Variable List", "Test Değişkeni Listesi", NumericOnly: true, Min: 1),
             new VarBox("group", "Grouping Variable", "Gruplama Değişkeni", Multi: false, NumericOnly: true, Min: 1),
@@ -428,7 +428,7 @@ public static class DialogDefinitions
         ], v => Join("NPAR TESTS", Sub($"M-W= {v.VarText("vars")} BY {v.Var("group")}({Num(v.S("g1"), "1")} {Num(v.S("g2"), "2")})"), Sub("MISSING ANALYSIS")))
         { Validate = GroupError };
 
-        yield return new DialogDef(Cmd.AnalyzeNparKInd, "Tests for Several Independent Samples", "Birkaç Bağımsız Örneklem Testleri",
+        yield return new DialogDef(Cmd.AnalyzeNparKInd, "Tests for Several Independent Samples", "Birkaç Bağımsız Örnek Testleri",
         [
             new VarBox("vars", "Test Variable List", "Test Değişkeni Listesi", NumericOnly: true, Min: 1),
             new VarBox("group", "Grouping Variable", "Gruplama Değişkeni", Multi: false, NumericOnly: true, Min: 1),
@@ -437,7 +437,7 @@ public static class DialogDefinitions
         ], v => Join("NPAR TESTS", Sub($"K-W={v.VarText("vars")} BY {v.Var("group")}({Num(v.S("g1"), "1")} {Num(v.S("g2"), "1")})"), Sub("MISSING ANALYSIS")))
         { Validate = GroupError };
 
-        yield return new DialogDef(Cmd.AnalyzeNpar2Rel, "Two-Related-Samples Tests", "İki İlişkili Örneklem Testleri",
+        yield return new DialogDef(Cmd.AnalyzeNpar2Rel, "Two-Related-Samples Tests", "İki İlgili Örnek Testleri",
         [
             new VarBox("v1", "Test Pairs: Variable1", "Test Çiftleri: Değişken1", NumericOnly: true, Min: 1),
             new VarBox("v2", "Test Pairs: Variable2", "Test Çiftleri: Değişken2", NumericOnly: true, Min: 1),
@@ -449,7 +449,7 @@ public static class DialogDefinitions
         })
         { Validate = v => PairError(v) ?? (v.B("wilcoxon") || v.B("sign") ? null : Loc.T("Select a test type.", "Bir test türü seçin.")) };
 
-        yield return new DialogDef(Cmd.AnalyzeNparKRel, "Tests for Several Related Samples", "Birkaç İlişkili Örneklem Testleri",
+        yield return new DialogDef(Cmd.AnalyzeNparKRel, "Tests for Several Related Samples", "Birkaç İlgili Örnek Testleri",
         [
             new VarBox("vars", "Test Variables", "Test Değişkenleri", NumericOnly: true, Min: 2),
             new Group("Test Type", "Test Türü", [new Check("friedman", "Friedman", "Friedman", true)]),
@@ -463,7 +463,7 @@ public static class DialogDefinitions
             new Field("scale", "Scale label", "Ölçek etiketi", "", Width: 200),
             new Sub("Statistics...", "İstatistikler...",
             [
-                new Group("Descriptives for", "Betimsel", [new Check("item", "Item", "Madde"), new Check("scaleS", "Scale", "Ölçek"), new Check("deleted", "Scale if item deleted", "Madde silinirse ölçek")]),
+                new Group("Descriptives for", "Tanımlayıcılar", [new Check("item", "Item", "Madde"), new Check("scaleS", "Scale", "Ölçek"), new Check("deleted", "Scale if item deleted", "Madde silinirse ölçek")]),
             ]),
         ], v =>
         {

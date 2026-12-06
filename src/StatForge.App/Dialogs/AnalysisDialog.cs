@@ -461,7 +461,7 @@ public sealed class AnalysisDialog : Window
         string cmd = _def.Syntax(_values).Split(new[] { ' ', '\n', '.' }, StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? "";
         MessageBox.Show(this,
             Loc.T($"This dialog creates {cmd} command syntax.\n\nOK runs it; Paste writes it to the Syntax Editor, where it can be edited, saved as .sps and run later with Ctrl+R.\nReset restores the defaults. The dialog remembers your last selections.",
-                  $"Bu iletişim kutusu {cmd} komut söz dizimini oluşturur.\n\nTamam komutu çalıştırır; Yapıştır komutu Söz Dizimi Düzenleyicisine yazar, orada düzenlenip .sps olarak kaydedilebilir ve Ctrl+R ile çalıştırılabilir.\nSıfırla varsayılanlara döner. İletişim kutusu son seçimlerinizi hatırlar."),
+                  $"Bu iletişim kutusu {cmd} komut sözdizimini oluşturur.\n\nTamam komutu çalıştırır; Yapıştır komutu Sözdizimi Düzenleyicisine yazar, orada düzenlenip .sps olarak kaydedilebilir ve Ctrl+R ile çalıştırılabilir.\nSıfırla varsayılanlara döner. İletişim kutusu son seçimlerinizi hatırlar."),
             Loc.Help, MessageBoxButton.OK, MessageBoxImage.Information);
     }
 }

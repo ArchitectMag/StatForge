@@ -154,7 +154,7 @@ public static class HelpDialogs
             ShortcutScope.Global => Loc.T("All windows", "Tüm pencereler"),
             ShortcutScope.DataEditor => Loc.T("Data Editor", "Veri Düzenleyici"),
             ShortcutScope.Viewer => Loc.T("Viewer", "Görüntüleyici"),
-            ShortcutScope.Syntax => Loc.T("Syntax Editor", "Söz Dizimi Düzenleyicisi"),
+            ShortcutScope.Syntax => Loc.T("Syntax Editor", "Sözdizimi Düzenleyicisi"),
             _ => s.ToString(),
         };
         var rows = ShortcutMap.All.Select(s => new { Keys = s.GestureText, Window = Scope(s.Scope), Command = s.CommandId, Source = s.Source }).ToList<object>();
@@ -176,6 +176,6 @@ public static class HelpDialogs
     public static void ShowAbout(Window owner) =>
         MessageBox.Show(owner,
             Loc.T("StatForge\nStatistical analysis with SPSS-compatible menus, shortcuts, syntax and .sav files.\n\nStatForge is an independent program and is not affiliated with IBM. SPSS is a trademark of IBM Corporation.",
-                  "StatForge\nSPSS uyumlu menüler, kısayollar, söz dizimi ve .sav dosyalarıyla istatistiksel analiz.\n\nStatForge bağımsız bir programdır ve IBM ile bağlantılı değildir. SPSS, IBM Corporation'ın ticari markasıdır."),
+                  "StatForge\nSPSS uyumlu menüler, kısayollar, sözdizimi ve .sav dosyalarıyla istatistiksel analiz.\n\nStatForge bağımsız bir programdır ve IBM ile bağlantılı değildir. SPSS, IBM Corporation'ın ticari markasıdır."),
             Loc.T("About StatForge", "StatForge Hakkında"), MessageBoxButton.OK, MessageBoxImage.Information);
 }

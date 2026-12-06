@@ -115,7 +115,7 @@ public sealed class OutputWindow : Window
         edit.Items.Add(M("Clear Output", "Çıktıyı Temizle", ClearAll));
         var window = M("_Window", "_Pencere");
         window.Items.Add(M("Go to Data Editor", "Veri Düzenleyiciye Git", () => Application.Current.MainWindow?.Activate()));
-        window.Items.Add(M("Go to Syntax Editor", "Söz Dizimi Düzenleyicisine Git", SyntaxWindow.ShowOrCreate));
+        window.Items.Add(M("Go to Syntax Editor", "Sözdizimi Düzenleyicisine Git", SyntaxWindow.ShowOrCreate));
         menu.Items.Add(file);
         menu.Items.Add(edit);
         menu.Items.Add(window);

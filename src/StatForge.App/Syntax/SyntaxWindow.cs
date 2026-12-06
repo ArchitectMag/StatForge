@@ -48,7 +48,7 @@ public sealed class SyntaxWindow : Window
 
     public static void OpenFile(Window owner)
     {
-        var dlg = new OpenFileDialog { Filter = Loc.T("Syntax", "Söz Dizimi") + " (*.sps)|*.sps|" + Loc.T("All files", "Tüm dosyalar") + " (*.*)|*.*" };
+        var dlg = new OpenFileDialog { Filter = Loc.T("Syntax", "Sözdizimi") + " (*.sps)|*.sps|" + Loc.T("All files", "Tüm dosyalar") + " (*.*)|*.*" };
         if (dlg.ShowDialog(owner) != true) return;
         var w = Create();
         w.Load(dlg.FileName);
@@ -144,8 +144,8 @@ public sealed class SyntaxWindow : Window
             return mi;
         }
         var file = M("_File", "_Dosya");
-        file.Items.Add(M("New Syntax", "Yeni Söz Dizimi", OpenNew));
-        file.Items.Add(M("Open Syntax...", "Söz Dizimi Aç...", () => OpenFile(this)));
+        file.Items.Add(M("New Syntax", "Yeni Sözdizimi", OpenNew));
+        file.Items.Add(M("Open Syntax...", "Sözdizimi Aç...", () => OpenFile(this)));
         file.Items.Add(new Separator());
         file.Items.Add(M("Save", "Kaydet", () => Save(false), Cmd.FileSave));
         file.Items.Add(M("Save As...", "Farklı Kaydet...", () => Save(true)));
@@ -256,7 +256,7 @@ public sealed class SyntaxWindow : Window
     }
 
     private void UpdateTitle() =>
-        Title = $"{(_dirty ? "*" : "")}{(_path != null ? Path.GetFileName(_path) : _name)} - StatForge {Loc.T("Syntax Editor", "Söz Dizimi Düzenleyicisi")}";
+        Title = $"{(_dirty ? "*" : "")}{(_path != null ? Path.GetFileName(_path) : _name)} - StatForge {Loc.T("Syntax Editor", "Sözdizimi Düzenleyicisi")}";
 
     // ---- running --------------------------------------------------------------------------------
 
@@ -416,7 +416,7 @@ public sealed class SyntaxWindow : Window
     {
         if (saveAs || _path == null)
         {
-            var dlg = new SaveFileDialog { Filter = Loc.T("Syntax", "Söz Dizimi") + " (*.sps)|*.sps", FileName = _name };
+            var dlg = new SaveFileDialog { Filter = Loc.T("Syntax", "Sözdizimi") + " (*.sps)|*.sps", FileName = _name };
             if (dlg.ShowDialog(this) != true) return false;
             _path = dlg.FileName;
         }
@@ -430,7 +430,7 @@ public sealed class SyntaxWindow : Window
     {
         if (!_dirty || _editor.Text.Length == 0) return;
         var r = MessageBox.Show(this, Loc.T($"Save contents of syntax editor to {(_path != null ? Path.GetFileName(_path) : _name)}?",
-            $"Söz dizimi düzenleyicisinin içeriği {(_path != null ? Path.GetFileName(_path) : _name)} dosyasına kaydedilsin mi?"),
+            $"Sözdizimi Düzenleyicisinin içeriği {(_path != null ? Path.GetFileName(_path) : _name)} dosyasına kaydedilsin mi?"),
             "StatForge", MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
         if (r == MessageBoxResult.Cancel) e.Cancel = true;
         else if (r == MessageBoxResult.Yes && !Save(false)) e.Cancel = true;

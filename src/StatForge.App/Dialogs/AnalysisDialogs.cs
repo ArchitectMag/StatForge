@@ -95,7 +95,7 @@ public static class VariableInfo
         {
             $"{Loc.T("Name", "Ad")}: {v.Name}",
             $"{Loc.T("Label", "Etiket")}: {v.Label}",
-            $"{Loc.T("Type", "Tür")}: {Names.Of(v.Type)} {v.Width}{(v.IsString ? "" : "." + v.Decimals)}",
+            $"{Loc.T("Type", "Tip")}: {Names.Of(v.Type)} {v.Width}{(v.IsString ? "" : "." + v.Decimals)}",
             $"{Loc.T("Missing Values", "Eksik Değerler")}: {(v.Missing.IsEmpty ? Loc.T("None", "Yok") : v.Missing.ToString())}",
             $"{Loc.T("Measurement Level", "Ölçüm Düzeyi")}: {Names.Of(v.Measure)}",
             $"{Loc.T("Value Labels", "Değer Etiketleri")}:",
