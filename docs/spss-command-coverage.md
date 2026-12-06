@@ -1,0 +1,384 @@
+# SPSS komut kapsamı
+
+IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründeki 328 komut adı) ile StatForge'un söz dizimi işlemcisinin karşılaştırması. Yalnızca komut adları karşılaştırıldı; bir komutun "var" olması tüm alt komutlarının desteklendiği anlamına gelmez, desteklenmeyen seçenekler çıktıda uyarı verir.
+
+**Toplam:** 76 / 328 komut (23%). Bu belge `tools/coverage` betiğiyle yeniden üretilir.
+
+## Bayes ve güç analizi (0 / 19)
+
+| Komut | Durum | Not |
+|---|---|---|
+| `BAYES ANOVA` | — yok |  |
+| `BAYES CORRELATION` | — yok |  |
+| `BAYES INDEPENDENT` | — yok |  |
+| `BAYES LOGLINEAR` | — yok |  |
+| `BAYES ONESAMPLE` | — yok |  |
+| `BAYES REGRESSION` | — yok |  |
+| `BAYES RELATED` | — yok |  |
+| `BAYES REPEATED` | — yok |  |
+| `POWER MEANS INDEPENDENT` | — yok |  |
+| `POWER MEANS ONESAMPLE` | — yok |  |
+| `POWER MEANS RELATED` | — yok |  |
+| `POWER ONEWAY ANOVA` | — yok |  |
+| `POWER PARTIALCORR` | — yok |  |
+| `POWER PEARSON ONESAMPLE` | — yok |  |
+| `POWER PROPORTIONS INDEPENDENT` | — yok |  |
+| `POWER PROPORTIONS ONESAMPLE` | — yok |  |
+| `POWER PROPORTIONS RELATED` | — yok |  |
+| `POWER SPEARMAN ONESAMPLE` | — yok |  |
+| `POWER UNIVARIATE LINEAR` | — yok |  |
+
+## Çıktı yönetimi (0 / 14)
+
+| Komut | Durum | Not |
+|---|---|---|
+| `OMS` | — yok |  |
+| `OMSEND` | — yok |  |
+| `OMSINFO` | — yok |  |
+| `OMSLOG` | — yok |  |
+| `OUTPUT ACTIVATE` | — yok |  |
+| `OUTPUT CLOSE` | — yok |  |
+| `OUTPUT DISPLAY` | — yok |  |
+| `OUTPUT EXPORT` | — yok |  |
+| `OUTPUT MODIFY` | — yok |  |
+| `OUTPUT NAME` | — yok |  |
+| `OUTPUT NEW` | — yok |  |
+| `OUTPUT OPEN` | — yok |  |
+| `OUTPUT SAVE` | — yok |  |
+| `PROCEDURE OUTPUT` | — yok |  |
+
+## Dosya ve veri kümeleri (5 / 33)
+
+| Komut | Durum | Not |
+|---|---|---|
+| `DATASET ACTIVATE` | 🟡 kısmi | tek veri kümesi |
+| `DATASET NAME` | 🟡 kısmi | tek veri kümesi |
+| `GET` | ✅ var |  |
+| `GET DATA` | 🟡 kısmi | CSV ve Excel |
+| `SAVE` | ✅ var |  |
+| `APPLY DICTIONARY` | — yok |  |
+| `COMPARE DATASETS` | — yok |  |
+| `DATA LIST` | — yok |  |
+| `DATAFILE ATTRIBUTE` | — yok |  |
+| `DATASET CLOSE` | — yok |  |
+| `DATASET COPY` | — yok |  |
+| `DATASET DECLARE` | — yok |  |
+| `DATASET DISPLAY` | — yok |  |
+| `EXPORT` | — yok |  |
+| `FILE HANDLE` | — yok |  |
+| `FILE LABEL` | — yok |  |
+| `GET CAPTURE` | — yok |  |
+| `GET SAS` | — yok |  |
+| `GET STATA` | — yok |  |
+| `GET TRANSLATE` | — yok |  |
+| `GETCOGNOS` | — yok |  |
+| `GETTM1` | — yok |  |
+| `IMPORT` | — yok |  |
+| `REPOSITORY ATTRIBUTES` | — yok |  |
+| `REPOSITORY CONNECT` | — yok |  |
+| `REPOSITORY COPY` | — yok |  |
+| `SAVE CODEPAGE` | — yok |  |
+| `SAVE DATA COLLECTION` | — yok |  |
+| `SAVE TRANSLATE` | — yok |  |
+| `SAVETM1` | — yok |  |
+| `STAR JOIN` | — yok |  |
+| `SYSFILE INFO` | — yok |  |
+| `UPDATE` | — yok |  |
+
+## Grafikler (1 / 9)
+
+| Komut | Durum | Not |
+|---|---|---|
+| `GRAPH` | 🟡 kısmi | çubuk, çizgi, pasta, histogram, saçılım |
+| `GGRAPH` | — yok |  |
+| `IGRAPH` | — yok |  |
+| `PPLOT` | — yok |  |
+| `ROC` | — yok |  |
+| `ROC ANALYSIS` | — yok |  |
+| `SPCHART` | — yok |  |
+| `VGRAPH` | — yok |  |
+| `XGRAPH` | — yok |  |
+
+## İstatistik prosedürleri (20 / 73)
+
+| Komut | Durum | Not |
+|---|---|---|
+| `ADD VALUE LABELS` | ✅ var |  |
+| `CORRELATIONS` | ✅ var |  |
+| `CROSSTABS` | ✅ var |  |
+| `DESCRIPTIVES` | ✅ var |  |
+| `EXAMINE` | ✅ var |  |
+| `FACTOR` | 🟡 kısmi | PC ve PAF; dik döndürmeler |
+| `FREQUENCIES` | ✅ var |  |
+| `GLM` | 🟡 kısmi | yalnız tek bağımlı değişken (UNIANOVA ile aynı) |
+| `LOGISTIC REGRESSION` | ✅ var |  |
+| `MEANS` | ✅ var |  |
+| `MULT RESPONSE` | ✅ var |  |
+| `NONPAR CORR` | ✅ var |  |
+| `NPAR TESTS` | ✅ var |  |
+| `ONEWAY` | ✅ var |  |
+| `PARTIAL CORR` | ✅ var |  |
+| `REGRESSION` | ✅ var |  |
+| `RELIABILITY` | ✅ var |  |
+| `SUMMARIZE` | ✅ var |  |
+| `T-TEST` | ✅ var |  |
+| `UNIANOVA` | 🟡 kısmi | Tip I/III KT |
+| `2SLS` | — yok |  |
+| `ALSCAL` | — yok |  |
+| `ANACOR` | — yok |  |
+| `ANOVA` | — yok |  |
+| `BOOTSTRAP` | — yok |  |
+| `CATPCA` | — yok |  |
+| `CATREG` | — yok |  |
+| `CLEAR TRANSFORMATIONS` | — yok |  |
+| `CLUSTER` | — yok |  |
+| `CNLR` | — yok |  |
+| `CONJOINT` | — yok |  |
+| `CORRESPONDENCE` | — yok |  |
+| `COXREG` | — yok |  |
+| `CREATE` | — yok |  |
+| `CTABLES` | — yok |  |
+| `CURVEFIT` | — yok |  |
+| `DERIVATIVES` | — yok |  |
+| `DISCRIMINANT` | — yok |  |
+| `FLEISS MULTIRATER KAPPA` | — yok |  |
+| `GENLIN` | — yok |  |
+| `GENLOG` | — yok |  |
+| `HILOGLINEAR` | — yok |  |
+| `HOMALS` | — yok |  |
+| `KM` | — yok |  |
+| `LOGLINEAR` | — yok |  |
+| `MANOVA` | — yok |  |
+| `MIXED` | — yok |  |
+| `MULTIPLE CORRESPONDENCE` | — yok |  |
+| `NLR` | — yok |  |
+| `NOMREG` | — yok |  |
+| `NPTESTS` | — yok |  |
+| `OLAP CUBES` | — yok |  |
+| `ORTHOPLAN` | — yok |  |
+| `OVERALS` | — yok |  |
+| `PLANCARDS` | — yok |  |
+| `PLS` | — yok |  |
+| `PLUM` | — yok |  |
+| `PREFSCAL` | — yok |  |
+| `PRINCALS` | — yok |  |
+| `PROBIT` | — yok |  |
+| `PROPORTIONS` | — yok |  |
+| `PROXIMITIES` | — yok |  |
+| `PROXSCAL` | — yok |  |
+| `QUANTILE REGRESSION` | — yok |  |
+| `QUICK CLUSTER` | — yok |  |
+| `RATIO STATISTICS` | — yok |  |
+| `REPORT` | — yok |  |
+| `RESPONSE RATE` | — yok |  |
+| `SURVIVAL` | — yok |  |
+| `TABLES` | — yok |  |
+| `VARCOMP` | — yok |  |
+| `VERIFY` | — yok |  |
+| `WLS` | — yok |  |
+
+## Karmaşık örneklem (Complex Samples) (0 / 10)
+
+| Komut | Durum | Not |
+|---|---|---|
+| `CSCOXREG` | — yok |  |
+| `CSDESCRIPTIVES` | — yok |  |
+| `CSGLM` | — yok |  |
+| `CSLOGISTIC` | — yok |  |
+| `CSORDINAL` | — yok |  |
+| `CSPLAN ANALYSIS` | — yok |  |
+| `CSPLAN SAMPLE` | — yok |  |
+| `CSPLAN VIEW` | — yok |  |
+| `CSSELECT` | — yok |  |
+| `CSTABULATE` | — yok |  |
+
+## Program, oturum ve veri girişi (5 / 57)
+
+| Komut | Durum | Not |
+|---|---|---|
+| `EXECUTE` | ✅ var |  |
+| `N OF CASES` | ✅ var |  |
+| `NEW FILE` | ✅ var |  |
+| `NUMERIC` | ✅ var |  |
+| `STRING` | ✅ var |  |
+| `ADD DOCUMENT` | — yok |  |
+| `BEGIN DATA` | — yok |  |
+| `BEGIN EXPR` | — yok |  |
+| `BEGIN GPL` | — yok |  |
+| `BEGIN GRAPHSRV` | — yok |  |
+| `BEGIN PROGRAM` | — yok |  |
+| `CACHE` | — yok |  |
+| `CD` | — yok |  |
+| `DEFINE` | — yok |  |
+| `DOCUMENT` | — yok |  |
+| `DROP DOCUMENTS` | — yok |  |
+| `ECHO` | — yok |  |
+| `END CASE` | — yok |  |
+| `END EXPR` | — yok |  |
+| `END FILE` | — yok |  |
+| `END FILE TYPE` | — yok |  |
+| `END INPUT PROGRAM` | — yok |  |
+| `END MATRIX` | — yok |  |
+| `END PROGRAM` | — yok |  |
+| `ERASE` | — yok |  |
+| `EXTENSION` | — yok |  |
+| `FILE TYPE` | — yok |  |
+| `FINISH` | — yok |  |
+| `HOST` | — yok |  |
+| `INCLUDE` | — yok |  |
+| `INPUT PROGRAM` | — yok |  |
+| `INSERT` | — yok |  |
+| `INSERT EXEC` | — yok |  |
+| `INSERT HIDDEN` | — yok |  |
+| `KEYED DATA LIST` | — yok |  |
+| `LEAVE` | — yok |  |
+| `MATRIX` | — yok |  |
+| `MATRIX DATA` | — yok |  |
+| `MCONVERT` | — yok |  |
+| `PERMISSIONS` | — yok |  |
+| `POINT` | — yok |  |
+| `PRESERVE` | — yok |  |
+| `PRINT` | — yok |  |
+| `PRINT EJECT` | — yok |  |
+| `PRINT FORMATS` | — yok |  |
+| `PRINT SPACE` | — yok |  |
+| `RECORD TYPE` | — yok |  |
+| `REPEATING DATA` | — yok |  |
+| `REREAD` | — yok |  |
+| `RESTORE` | — yok |  |
+| `SCRIPT` | — yok |  |
+| `SET` | — yok |  |
+| `SHOW` | — yok |  |
+| `TDISPLAY` | — yok |  |
+| `WRITE` | — yok |  |
+| `WRITE FORMATS` | — yok |  |
+| `XSAVE` | — yok |  |
+
+## Veri madenciliği, sinir ağları, modeller (0 / 34)
+
+| Komut | Durum | Not |
+|---|---|---|
+| `ADP` | — yok |  |
+| `AIM` | — yok |  |
+| `DETECTANOMALY` | — yok |  |
+| `DMCLUSTER` | — yok |  |
+| `DMLOGISTIC` | — yok |  |
+| `DMROC` | — yok |  |
+| `DMTABLES` | — yok |  |
+| `DMTREE` | — yok |  |
+| `GENLINMIXED` | — yok |  |
+| `KNN` | — yok |  |
+| `LINEAR` | — yok |  |
+| `MLP` | — yok |  |
+| `MODEL CLOSE` | — yok |  |
+| `MODEL HANDLE` | — yok |  |
+| `MODEL LIST` | — yok |  |
+| `MODEL NAME` | — yok |  |
+| `MODEL PROGRAM` | — yok |  |
+| `NAIVEBAYES` | — yok |  |
+| `OPTIMAL BINNING` | — yok |  |
+| `RBF` | — yok |  |
+| `READ MODEL` | — yok |  |
+| `SAVE MODEL` | — yok |  |
+| `SELECTPRED` | — yok |  |
+| `SIMPLAN CREATE` | — yok |  |
+| `SIMPLAN VIEW` | — yok |  |
+| `SIMRUN` | — yok |  |
+| `SPATIAL ASSOCIATION RULES` | — yok |  |
+| `SPATIAL MAPSPEC` | — yok |  |
+| `TMS BEGIN` | — yok |  |
+| `TMS END` | — yok |  |
+| `TMS IMPORT` | — yok |  |
+| `TMS MERGE` | — yok |  |
+| `TREE` | — yok |  |
+| `TWOSTEP CLUSTER` | — yok |  |
+
+## Veri yönetimi ve dönüştürme (45 / 56)
+
+| Komut | Durum | Not |
+|---|---|---|
+| `ADD FILES` | 🟡 kısmi | tek veri kümesi modeli: /FILE=* ve dosyalar |
+| `AGGREGATE` | ✅ var |  |
+| `ALTER TYPE` | ✅ var |  |
+| `AUTORECODE` | ✅ var |  |
+| `BREAK` | ✅ var |  |
+| `CASESTOVARS` | ✅ var |  |
+| `COMMENT` | ✅ var |  |
+| `COMPUTE` | ✅ var |  |
+| `COUNT` | ✅ var |  |
+| `DELETE VARIABLES` | ✅ var |  |
+| `DISPLAY` | 🟡 kısmi | DICTIONARY / VARIABLES |
+| `DO IF` | ✅ var |  |
+| `DO REPEAT` | ✅ var |  |
+| `ELSE` | ✅ var |  |
+| `ELSE IF` | ✅ var |  |
+| `END IF` | ✅ var |  |
+| `END LOOP` | ✅ var |  |
+| `END REPEAT` | ✅ var |  |
+| `FILTER` | ✅ var |  |
+| `FLIP` | ✅ var |  |
+| `FORMATS` | ✅ var |  |
+| `IF` | ✅ var |  |
+| `LIST` | ✅ var |  |
+| `LOOP` | ✅ var |  |
+| `MATCH FILES` | 🟡 kısmi | tek veri kümesi modeli: /FILE=* ve dosyalar |
+| `MISSING VALUES` | ✅ var |  |
+| `RANK` | ✅ var |  |
+| `RECODE` | ✅ var |  |
+| `RENAME VARIABLES` | ✅ var |  |
+| `SAMPLE` | ✅ var |  |
+| `SELECT IF` | ✅ var |  |
+| `SORT CASES` | ✅ var |  |
+| `SORT VARIABLES` | ✅ var |  |
+| `SPLIT FILE` | ✅ var |  |
+| `SUBTITLE` | ✅ var |  |
+| `TEMPORARY` | ✅ var |  |
+| `TITLE` | ✅ var |  |
+| `USE` | ✅ var |  |
+| `VALUE LABELS` | ✅ var |  |
+| `VARIABLE LABELS` | ✅ var |  |
+| `VARIABLE LEVEL` | ✅ var |  |
+| `VARIABLE ROLE` | ✅ var |  |
+| `VARSTOCASES` | ✅ var |  |
+| `VECTOR` | ✅ var |  |
+| `WEIGHT` | ✅ var |  |
+| `CODEBOOK` | — yok |  |
+| `MRSETS` | — yok |  |
+| `MULTIPLE IMPUTATION` | — yok |  |
+| `MVA` | — yok |  |
+| `RMV` | — yok |  |
+| `SHIFT VALUES` | — yok |  |
+| `VALIDATEDATA` | — yok |  |
+| `VARIABLE ALIGNMENT` | — yok |  |
+| `VARIABLE ATTRIBUTE` | — yok |  |
+| `VARIABLE WIDTH` | — yok |  |
+| `WEIGHTED KAPPA` | — yok |  |
+
+## Zaman serileri ve tahmin (0 / 23)
+
+| Komut | Durum | Not |
+|---|---|---|
+| `ACF` | — yok |  |
+| `AREG` | — yok |  |
+| `ARIMA` | — yok |  |
+| `CASEPLOT` | — yok |  |
+| `CCF` | — yok |  |
+| `CLEAR TIME PROGRAM` | — yok |  |
+| `DATE` | — yok |  |
+| `EXSMOOTH` | — yok |  |
+| `FIT` | — yok |  |
+| `PACF` | — yok |  |
+| `PREDICT` | — yok |  |
+| `SEASON` | — yok |  |
+| `SPATIAL TEMPORAL PREDICTION` | — yok |  |
+| `SPECTRA` | — yok |  |
+| `TCM ANALYSIS` | — yok |  |
+| `TCM APPLY` | — yok |  |
+| `TCM MODEL` | — yok |  |
+| `TIME PROGRAM` | — yok |  |
+| `TSAPPLY` | — yok |  |
+| `TSET` | — yok |  |
+| `TSHOW` | — yok |  |
+| `TSMODEL` | — yok |  |
+| `TSPLOT` | — yok |  |
+
