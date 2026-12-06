@@ -64,6 +64,8 @@ public sealed class Session(DataEditor editor, OutputDocument output)
         Commands.RegressionProcedures.RegisterAll();
         Commands.NonparametricProcedures.RegisterAll();
         Commands.GraphProcedures.RegisterAll();
+        Commands.GlmProcedures.RegisterAll();
+        Commands.FactorProcedures.RegisterAll();
     }
 
     public void ReplaceDataset(Dataset ds)

@@ -18,9 +18,9 @@ public static class MeansProcedures
         Session.Register("ONEWAY", "Oneway", Oneway);
     }
 
-    private sealed record GroupStats(string Label, double N, double Mean, double Sd, double Var, double Se, double Min, double Max, List<(double X, double W)> Data);
+    internal sealed record GroupStats(string Label, double N, double Mean, double Sd, double Var, double Se, double Min, double Max, List<(double X, double W)> Data);
 
-    private static GroupStats Stats(Session s, Variable v, IEnumerable<int> rows, string label)
+    internal static GroupStats Stats(Session s, Variable v, IEnumerable<int> rows, string label)
     {
         var m = new Moments();
         foreach (int r in rows) if (!s.IsMissing(v, r)) m.Add(Num(s, v, r), s.Weight(r));
@@ -478,7 +478,7 @@ public static class MeansProcedures
         return (f, k - 1, df2, 1 - FisherSnedecor.CDF(k - 1, df2, f));
     }
 
-    private static PivotTable MultipleComparisons(Variable d, Variable factor, List<GroupStats> groups, double mse, double dfe, List<string> tests, double alpha)
+    internal static PivotTable MultipleComparisons(Variable d, Variable factor, List<GroupStats> groups, double mse, double dfe, List<string> tests, double alpha, string? errorNote = null)
     {
         var t = new PivotTable("Multiple Comparisons") { RowLabelLevels = 3 };
         t.CornerLabels.AddRange(["", $"(I) {factor.DisplayName}", $"(J) {factor.DisplayName}"]);
@@ -556,6 +556,7 @@ public static class MeansProcedures
             }
         }
         t.Footnotes.Add($"Dependent Variable: {d.DisplayName}");
+        if (errorNote != null) t.Footnotes.Add(errorNote);
         if (anySig) t.Footnotes.Add($"*. The mean difference is significant at the {alpha:0.00} level.");
         return t;
     }
