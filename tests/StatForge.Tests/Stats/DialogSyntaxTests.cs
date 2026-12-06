@@ -1,0 +1,103 @@
+using StatForge.App.Dialogs;
+using StatForge.Core.Output;
+
+namespace StatForge.Tests.Stats;
+
+/// <summary>
+/// Every dialog's pasted syntax must run without errors or "not supported" warnings:
+/// OK runs exactly what Paste writes, so this guarantees dialogs and syntax agree.
+/// </summary>
+public class DialogSyntaxTests : StatsTestBase
+{
+    public static IEnumerable<object[]> Dialogs() => DialogDefinitions.All().Select(d => new object[] { d.Command });
+
+    private static readonly Dictionary<string, string[]> VarsById = new()
+    {
+        ["vars"] = ["s1", "s2"], ["dep"] = ["s1", "s2"], ["factor"] = ["g3"], ["label"] = ["id"], ["rows"] = ["sex"], ["cols"] = ["cat"],
+        ["layer"] = [], ["ind"] = ["g3"], ["group"] = ["grp"], ["v1"] = ["s1", "s3"], ["v2"] = ["s2", "s1"], ["control"] = ["s3"],
+        ["cov"] = ["s1", "s2"], ["cat"] = ["cat"], ["items"] = ["s1", "s2", "s3"], ["var"] = ["s1"], ["x"] = ["s1"], ["y"] = ["s2"],
+    };
+
+    private static readonly Dictionary<string, string> FieldValues = new()
+    {
+        ["target"] = "newvar", ["expr"] = "MEAN(s1, s2) + 1", ["map"] = "(1=10) (2 thru 3=20) (ELSE=COPY)", ["name"] = "newv", ["values"] = "1 2",
+        ["cond"] = "s1 > 45", ["label"] = "Test label", ["pct"] = "10 90", ["ntiles"] = "", ["expvals"] = "", ["scale"] = "Test scale",
+    };
+
+    private static void Fill(DialogDef def, Values v, bool allChecks)
+    {
+        foreach (var box in def.Items.OfType<VarBox>())
+        {
+            string[] vars = (def.Command, box.Id) switch
+            {
+                (Cmd.AnalyzeLinear, "dep") => ["s2"],
+                (Cmd.AnalyzeLinear, "ind") => ["s1", "s3"],
+                (Cmd.AnalyzeBinaryLogistic, "dep") => ["y"],
+                (Cmd.AnalyzeOneWayAnova, "dep") => ["s3"],
+                (Cmd.TransformRecodeSame or Cmd.TransformCount, "vars") => ["cat", "g3"],
+                (Cmd.TransformRecodeDifferent or Cmd.TransformAutoRecode, "var") => ["cat"],
+                (Cmd.GraphsBar or Cmd.GraphsLine or Cmd.GraphsPie or Cmd.GraphsBoxplot, "cat") => ["g3"],
+                (Cmd.GraphsBar or Cmd.GraphsLine or Cmd.GraphsPie, "var") => ["s1"],
+                (Cmd.DataSplitFile, "vars") => ["grp"],
+                (Cmd.DataSortCases, "vars") => ["grp", "s1"],
+                (Cmd.DataWeightCases, "var") => ["cat"],
+                (Cmd.AnalyzeMeans, "dep") => ["s1"],
+                _ => VarsById.TryGetValue(box.Id, out var x) ? x : ["s1"],
+            };
+            v.VarLists[box.Id] = [.. (box.Multi ? vars : vars.Take(1))];
+        }
+        foreach (var f in All(def.Items).OfType<Field>())
+            if (FieldValues.TryGetValue(f.Id, out var val) && (f.Required || val != "" && v.S(f.Id) == "")) v.Set(f.Id, val);
+        if (def.Command == Cmd.AnalyzeNparKInd) { v.Set("g1", "1"); v.Set("g2", "3"); }
+        if (allChecks) foreach (var c in All(def.Items).OfType<Check>()) v.Set(c.Id, true);
+    }
+
+    private static IEnumerable<Ctl> All(IEnumerable<Ctl> items) =>
+        items.SelectMany(i => i switch { Group g => All(g.Items), Sub s => All(s.Items), _ => [i] });
+
+    [Theory]
+    [MemberData(nameof(Dialogs))]
+    public void PastedSyntaxRuns(string command)
+    {
+        var def = DialogDefinitions.All().Single(d => d.Command == command);
+        foreach (bool allChecks in new[] { false, true })
+        {
+            // Every option of every radio button group, so all syntax variants are exercised.
+            var radios = All(def.Items).OfType<Radio>().ToList();
+            var variants = new List<Action<Values>> { _ => { } };
+            foreach (var r in radios) foreach (var o in r.Options) variants.Add(v => v.Set(r.Id, o.Value));
+            foreach (var variant in variants)
+            {
+                var ds = Sample();
+                var v = AnalysisDialogs.Defaults(def);
+                v.Dataset = ds;
+                Fill(def, v, allChecks);
+                variant(v);
+                if (v.Fields.TryGetValue("rep", out var rep) && rep is "MEAN" or "SUM") { }
+                if (def.Validate?.Invoke(v) is { } err) continue; // the dialog would refuse to run; nothing to check
+                string syntax = def.Syntax(v);
+                var doc = Run(syntax, ds);
+                var problems = doc.Procedures.SelectMany(p => p.Items).OfType<OutputText>()
+                    .Where(t => t.Kind == OutputTextKind.Warning && t.Text.Contains("not supported", StringComparison.OrdinalIgnoreCase)).Select(t => t.Text).ToList();
+                Assert.True(problems.Count == 0, syntax + "\n" + string.Join("\n", problems));
+            }
+        }
+    }
+
+    [Fact]
+    public void SelectCasesFilterSetsFilterVariable()
+    {
+        var def = DialogDefinitions.All().Single(d => d.Command == Cmd.DataSelectCases);
+        var v = AnalysisDialogs.Defaults(def);
+        v.Set("mode", "IF");
+        v.Set("cond", "s1 > 50");
+        var ds = Sample();
+        var doc = new OutputDocument();
+        var session = new StatForge.Stats.Session(new StatForge.Core.Data.DataEditor(ds), doc);
+        session.Run(def.Syntax(v));
+        Assert.Equal("filter_$", session.FilterVariable?.Name);
+        int selected = Enumerable.Range(0, ds.CaseCount).Count(session.IsSelected);
+        int expected = Enumerable.Range(0, ds.CaseCount).Count(r => ds.GetNumeric(ds["s1"])[r] > 50);
+        Assert.Equal(expected, selected);
+    }
+}

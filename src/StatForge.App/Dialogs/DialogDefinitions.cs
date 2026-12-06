@@ -1,0 +1,625 @@
+using StatForge.App.Shell;
+using static StatForge.App.Dialogs.Syn;
+
+namespace StatForge.App.Dialogs;
+
+/// <summary>
+/// Every menu dialog, with the controls SPSS shows and the syntax its Paste button writes.
+/// OK runs exactly the pasted syntax, so a dialog and its syntax always give the same output.
+/// </summary>
+public static class DialogDefinitions
+{
+    private static readonly Opt[] Tails = [new("TWOTAIL", "Two-tailed", "Çift yönlü"), new("ONETAIL", "One-tailed", "Tek yönlü")];
+
+    private static Sub CiOptions(string id = "ci") => new("Options...", "Seçenekler...",
+    [
+        new Field(id, "Confidence Interval Percentage", "Güven Aralığı Yüzdesi", "95", Width: 50),
+        new Radio("miss", "Missing Values", "Eksik Değerler",
+            [new("ANALYSIS", "Exclude cases analysis by analysis", "Vakaları analiz bazında dışla"), new("LISTWISE", "Exclude cases listwise", "Vakaları liste bazında dışla")], "ANALYSIS"),
+    ]);
+
+    private static Sub DefineGroups(bool range = false) => range
+        ? new("Define Range...", "Aralık Tanımla...", [new Field("g1", "Minimum", "En Küçük", "1", Width: 60), new Field("g2", "Maximum", "En Büyük", "", Width: 60)])
+        : new("Define Groups...", "Grupları Tanımla...", [new Field("g1", "Group 1", "Grup 1", "1", Width: 60), new Field("g2", "Group 2", "Grup 2", "2", Width: 60)]);
+
+    private static string? GroupError(Values v) =>
+        v.S("g1").Trim().Length == 0 || v.S("g2").Trim().Length == 0
+            ? Loc.T("Define the groups first (Define Groups...).", "Önce grupları tanımlayın (Grupları Tanımla...).")
+            : null;
+
+    public static IEnumerable<DialogDef> All()
+    {
+        // ================= Analyze > Descriptive Statistics =================
+        yield return new DialogDef(Cmd.AnalyzeFrequencies, "Frequencies", "Frekanslar",
+        [
+            new VarBox("vars", "Variable(s)", "Değişken(ler)", Min: 1),
+            new Check("table", "Display frequency tables", "Frekans tablolarını görüntüle", true),
+            new Sub("Statistics...", "İstatistikler...",
+            [
+                new Group("Percentile Values", "Yüzdelik Değerleri",
+                [
+                    new Check("quart", "Quartiles", "Çeyrekler"),
+                    new Field("ntiles", "Cut points for equal groups", "Eşit gruplar için kesme noktaları", "", Width: 50),
+                    new Field("pct", "Percentile(s)", "Yüzdelik(ler)", "", Width: 120),
+                ]),
+                new Group("Central Tendency", "Merkezi Eğilim",
+                    [new Check("mean", "Mean", "Ortalama"), new Check("median", "Median", "Ortanca"), new Check("mode", "Mode", "Tepe Değeri"), new Check("sum", "Sum", "Toplam")], true),
+                new Group("Dispersion", "Dağılım",
+                [
+                    new Check("stddev", "Std. deviation", "Std. sapma"), new Check("variance", "Variance", "Varyans"), new Check("range", "Range", "Değişim aralığı"),
+                    new Check("min", "Minimum", "En küçük"), new Check("max", "Maximum", "En büyük"), new Check("semean", "S.E. mean", "Ort. std. hatası"),
+                ], true),
+                new Group("Characterize Posterior Distribution", "Dağılımın Biçimi", [new Check("skew", "Skewness", "Çarpıklık"), new Check("kurt", "Kurtosis", "Basıklık")], true),
+            ]),
+            new Sub("Charts...", "Grafikler...",
+            [
+                new Radio("chart", "Chart Type", "Grafik Türü",
+                [
+                    new("NONE", "None", "Hiçbiri"), new("BAR", "Bar charts", "Çubuk grafikler"), new("PIE", "Pie charts", "Pasta grafikler"),
+                    new("HIST", "Histograms", "Histogramlar"),
+                ], "NONE"),
+                new Check("normal", "Show normal curve on histogram", "Histogramda normal eğriyi göster"),
+                new Radio("cvalues", "Chart Values", "Grafik Değerleri", [new("FREQ", "Frequencies", "Frekanslar"), new("PERCENT", "Percentages", "Yüzdeler")], "FREQ"),
+            ]),
+            new Sub("Format...", "Biçim...",
+            [
+                new Radio("order", "Order by", "Sırala", [
+                    new("AVALUE", "Ascending values", "Artan değerler"), new("DVALUE", "Descending values", "Azalan değerler"),
+                    new("AFREQ", "Ascending counts", "Artan sayımlar"), new("DFREQ", "Descending counts", "Azalan sayımlar")], "AVALUE"),
+            ]),
+        ], v =>
+        {
+            string stats = Words(v, ("mean", "MEAN"), ("median", "MEDIAN"), ("mode", "MODE"), ("sum", "SUM"), ("stddev", "STDDEV"), ("variance", "VARIANCE"),
+                ("range", "RANGE"), ("min", "MINIMUM"), ("max", "MAXIMUM"), ("semean", "SEMEAN"), ("skew", "SKEWNESS SESKEW"), ("kurt", "KURTOSIS SEKURT"));
+            string chart = v.S("chart") switch
+            {
+                "BAR" => Sub($"BARCHART {v.S("cvalues")}"),
+                "PIE" => Sub($"PIECHART {v.S("cvalues")}"),
+                "HIST" => Sub(v.B("normal") ? "HISTOGRAM NORMAL" : "HISTOGRAM"),
+                _ => "",
+            };
+            var pcts = v.S("pct").Split([' ', ';', ','], StringSplitOptions.RemoveEmptyEntries).Select(p => Num(p, "")).Where(p => p != "");
+            return Join($"FREQUENCIES VARIABLES={v.VarText("vars")}",
+                If(!v.B("table"), Sub("FORMAT=NOTABLE")),
+                If(v.B("table") && v.S("order") != "AVALUE", Sub($"FORMAT={v.S("order")}")),
+                If(v.B("quart"), Sub("NTILES=4")),
+                If(Num(v.S("ntiles"), "") != "", Sub($"NTILES={Num(v.S("ntiles"), "")}")),
+                If(pcts.Any(), Sub($"PERCENTILES={string.Join(" ", pcts)}")),
+                If(stats != "", Sub($"STATISTICS={stats}")),
+                chart,
+                Sub("ORDER=ANALYSIS"));
+        });
+
+        yield return new DialogDef(Cmd.AnalyzeDescriptives, "Descriptives", "Betimsel İstatistikler",
+        [
+            new VarBox("vars", "Variable(s)", "Değişken(ler)", NumericOnly: true, Min: 1),
+            new Check("save", "Save standardized values as variables", "Standartlaştırılmış değerleri değişken olarak kaydet"),
+            new Sub("Options...", "Seçenekler...",
+            [
+                new Group("", "", [new Check("mean", "Mean", "Ortalama", true), new Check("sum", "Sum", "Toplam")], true),
+                new Group("Dispersion", "Dağılım",
+                [
+                    new Check("stddev", "Std. deviation", "Std. sapma", true), new Check("variance", "Variance", "Varyans"), new Check("range", "Range", "Değişim aralığı"),
+                    new Check("min", "Minimum", "En küçük", true), new Check("max", "Maximum", "En büyük", true), new Check("semean", "S.E. mean", "Ort. std. hatası"),
+                ], true),
+                new Group("Characterize Posterior Distribution", "Dağılımın Biçimi", [new Check("kurt", "Kurtosis", "Basıklık"), new Check("skew", "Skewness", "Çarpıklık")], true),
+            ]),
+        ], v => Join($"DESCRIPTIVES VARIABLES={v.VarText("vars")}",
+            If(v.B("save"), Sub("SAVE")),
+            Sub("STATISTICS=" + Words(v, ("mean", "MEAN"), ("sum", "SUM"), ("stddev", "STDDEV"), ("variance", "VARIANCE"), ("range", "RANGE"),
+                ("min", "MIN"), ("max", "MAX"), ("semean", "SEMEAN"), ("kurt", "KURTOSIS"), ("skew", "SKEWNESS")))));
+
+        yield return new DialogDef(Cmd.AnalyzeExplore, "Explore", "Keşfet",
+        [
+            new VarBox("dep", "Dependent List", "Bağımlı Liste", NumericOnly: true, Min: 1),
+            new VarBox("factor", "Factor List", "Faktör Listesi"),
+            new VarBox("label", "Label Cases by", "Vakaları Etiketle", Multi: false),
+            new Radio("display", "Display", "Görüntüle", [new("BOTH", "Both", "Her ikisi"), new("STATS", "Statistics", "İstatistikler"), new("PLOTS", "Plots", "Grafikler")], "BOTH"),
+            new Sub("Statistics...", "İstatistikler...",
+            [
+                new Check("desc", "Descriptives", "Betimsel", true),
+                new Field("ci", "Confidence Interval for Mean", "Ortalama için Güven Aralığı", "95", Width: 50),
+                new Check("outliers", "Outliers", "Uç değerler"),
+                new Check("pctl", "Percentiles", "Yüzdelikler"),
+            ]),
+            new Sub("Plots...", "Grafikler...",
+            [
+                new Radio("box", "Boxplots", "Kutu Grafikleri", [new("GROUPS", "Factor levels together", "Faktör düzeyleri birlikte"), new("VARIABLES", "Dependents together", "Bağımlılar birlikte"), new("NONE", "None", "Hiçbiri")], "GROUPS"),
+                new Group("Descriptive", "Betimsel", [new Check("stem", "Stem-and-leaf", "Gövde-yaprak", true), new Check("hist", "Histogram", "Histogram")]),
+                new Check("npplot", "Normality plots with tests", "Testlerle normallik grafikleri"),
+            ]),
+        ], v =>
+        {
+            string by = v.Vars("factor").Count > 0 ? " BY " + v.VarText("factor") : "";
+            var plots = new List<string>();
+            if (v.S("box") != "NONE") plots.Add("BOXPLOT");
+            if (v.B("stem")) plots.Add("STEMLEAF");
+            if (v.B("hist")) plots.Add("HISTOGRAM");
+            if (v.B("npplot")) plots.Add("NPPLOT");
+            string plot = v.S("display") == "STATS" || plots.Count == 0 ? "PLOT NONE" : "PLOT " + string.Join(" ", plots);
+            var stats = new List<string>();
+            if (v.B("desc")) stats.Add("DESCRIPTIVES");
+            if (v.B("outliers")) stats.Add("EXTREME");
+            string statistics = v.S("display") == "PLOTS" || stats.Count == 0 ? "STATISTICS NONE" : "STATISTICS " + string.Join(" ", stats);
+            return Join($"EXAMINE VARIABLES={v.VarText("dep")}{by}",
+                v.Var("label") is { } id ? Sub($"ID={id}") : null,
+                Sub(plot),
+                If(v.S("box") != "NONE" && v.S("display") != "STATS", Sub($"COMPARE {v.S("box")}")),
+                If(v.B("pctl") && v.S("display") != "PLOTS", Sub("PERCENTILES(5,10,25,50,75,90,95) HAVERAGE")),
+                Sub(statistics),
+                Sub($"CINTERVAL {Percent(v.S("ci"))}"),
+                Sub("MISSING LISTWISE"),
+                Sub("NOTOTAL"));
+        });
+
+        yield return new DialogDef(Cmd.AnalyzeCrosstabs, "Crosstabs", "Çapraz Tablolar",
+        [
+            new VarBox("rows", "Row(s)", "Satır(lar)", Min: 1),
+            new VarBox("cols", "Column(s)", "Sütun(lar)", Min: 1),
+            new VarBox("layer", "Layer 1 of 1", "Katman 1 / 1"),
+            new Check("suppress", "Suppress tables", "Tabloları gizle"),
+            new Sub("Statistics...", "İstatistikler...",
+            [
+                new Check("chisq", "Chi-square", "Ki-kare"),
+                new Group("Nominal", "Nominal", [new Check("cc", "Contingency coefficient", "Olumsallık katsayısı"), new Check("phi", "Phi and Cramer's V", "Phi ve Cramer V")]),
+            ]),
+            new Sub("Cells...", "Hücreler...",
+            [
+                new Group("Counts", "Sayımlar", [new Check("observed", "Observed", "Gözlenen", true), new Check("expected", "Expected", "Beklenen")], true),
+                new Group("Percentages", "Yüzdeler", [new Check("row", "Row", "Satır"), new Check("column", "Column", "Sütun"), new Check("total", "Total", "Toplam")], true),
+                new Group("Residuals", "Artıklar", [new Check("resid", "Unstandardized", "Standartlaştırılmamış"), new Check("sresid", "Standardized", "Standartlaştırılmış"), new Check("asresid", "Adjusted standardized", "Düzeltilmiş standartlaştırılmış")], true),
+            ]),
+        ], v =>
+        {
+            string layers = v.Vars("layer").Count > 0 ? " BY " + v.VarText("layer") : "";
+            string stats = Words(v, ("chisq", "CHISQ"), ("cc", "CC"), ("phi", "PHI"));
+            string cells = Words(v, ("observed", "COUNT"), ("expected", "EXPECTED"), ("row", "ROW"), ("column", "COLUMN"), ("total", "TOTAL"),
+                ("resid", "RESID"), ("sresid", "SRESID"), ("asresid", "ASRESID"));
+            return Join("CROSSTABS",
+                Sub($"TABLES={v.VarText("rows")} BY {v.VarText("cols")}{layers}"),
+                Sub(v.B("suppress") ? "FORMAT=AVALUE NOTABLES" : "FORMAT=AVALUE TABLES"),
+                If(stats != "", Sub($"STATISTICS={stats}")),
+                Sub($"CELLS={(cells == "" ? "NONE" : cells)}"),
+                Sub("COUNT ROUND CELL"));
+        });
+
+        // ================= Analyze > Compare Means =================
+        yield return new DialogDef(Cmd.AnalyzeMeans, "Means", "Ortalamalar",
+        [
+            new VarBox("dep", "Dependent List", "Bağımlı Liste", NumericOnly: true, Min: 1),
+            new VarBox("ind", "Independent List (Layer 1 of 1)", "Bağımsız Liste (Katman 1 / 1)"),
+            new Sub("Options...", "Seçenekler...",
+            [
+                new Group("Cell Statistics", "Hücre İstatistikleri",
+                [
+                    new Check("mean", "Mean", "Ortalama", true), new Check("count", "Number of Cases", "Vaka Sayısı", true), new Check("stddev", "Standard Deviation", "Standart Sapma", true),
+                    new Check("median", "Median", "Ortanca"), new Check("semean", "Std. Error of Mean", "Ortalamanın Std. Hatası"), new Check("sum", "Sum", "Toplam"),
+                    new Check("min", "Minimum", "En Küçük"), new Check("max", "Maximum", "En Büyük"), new Check("range", "Range", "Değişim Aralığı"),
+                    new Check("variance", "Variance", "Varyans"), new Check("kurt", "Kurtosis", "Basıklık"), new Check("skew", "Skewness", "Çarpıklık"),
+                ]),
+            ]),
+        ], v =>
+        {
+            string by = v.Vars("ind").Count > 0 ? " BY " + v.VarText("ind") : "";
+            string cells = Words(v, ("mean", "MEAN"), ("count", "COUNT"), ("stddev", "STDDEV"), ("median", "MEDIAN"), ("semean", "SEMEAN"), ("sum", "SUM"),
+                ("min", "MIN"), ("max", "MAX"), ("range", "RANGE"), ("variance", "VARIANCE"), ("kurt", "KURT"), ("skew", "SKEW"));
+            return Join($"MEANS TABLES={v.VarText("dep")}{by}", Sub($"CELLS={(cells == "" ? "MEAN COUNT STDDEV" : cells)}"));
+        });
+
+        yield return new DialogDef(Cmd.AnalyzeOneSampleT, "One-Sample T Test", "Tek Örneklem T Testi",
+        [
+            new VarBox("vars", "Test Variable(s)", "Test Değişken(ler)i", NumericOnly: true, Min: 1),
+            new Field("testval", "Test Value", "Test Değeri", "0", Width: 70),
+            CiOptions(),
+        ], v => Join("T-TEST", Sub($"TESTVAL={Num(v.S("testval"), "0")}"), Sub($"MISSING={v.S("miss")}"), Sub($"VARIABLES={v.VarText("vars")}"), Sub($"CRITERIA=CI({Fraction(v.S("ci"))})")));
+
+        yield return new DialogDef(Cmd.AnalyzeIndependentT, "Independent-Samples T Test", "Bağımsız Örneklemler T Testi",
+        [
+            new VarBox("vars", "Test Variable(s)", "Test Değişken(ler)i", NumericOnly: true, Min: 1),
+            new VarBox("group", "Grouping Variable", "Gruplama Değişkeni", Multi: false, Min: 1),
+            DefineGroups(),
+            CiOptions(),
+        ], v => Join($"T-TEST GROUPS={v.Var("group")}({v.Lit(v.Var("group"), v.S("g1"))} {v.Lit(v.Var("group"), v.S("g2"))})",
+            Sub($"MISSING={v.S("miss")}"), Sub($"VARIABLES={v.VarText("vars")}"), Sub($"CRITERIA=CI({Fraction(v.S("ci"))})")))
+        { Validate = GroupError };
+
+        yield return new DialogDef(Cmd.AnalyzePairedT, "Paired-Samples T Test", "Eşleştirilmiş Örneklemler T Testi",
+        [
+            new VarBox("v1", "Paired Variables: Variable1", "Eşleştirilmiş Değişkenler: Değişken1", NumericOnly: true, Min: 1),
+            new VarBox("v2", "Paired Variables: Variable2", "Eşleştirilmiş Değişkenler: Değişken2", NumericOnly: true, Min: 1),
+            new Note("Pair n is Variable1[n] with Variable2[n].", "n. çift, Değişken1[n] ile Değişken2[n]'dir."),
+            CiOptions(),
+        ], v => Join($"T-TEST PAIRS={v.VarText("v1")} WITH {v.VarText("v2")} (PAIRED)", Sub($"CRITERIA=CI({Fraction(v.S("ci"))})"), Sub($"MISSING={v.S("miss")}")))
+        { Validate = PairError };
+
+        yield return new DialogDef(Cmd.AnalyzeOneWayAnova, "One-Way ANOVA", "Tek Yönlü ANOVA",
+        [
+            new VarBox("dep", "Dependent List", "Bağımlı Liste", NumericOnly: true, Min: 1),
+            new VarBox("factor", "Factor", "Faktör", Multi: false, NumericOnly: true, Min: 1),
+            new Sub("Post Hoc...", "Post Hoc...",
+            [
+                new Group("Equal Variances Assumed", "Eşit Varyanslar Varsayıldığında",
+                [
+                    new Check("lsd", "LSD", "LSD"), new Check("bonf", "Bonferroni", "Bonferroni"), new Check("sidak", "Sidak", "Sidak"),
+                    new Check("scheffe", "Scheffe", "Scheffe"), new Check("tukey", "Tukey", "Tukey"),
+                ], true),
+                new Group("Equal Variances Not Assumed", "Eşit Varyanslar Varsayılmadığında", [new Check("gh", "Games-Howell", "Games-Howell")]),
+                new Field("alpha", "Significance level", "Anlamlılık düzeyi", "0.05", Width: 60),
+            ]),
+            new Sub("Options...", "Seçenekler...",
+            [
+                new Group("Statistics", "İstatistikler",
+                [
+                    new Check("desc", "Descriptive", "Betimsel"), new Check("homog", "Homogeneity of variance test", "Varyans homojenliği testi"),
+                    new Check("bf", "Brown-Forsythe", "Brown-Forsythe"), new Check("welch", "Welch", "Welch"),
+                ]),
+                new Check("plot", "Means plot", "Ortalamalar grafiği"),
+                new Radio("miss", "Missing Values", "Eksik Değerler",
+                    [new("ANALYSIS", "Exclude cases analysis by analysis", "Vakaları analiz bazında dışla"), new("LISTWISE", "Exclude cases listwise", "Vakaları liste bazında dışla")], "ANALYSIS"),
+            ]),
+        ], v =>
+        {
+            string stats = Words(v, ("desc", "DESCRIPTIVES"), ("homog", "HOMOGENEITY"), ("bf", "BROWNFORSYTHE"), ("welch", "WELCH"));
+            string post = Words(v, ("lsd", "LSD"), ("bonf", "BONFERRONI"), ("sidak", "SIDAK"), ("scheffe", "SCHEFFE"), ("tukey", "TUKEY"), ("gh", "GH"));
+            return Join($"ONEWAY {v.VarText("dep")} BY {v.Var("factor")}",
+                If(stats != "", Sub($"STATISTICS {stats}")),
+                If(v.B("plot"), Sub("PLOT MEANS")),
+                Sub($"MISSING {v.S("miss")}"),
+                If(post != "", Sub($"POSTHOC={post} ALPHA({Num(v.S("alpha"), "0.05")})")));
+        });
+
+        // ================= Analyze > Correlate =================
+        yield return new DialogDef(Cmd.AnalyzeBivariate, "Bivariate Correlations", "İki Değişkenli Korelasyonlar",
+        [
+            new VarBox("vars", "Variables", "Değişkenler", NumericOnly: true, Min: 2),
+            new Group("Correlation Coefficients", "Korelasyon Katsayıları",
+                [new Check("pearson", "Pearson", "Pearson", true), new Check("kendall", "Kendall's tau-b", "Kendall tau-b"), new Check("spearman", "Spearman", "Spearman")], true),
+            new Radio("tail", "Test of Significance", "Anlamlılık Testi", Tails, "TWOTAIL"),
+            new Check("flag", "Flag significant correlations", "Anlamlı korelasyonları işaretle", true),
+            new Sub("Options...", "Seçenekler...",
+            [
+                new Check("desc", "Means and standard deviations", "Ortalamalar ve standart sapmalar"),
+                new Radio("miss", "Missing Values", "Eksik Değerler",
+                    [new("PAIRWISE", "Exclude cases pairwise", "Vakaları çift bazında dışla"), new("LISTWISE", "Exclude cases listwise", "Vakaları liste bazında dışla")], "PAIRWISE"),
+            ]),
+        ], v =>
+        {
+            string sig = v.B("flag") ? "NOSIG" : "SIG";
+            var parts = new List<string>();
+            if (v.B("pearson"))
+                parts.Add(Join("CORRELATIONS", Sub($"VARIABLES={v.VarText("vars")}"), Sub($"PRINT={v.S("tail")} {sig}"),
+                    If(v.B("desc"), Sub("STATISTICS DESCRIPTIVES")), Sub($"MISSING={v.S("miss")}")));
+            if (v.B("kendall") || v.B("spearman"))
+            {
+                string which = v.B("kendall") && v.B("spearman") ? "BOTH" : v.B("kendall") ? "KENDALL" : "SPEARMAN";
+                parts.Add(Join("NONPAR CORR", Sub($"VARIABLES={v.VarText("vars")}"), Sub($"PRINT={which} {v.S("tail")} {sig}"), Sub($"MISSING={v.S("miss")}")));
+            }
+            return string.Join("\n", parts);
+        })
+        { Validate = v => v.B("pearson") || v.B("kendall") || v.B("spearman") ? null : Loc.T("Select at least one correlation coefficient.", "En az bir korelasyon katsayısı seçin.") };
+
+        yield return new DialogDef(Cmd.AnalyzePartialCorr, "Partial Correlations", "Kısmi Korelasyonlar",
+        [
+            new VarBox("vars", "Variables", "Değişkenler", NumericOnly: true, Min: 2),
+            new VarBox("control", "Controlling for", "Kontrol edilen", NumericOnly: true, Min: 1),
+            new Radio("tail", "Test of Significance", "Anlamlılık Testi", Tails, "TWOTAIL"),
+            new Check("actual", "Display actual significance level", "Gerçek anlamlılık düzeyini görüntüle", true),
+        ], v => Join("PARTIAL CORR", Sub($"VARIABLES={v.VarText("vars")} BY {v.VarText("control")}"),
+            Sub($"SIGNIFICANCE={v.S("tail")}"), Sub("MISSING=LISTWISE")));
+
+        // ================= Analyze > Regression =================
+        yield return new DialogDef(Cmd.AnalyzeLinear, "Linear Regression", "Doğrusal Regresyon",
+        [
+            new VarBox("dep", "Dependent", "Bağımlı", Multi: false, NumericOnly: true, Min: 1),
+            new VarBox("ind", "Independent(s)", "Bağımsız(lar)", NumericOnly: true, Min: 1),
+            new Radio("method", "Method", "Yöntem",
+            [
+                new("ENTER", "Enter", "Gir"), new("STEPWISE", "Stepwise", "Adımsal"), new("REMOVE", "Remove", "Kaldır"),
+                new("BACKWARD", "Backward", "Geriye doğru"), new("FORWARD", "Forward", "İleriye doğru"),
+            ], "ENTER"),
+            new Sub("Statistics...", "İstatistikler...",
+            [
+                new Group("Regression Coefficients", "Regresyon Katsayıları", [new Check("coeff", "Estimates", "Tahminler", true), new Check("ci", "Confidence intervals", "Güven aralıkları")]),
+                new Check("fit", "Model fit", "Model uyumu", true),
+                new Check("change", "R squared change", "R kare değişimi"),
+                new Check("desc", "Descriptives", "Betimsel"),
+                new Check("collin", "Collinearity diagnostics", "Eşdoğrusallık tanılamaları"),
+                new Group("Residuals", "Artıklar", [new Check("durbin", "Durbin-Watson", "Durbin-Watson")]),
+            ]),
+            new Sub("Plots...", "Grafikler...",
+            [
+                new Check("scatter", "Scatterplot *ZRESID by *ZPRED", "Saçılım *ZRESID - *ZPRED"),
+                new Group("Standardized Residual Plots", "Standartlaştırılmış Artık Grafikleri",
+                    [new Check("hist", "Histogram", "Histogram"), new Check("normprob", "Normal probability plot", "Normal olasılık grafiği")]),
+            ]),
+            new Sub("Save...", "Kaydet...",
+            [
+                new Group("Predicted Values", "Tahmin Edilen Değerler", [new Check("pred", "Unstandardized", "Standartlaştırılmamış"), new Check("zpred", "Standardized", "Standartlaştırılmış")]),
+                new Group("Residuals", "Artıklar", [new Check("resid", "Unstandardized", "Standartlaştırılmamış"), new Check("zresid", "Standardized", "Standartlaştırılmış")]),
+                new Group("Distances", "Uzaklıklar", [new Check("cook", "Cook's", "Cook")]),
+            ]),
+        ], v =>
+        {
+            var stats = new List<string>();
+            if (v.B("coeff")) stats.Add("COEFF OUTS");
+            if (v.B("ci")) stats.Add("CI(95)");
+            if (v.B("fit")) stats.Add("R ANOVA");
+            if (v.B("collin")) stats.Add("COLLIN TOL");
+            if (v.B("change")) stats.Add("CHANGE");
+            var resid = new List<string>();
+            if (v.B("durbin")) resid.Add("DURBIN");
+            if (v.B("hist")) resid.Add("HISTOGRAM(ZRESID)");
+            if (v.B("normprob")) resid.Add("NORMPROB(ZRESID)");
+            string save = Words(v, ("pred", "PRED"), ("zpred", "ZPRED"), ("resid", "RESID"), ("zresid", "ZRESID"), ("cook", "COOK"));
+            return Join("REGRESSION",
+                If(v.B("desc"), Sub("DESCRIPTIVES MEAN STDDEV CORR SIG N")),
+                Sub("MISSING LISTWISE"),
+                Sub($"STATISTICS {string.Join(" ", stats)}"),
+                Sub("CRITERIA=PIN(.05) POUT(.10)"),
+                Sub("NOORIGIN"),
+                Sub($"DEPENDENT {v.Var("dep")}"),
+                Sub($"METHOD={v.S("method")} {v.VarText("ind")}"),
+                If(v.B("scatter"), Sub("SCATTERPLOT=(*ZRESID ,*ZPRED)")),
+                If(resid.Count > 0, Sub($"RESIDUALS {string.Join(" ", resid)}")),
+                If(save != "", Sub($"SAVE {save}")));
+        });
+
+        yield return new DialogDef(Cmd.AnalyzeBinaryLogistic, "Logistic Regression", "Lojistik Regresyon",
+        [
+            new VarBox("dep", "Dependent", "Bağımlı", Multi: false, Min: 1),
+            new VarBox("cov", "Covariates", "Ortak Değişkenler", Min: 1),
+            new VarBox("cat", "Categorical Covariates", "Kategorik Ortak Değişkenler"),
+            new Note("Method: Enter", "Yöntem: Gir"),
+            new Sub("Categorical...", "Kategorik...",
+            [
+                new Radio("ref", "Reference Category", "Referans Kategorisi", [new("LAST", "Last", "Son"), new("FIRST", "First", "İlk")], "LAST"),
+            ]),
+            new Sub("Options...", "Seçenekler...",
+            [
+                new Check("hl", "Hosmer-Lemeshow goodness-of-fit", "Hosmer-Lemeshow uyum iyiliği"),
+                new Check("ciexp", "CI for exp(B)", "exp(B) için GA"),
+                new Field("cilevel", "CI level %", "GA düzeyi %", "95", Width: 50),
+                new Field("cut", "Classification cutoff", "Sınıflandırma kesme değeri", "0.5", Width: 50),
+                new Field("iter", "Maximum Iterations", "En Fazla Yineleme", "20", Width: 50),
+            ]),
+        ], v =>
+        {
+            var cats = v.Vars("cat").Where(c => !v.Vars("cov").Contains(c)).ToList();
+            var all = v.Vars("cov").Concat(cats).ToList();
+            var print = new List<string>();
+            if (v.B("hl")) print.Add("GOODFIT");
+            if (v.B("ciexp")) print.Add($"CI({Percent(v.S("cilevel"))})");
+            return Join($"LOGISTIC REGRESSION VARIABLES {v.Var("dep")}",
+                Sub($"METHOD=ENTER {string.Join(" ", all)}"),
+                v.Vars("cat").Count > 0 ? Sub($"CATEGORICAL={v.VarText("cat")}") : null,
+                v.Vars("cat").Count > 0 ? string.Join("\n", v.Vars("cat").Select(c => Sub($"CONTRAST ({c})=Indicator{(v.S("ref") == "FIRST" ? "(1)" : "")}"))) : null,
+                If(print.Count > 0, Sub($"PRINT={string.Join(" ", print)}")),
+                Sub($"CRITERIA=PIN(0.05) POUT(0.10) ITERATE({Num(v.S("iter"), "20")}) CUT({Num(v.S("cut"), "0.5")})"));
+        });
+
+        // ================= Analyze > Nonparametric Tests > Legacy Dialogs =================
+        yield return new DialogDef(Cmd.AnalyzeNparChiSquare, "Chi-square Test", "Ki-kare Testi",
+        [
+            new VarBox("vars", "Test Variable List", "Test Değişkeni Listesi", NumericOnly: true, Min: 1),
+            new Radio("exp", "Expected Values", "Beklenen Değerler", [new("EQUAL", "All categories equal", "Tüm kategoriler eşit"), new("VALUES", "Values", "Değerler")], "EQUAL"),
+            new Field("expvals", "Values (in category order)", "Değerler (kategori sırasıyla)", "", Width: 160),
+        ], v => Join("NPAR TESTS", Sub($"CHISQUARE={v.VarText("vars")}"),
+            Sub(v.S("exp") == "VALUES" && v.S("expvals").Trim() != "" ? $"EXPECTED={string.Join(" ", v.S("expvals").Split([' ', ',', ';'], StringSplitOptions.RemoveEmptyEntries))}" : "EXPECTED=EQUAL"),
+            Sub("MISSING ANALYSIS")));
+
+        yield return new DialogDef(Cmd.AnalyzeNparBinomial, "Binomial Test", "Binom Testi",
+        [
+            new VarBox("vars", "Test Variable List", "Test Değişkeni Listesi", NumericOnly: true, Min: 1),
+            new Field("prop", "Test Proportion", "Test Oranı", "0.50", Width: 60),
+        ], v => Join("NPAR TESTS", Sub($"BINOMIAL ({Num(v.S("prop"), "0.50")})={v.VarText("vars")}"), Sub("MISSING ANALYSIS")));
+
+        yield return new DialogDef(Cmd.AnalyzeNparKS, "One-Sample Kolmogorov-Smirnov Test", "Tek Örneklem Kolmogorov-Smirnov Testi",
+        [
+            new VarBox("vars", "Test Variable List", "Test Değişkeni Listesi", NumericOnly: true, Min: 1),
+            new Group("Test Distribution", "Test Dağılımı", [new Check("normal", "Normal", "Normal", true)]),
+        ], v => Join("NPAR TESTS", Sub($"K-S(NORMAL)={v.VarText("vars")}"), Sub("MISSING ANALYSIS")));
+
+        yield return new DialogDef(Cmd.AnalyzeNpar2Ind, "Two-Independent-Samples Tests", "İki Bağımsız Örneklem Testleri",
+        [
+            new VarBox("vars", "Test Variable List", "Test Değişkeni Listesi", NumericOnly: true, Min: 1),
+            new VarBox("group", "Grouping Variable", "Gruplama Değişkeni", Multi: false, NumericOnly: true, Min: 1),
+            new Group("Test Type", "Test Türü", [new Check("mw", "Mann-Whitney U", "Mann-Whitney U", true)]),
+            DefineGroups(),
+        ], v => Join("NPAR TESTS", Sub($"M-W= {v.VarText("vars")} BY {v.Var("group")}({Num(v.S("g1"), "1")} {Num(v.S("g2"), "2")})"), Sub("MISSING ANALYSIS")))
+        { Validate = GroupError };
+
+        yield return new DialogDef(Cmd.AnalyzeNparKInd, "Tests for Several Independent Samples", "Birkaç Bağımsız Örneklem Testleri",
+        [
+            new VarBox("vars", "Test Variable List", "Test Değişkeni Listesi", NumericOnly: true, Min: 1),
+            new VarBox("group", "Grouping Variable", "Gruplama Değişkeni", Multi: false, NumericOnly: true, Min: 1),
+            new Group("Test Type", "Test Türü", [new Check("kw", "Kruskal-Wallis H", "Kruskal-Wallis H", true)]),
+            DefineGroups(range: true),
+        ], v => Join("NPAR TESTS", Sub($"K-W={v.VarText("vars")} BY {v.Var("group")}({Num(v.S("g1"), "1")} {Num(v.S("g2"), "1")})"), Sub("MISSING ANALYSIS")))
+        { Validate = GroupError };
+
+        yield return new DialogDef(Cmd.AnalyzeNpar2Rel, "Two-Related-Samples Tests", "İki İlişkili Örneklem Testleri",
+        [
+            new VarBox("v1", "Test Pairs: Variable1", "Test Çiftleri: Değişken1", NumericOnly: true, Min: 1),
+            new VarBox("v2", "Test Pairs: Variable2", "Test Çiftleri: Değişken2", NumericOnly: true, Min: 1),
+            new Group("Test Type", "Test Türü", [new Check("wilcoxon", "Wilcoxon", "Wilcoxon", true), new Check("sign", "Sign", "İşaret")], true),
+        ], v =>
+        {
+            string pairs = $"{v.VarText("v1")} WITH {v.VarText("v2")} (PAIRED)";
+            return Join("NPAR TESTS", If(v.B("wilcoxon"), Sub($"WILCOXON={pairs}")), If(v.B("sign"), Sub($"SIGN={pairs}")), Sub("MISSING ANALYSIS"));
+        })
+        { Validate = v => PairError(v) ?? (v.B("wilcoxon") || v.B("sign") ? null : Loc.T("Select a test type.", "Bir test türü seçin.")) };
+
+        yield return new DialogDef(Cmd.AnalyzeNparKRel, "Tests for Several Related Samples", "Birkaç İlişkili Örneklem Testleri",
+        [
+            new VarBox("vars", "Test Variables", "Test Değişkenleri", NumericOnly: true, Min: 2),
+            new Group("Test Type", "Test Türü", [new Check("friedman", "Friedman", "Friedman", true)]),
+        ], v => Join("NPAR TESTS", Sub($"FRIEDMAN={v.VarText("vars")}"), Sub("MISSING LISTWISE")));
+
+        // ================= Analyze > Scale =================
+        yield return new DialogDef(Cmd.AnalyzeReliability, "Reliability Analysis", "Güvenilirlik Analizi",
+        [
+            new VarBox("items", "Items", "Maddeler", NumericOnly: true, Min: 2),
+            new Note("Model: Alpha", "Model: Alfa"),
+            new Field("scale", "Scale label", "Ölçek etiketi", "", Width: 200),
+            new Sub("Statistics...", "İstatistikler...",
+            [
+                new Group("Descriptives for", "Betimsel", [new Check("item", "Item", "Madde"), new Check("scaleS", "Scale", "Ölçek"), new Check("deleted", "Scale if item deleted", "Madde silinirse ölçek")]),
+            ]),
+        ], v =>
+        {
+            var stats = new List<string>();
+            if (v.B("item")) stats.Add("DESCRIPTIVE");
+            if (v.B("scaleS")) stats.Add("SCALE");
+            string label = v.S("scale").Trim() == "" ? "ALL VARIABLES" : v.S("scale").Trim();
+            return Join("RELIABILITY", Sub($"VARIABLES={v.VarText("items")}"), Sub($"SCALE({Quote(label)}) ALL"), Sub("MODEL=ALPHA"),
+                If(stats.Count > 0, Sub($"STATISTICS={string.Join(" ", stats)}")), If(v.B("deleted"), Sub("SUMMARY=TOTAL")));
+        });
+
+        // ================= Graphs > Legacy Dialogs =================
+        foreach (var (cmd, en, tr, kw) in new[] { (Cmd.GraphsBar, "Simple Bar", "Basit Çubuk", "BAR(SIMPLE)"), (Cmd.GraphsLine, "Simple Line", "Basit Çizgi", "LINE(SIMPLE)") })
+            yield return new DialogDef(cmd, $"Define {en}: Summaries for groups of cases", $"{tr} Tanımla: Vaka gruplarının özetleri",
+            [
+                new VarBox("cat", "Category Axis", "Kategori Ekseni", Multi: false, Min: 1),
+                new VarBox("var", "Variable (Other statistic)", "Değişken (Diğer istatistik)", Multi: false, NumericOnly: true),
+                new Radio("rep", en.EndsWith("Bar") ? "Bars Represent" : "Line Represents", en.EndsWith("Bar") ? "Çubuklar Neyi Gösterir" : "Çizgi Neyi Gösterir",
+                    [new("COUNT", "N of cases", "Vaka sayısı"), new("PCT", "% of cases", "Vakaların %'si"), new("MEAN", "Other statistic (mean)", "Diğer istatistik (ortalama)")], "COUNT"),
+            ], v => Join($"GRAPH", Sub($"{kw}={(v.S("rep") == "MEAN" ? $"MEAN({v.Var("var")})" : v.S("rep"))} BY {v.Var("cat")}")))
+            { Validate = v => v.S("rep") == "MEAN" && v.Var("var") == null ? Loc.T("Select a variable for the statistic.", "İstatistik için bir değişken seçin.") : null };
+
+        yield return new DialogDef(Cmd.GraphsPie, "Define Pie: Summaries for groups of cases", "Pasta Tanımla: Vaka gruplarının özetleri",
+        [
+            new VarBox("cat", "Define Slices by", "Dilimleri Tanımla", Multi: false, Min: 1),
+            new VarBox("var", "Variable (Sum)", "Değişken (Toplam)", Multi: false, NumericOnly: true),
+            new Radio("rep", "Slices Represent", "Dilimler Neyi Gösterir", [new("COUNT", "N of cases", "Vaka sayısı"), new("PCT", "% of cases", "Vakaların %'si"), new("SUM", "Sum of variable", "Değişkenin toplamı")], "COUNT"),
+        ], v => Join("GRAPH", Sub($"PIE={(v.S("rep") == "SUM" ? $"SUM({v.Var("var")})" : v.S("rep"))} BY {v.Var("cat")}")))
+        { Validate = v => v.S("rep") == "SUM" && v.Var("var") == null ? Loc.T("Select a variable to sum.", "Toplanacak bir değişken seçin.") : null };
+
+        yield return new DialogDef(Cmd.GraphsHistogram, "Histogram", "Histogram",
+        [
+            new VarBox("var", "Variable", "Değişken", Multi: false, NumericOnly: true, Min: 1),
+            new Check("normal", "Display normal curve", "Normal eğriyi görüntüle"),
+        ], v => Join("GRAPH", Sub($"HISTOGRAM{(v.B("normal") ? "(NORMAL)" : "")}={v.Var("var")}")));
+
+        yield return new DialogDef(Cmd.GraphsScatter, "Simple Scatterplot", "Basit Saçılım Grafiği",
+        [
+            new VarBox("y", "Y Axis", "Y Ekseni", Multi: false, NumericOnly: true, Min: 1),
+            new VarBox("x", "X Axis", "X Ekseni", Multi: false, NumericOnly: true, Min: 1),
+        ], v => Join("GRAPH", Sub($"SCATTERPLOT(BIVAR)={v.Var("x")} WITH {v.Var("y")}"), Sub("MISSING=LISTWISE")));
+
+        yield return new DialogDef(Cmd.GraphsBoxplot, "Define Simple Boxplot: Summaries for Groups of Cases", "Basit Kutu Grafiği Tanımla: Vaka Gruplarının Özetleri",
+        [
+            new VarBox("var", "Variable", "Değişken", NumericOnly: true, Min: 1),
+            new VarBox("cat", "Category Axis", "Kategori Ekseni", Multi: false),
+        ], v => Join($"EXAMINE VARIABLES={v.VarText("var")}{(v.Var("cat") is { } c ? " BY " + c : "")}", Sub("PLOT=BOXPLOT"), Sub("STATISTICS=NONE"), Sub("NOTOTAL")));
+
+        // ================= Data =================
+        yield return new DialogDef(Cmd.DataSortCases, "Sort Cases", "Vakaları Sırala",
+        [
+            new VarBox("vars", "Sort by", "Sıralama ölçütü", Min: 1),
+            new Radio("order", "Sort Order", "Sıralama Düzeni", [new("A", "Ascending", "Artan"), new("D", "Descending", "Azalan")], "A"),
+        ], v => Join("SORT CASES BY " + string.Join(" ", v.Vars("vars").Select(n => $"{n}({v.S("order")})"))));
+
+        yield return new DialogDef(Cmd.DataSplitFile, "Split File", "Dosyayı Böl",
+        [
+            new Radio("mode", "", "", [new("OFF", "Analyze all cases, do not create groups", "Tüm vakaları analiz et, grup oluşturma"),
+                new("LAYERED", "Compare groups", "Grupları karşılaştır"), new("SEPARATE", "Organize output by groups", "Çıktıyı gruplara göre düzenle")], "OFF"),
+            new VarBox("vars", "Groups Based on", "Gruplar Şuna Göre"),
+        ], v => v.S("mode") == "OFF" || v.Vars("vars").Count == 0
+            ? "SPLIT FILE OFF."
+            : $"SORT CASES BY {v.VarText("vars")}.\nSPLIT FILE {v.S("mode")} BY {v.VarText("vars")}.");
+
+        yield return new DialogDef(Cmd.DataSelectCases, "Select Cases", "Vakaları Seç",
+        [
+            new Radio("mode", "Select", "Seç", [new("ALL", "All cases", "Tüm vakalar"), new("IF", "If condition is satisfied", "Koşul sağlanıyorsa")], "ALL"),
+            new Field("cond", "Condition", "Koşul", "", MultiLine: true, AcceptsVars: true),
+            new Radio("output", "Output", "Çıktı", [new("FILTER", "Filter out unselected cases", "Seçilmeyen vakaları filtrele"), new("DELETE", "Delete unselected cases", "Seçilmeyen vakaları sil")], "FILTER"),
+        ], v =>
+        {
+            string cond = v.S("cond").Trim().TrimEnd('.');
+            if (v.S("mode") == "ALL" || cond == "") return "FILTER OFF.\nUSE ALL.\nEXECUTE.";
+            if (v.S("output") == "DELETE") return $"SELECT IF ({cond}).\nEXECUTE.";
+            return string.Join("\n",
+                "USE ALL.",
+                $"COMPUTE filter_$=({cond}).",
+                $"VARIABLE LABELS filter_$ {Quote(cond + " (FILTER)")}.",
+                "VALUE LABELS filter_$ 0 'Not Selected' 1 'Selected'.",
+                "FORMATS filter_$ (f1.0).",
+                "FILTER BY filter_$.",
+                "EXECUTE.");
+        })
+        { Width = 560 };
+
+        yield return new DialogDef(Cmd.DataWeightCases, "Weight Cases", "Vakaları Ağırlıklandır",
+        [
+            new Radio("mode", "", "", [new("OFF", "Do not weight cases", "Vakaları ağırlıklandırma"), new("ON", "Weight cases by", "Vakaları şuna göre ağırlıklandır")], "OFF"),
+            new VarBox("var", "Frequency Variable", "Frekans Değişkeni", Multi: false, NumericOnly: true),
+        ], v => v.S("mode") == "ON" && v.Var("var") is { } w ? $"WEIGHT BY {w}." : "WEIGHT OFF.");
+
+        // ================= Transform =================
+        yield return new DialogDef(Cmd.TransformCompute, "Compute Variable", "Değişken Hesapla",
+        [
+            new Field("target", "Target Variable", "Hedef Değişken", "", Required: true, Width: 160),
+            new Field("label", "Label", "Etiket", "", Width: 220),
+            new Field("expr", "Numeric Expression", "Sayısal İfade", "", Required: true, MultiLine: true, AcceptsVars: true),
+            new Field("cond", "If (optional case selection condition)", "Eğer (isteğe bağlı vaka seçim koşulu)", "", AcceptsVars: true, Width: 300),
+            new Note("Double-click a variable to insert it into the expression.", "Bir değişkeni ifadeye eklemek için çift tıklayın."),
+        ], v =>
+        {
+            string t = v.S("target").Trim(), e = v.S("expr").Trim().TrimEnd('.'), c = v.S("cond").Trim().TrimEnd('.');
+            return string.Join("\n", new[]
+            {
+                c == "" ? $"COMPUTE {t}={e}." : $"IF ({c}) {t}={e}.",
+                v.S("label").Trim() != "" ? $"VARIABLE LABELS  {t} {Quote(v.S("label").Trim())}." : null,
+                "EXECUTE.",
+            }.Where(x => x != null));
+        })
+        { Width = 640 };
+
+        yield return new DialogDef(Cmd.TransformRecodeSame, "Recode into Same Variables", "Aynı Değişkenlere Yeniden Kodla",
+        [
+            new VarBox("vars", "Variables", "Değişkenler", Min: 1),
+            new Field("map", "Old and New Values", "Eski ve Yeni Değerler", "", Required: true, Width: 280),
+            new Note("Example: (1=0) (2 thru 5=1) (MISSING=SYSMIS) (ELSE=COPY)", "Örnek: (1=0) (2 thru 5=1) (MISSING=SYSMIS) (ELSE=COPY)"),
+        ], v => $"RECODE {v.VarText("vars")} {v.S("map").Trim()}.\nEXECUTE.");
+
+        yield return new DialogDef(Cmd.TransformRecodeDifferent, "Recode into Different Variables", "Farklı Değişkenlere Yeniden Kodla",
+        [
+            new VarBox("var", "Input Variable", "Girdi Değişkeni", Multi: false, Min: 1),
+            new Field("name", "Output Variable Name", "Çıktı Değişkeni Adı", "", Required: true, Width: 160),
+            new Field("label", "Label", "Etiket", "", Width: 220),
+            new Field("map", "Old and New Values", "Eski ve Yeni Değerler", "", Required: true, Width: 280),
+            new Note("Example: (1 thru 3=1) (4 thru 6=2) (ELSE=SYSMIS)", "Örnek: (1 thru 3=1) (4 thru 6=2) (ELSE=SYSMIS)"),
+        ], v => string.Join("\n", new[]
+        {
+            $"RECODE {v.Var("var")} {v.S("map").Trim()} INTO {v.S("name").Trim()}.",
+            v.S("label").Trim() != "" ? $"VARIABLE LABELS  {v.S("name").Trim()} {Quote(v.S("label").Trim())}." : null,
+            "EXECUTE.",
+        }.Where(x => x != null)));
+
+        yield return new DialogDef(Cmd.TransformCount, "Count Occurrences of Values within Cases", "Vakalardaki Değerlerin Tekrarını Say",
+        [
+            new Field("target", "Target Variable", "Hedef Değişken", "", Required: true, Width: 160),
+            new Field("label", "Target Label", "Hedef Etiketi", "", Width: 220),
+            new VarBox("vars", "Variables", "Değişkenler", Min: 1),
+            new Field("values", "Values to count", "Sayılacak değerler", "", Required: true, Width: 200),
+            new Note("Example: 1 2 3   or   1 THRU 5   or   MISSING", "Örnek: 1 2 3   veya   1 THRU 5   veya   MISSING"),
+        ], v => string.Join("\n", new[]
+        {
+            $"COUNT {v.S("target").Trim()}={v.VarText("vars")}({v.S("values").Trim()}).",
+            v.S("label").Trim() != "" ? $"VARIABLE LABELS  {v.S("target").Trim()} {Quote(v.S("label").Trim())}." : null,
+            "EXECUTE.",
+        }.Where(x => x != null)));
+
+        yield return new DialogDef(Cmd.TransformAutoRecode, "Automatic Recode", "Otomatik Yeniden Kodla",
+        [
+            new VarBox("var", "Variable", "Değişken", Multi: false, Min: 1),
+            new Field("name", "New Name", "Yeni Ad", "", Required: true, Width: 160),
+            new Radio("order", "Recode Starting from", "Yeniden Kodlamaya Başla", [new("A", "Lowest value", "En küçük değer"), new("D", "Highest value", "En büyük değer")], "A"),
+        ], v => Join($"AUTORECODE VARIABLES={v.Var("var")}", Sub($"INTO {v.S("name").Trim()}"), If(v.S("order") == "D", Sub("DESCENDING")), Sub("PRINT")));
+    }
+
+    private static string? PairError(Values v) =>
+        v.Vars("v1").Count != v.Vars("v2").Count
+            ? Loc.T("Variable1 and Variable2 must contain the same number of variables (one pair per row).", "Değişken1 ve Değişken2 aynı sayıda değişken içermelidir (her satır bir çift).")
+            : null;
+}

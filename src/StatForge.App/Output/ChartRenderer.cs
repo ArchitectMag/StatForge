@@ -1,0 +1,136 @@
+using ScottPlot;
+using StatForge.Core.Output;
+
+namespace StatForge.App.Output;
+
+/// <summary>Draws a UI-independent <see cref="ChartSpec"/> onto a ScottPlot <see cref="Plot"/> (SPSS-like defaults).</summary>
+public static class ChartRenderer
+{
+    private static readonly Color SpssBlue = Color.FromHex("#1F78B4");
+
+    public static void Apply(Plot plot, ChartSpec spec)
+    {
+        plot.Clear();
+        if (!string.IsNullOrEmpty(spec.Title)) plot.Title(spec.Title);
+        if (!string.IsNullOrEmpty(spec.XLabel)) plot.XLabel(spec.XLabel);
+        if (!string.IsNullOrEmpty(spec.YLabel)) plot.YLabel(spec.YLabel);
+        switch (spec)
+        {
+            case BarChartSpec b: Bars(plot, b.Categories, b.Values); break;
+            case LineChartSpec l:
+            {
+                var xs = Enumerable.Range(0, l.Values.Count).Select(i => (double)i).ToArray();
+                var sc = plot.Add.Scatter(xs, l.Values.ToArray());
+                sc.Color = SpssBlue;
+                sc.LineWidth = 2;
+                CategoryTicks(plot, l.Categories);
+                break;
+            }
+            case PieChartSpec p:
+            {
+                var pie = plot.Add.Pie(p.Values.ToArray());
+                for (int i = 0; i < pie.Slices.Count && i < p.Categories.Count; i++)
+                {
+                    pie.Slices[i].LegendText = p.Categories[i];
+                    pie.Slices[i].FillColor = Palette(i);
+                }
+                plot.ShowLegend();
+                plot.Axes.Frameless();
+                plot.HideGrid();
+                break;
+            }
+            case HistogramSpec h:
+            {
+                for (int i = 0; i < h.Counts.Count; i++)
+                {
+                    var bar = new Bar
+                    {
+                        Position = (h.BinEdges[i] + h.BinEdges[i + 1]) / 2,
+                        Value = h.Counts[i],
+                        Size = h.BinEdges[i + 1] - h.BinEdges[i],
+                        FillColor = SpssBlue.WithAlpha(0.8),
+                        LineColor = Colors.Black,
+                        LineWidth = 1,
+                    };
+                    plot.Add.Bar(bar);
+                }
+                if (h.ShowNormalCurve && h.StdDev > 0)
+                {
+                    double binW = h.BinEdges.Count > 1 ? h.BinEdges[1] - h.BinEdges[0] : 1;
+                    double lo = h.BinEdges[0], hi = h.BinEdges[^1];
+                    var xs = Enumerable.Range(0, 101).Select(i => lo + (hi - lo) * i / 100.0).ToArray();
+                    var ys = xs.Select(x => h.N * binW * MathNet.Numerics.Distributions.Normal.PDF(h.Mean, h.StdDev, x)).ToArray();
+                    var curve = plot.Add.ScatterLine(xs, ys);
+                    curve.Color = Colors.Black;
+                    curve.LineWidth = 1.5f;
+                }
+                plot.Add.Annotation($"Mean = {h.Mean:0.##}\nStd. Dev. = {h.StdDev:0.###}\nN = {h.N}", Alignment.UpperRight);
+                if (string.IsNullOrEmpty(spec.YLabel)) plot.YLabel("Frequency");
+                plot.Axes.Margins(bottom: 0);
+                break;
+            }
+            case ScatterSpec s:
+            {
+                var pts = plot.Add.ScatterPoints(s.X.ToArray(), s.Y.ToArray());
+                pts.Color = SpssBlue;
+                pts.MarkerSize = 6;
+                if (s.FitLine is { } fit && s.X.Count > 0)
+                {
+                    double x0 = s.X.Min(), x1 = s.X.Max();
+                    var line = plot.Add.Line(x0, fit.Intercept + fit.Slope * x0, x1, fit.Intercept + fit.Slope * x1);
+                    line.Color = Colors.Black;
+                    if (s.RSquared is { } r2) plot.Add.Annotation($"R² Linear = {r2:0.000}", Alignment.UpperRight);
+                }
+                break;
+            }
+            case BoxPlotSpec bp:
+            {
+                for (int i = 0; i < bp.Boxes.Count; i++)
+                {
+                    var b = bp.Boxes[i];
+                    var box = new Box
+                    {
+                        Position = i,
+                        BoxMin = b.Q1, BoxMax = b.Q3, BoxMiddle = b.Median,
+                        WhiskerMin = b.Min, WhiskerMax = b.Max,
+                        FillStyle = { Color = SpssBlue.WithAlpha(0.5) },
+                    };
+                    plot.Add.Box(box);
+                    foreach (var (v, c) in b.Outliers)
+                    {
+                        var m = plot.Add.Marker(i, v, MarkerShape.OpenCircle, 7);
+                        m.Color = Colors.Black;
+                        plot.Add.Text(c.ToString(), i + 0.08, v).LabelFontSize = 9;
+                    }
+                    foreach (var (v, c) in b.Extremes)
+                    {
+                        var m = plot.Add.Marker(i, v, MarkerShape.Asterisk, 8);
+                        m.Color = Colors.Black;
+                        plot.Add.Text(c.ToString(), i + 0.08, v).LabelFontSize = 9;
+                    }
+                }
+                CategoryTicks(plot, bp.Boxes.Select(b => b.Label).ToList());
+                break;
+            }
+        }
+    }
+
+    private static void Bars(Plot plot, IReadOnlyList<string> categories, IReadOnlyList<double> values)
+    {
+        var bars = plot.Add.Bars(values.ToArray());
+        foreach (var b in bars.Bars) { b.FillColor = SpssBlue; b.LineColor = Colors.Black; b.LineWidth = 1; }
+        CategoryTicks(plot, categories);
+        plot.Axes.Margins(bottom: 0);
+    }
+
+    private static void CategoryTicks(Plot plot, IReadOnlyList<string> labels)
+    {
+        var ticks = labels.Select((l, i) => new Tick(i, l)).ToArray();
+        plot.Axes.Bottom.TickGenerator = new ScottPlot.TickGenerators.NumericManual(ticks);
+        plot.Axes.Bottom.MajorTickStyle.Length = 0;
+        plot.HideGrid();
+    }
+
+    private static readonly IPalette Pal = new ScottPlot.Palettes.Category10();
+    private static Color Palette(int i) => Pal.GetColor(i);
+}

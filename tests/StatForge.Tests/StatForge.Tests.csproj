@@ -1,10 +1,12 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
+    <NoWarn>$(NoWarn);NU1701</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
@@ -16,12 +18,19 @@
 
   <ItemGroup>
     <Using Include="Xunit" />
+    <Using Include="System.IO" />
+    <Using Include="StatForge.App.Shell" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\StatForge.Core\StatForge.Core.csproj" />
     <ProjectReference Include="..\..\src\StatForge.IO\StatForge.IO.csproj" />
     <ProjectReference Include="..\..\src\StatForge.Stats\StatForge.Stats.csproj" />
+    <ProjectReference Include="..\..\src\StatForge.App\StatForge.App.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="TestData\**" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>
