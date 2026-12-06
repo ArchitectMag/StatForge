@@ -551,7 +551,7 @@ public static class CurveProcedures
     };
 
     /// <summary>The event values of /STATUS=var(1) / (1,2) / (1 THRU 3) / (LO THRU 2).</summary>
-    private static Func<double, bool> EventTest(List<Token> spec)
+    internal static Func<double, bool> EventTest(List<Token> spec)
     {
         var tests = new List<Func<double, bool>>();
         for (int i = 0; i < spec.Count; i++)

@@ -73,7 +73,7 @@ public sealed class Command
         ["DO", "IF"], ["ELSE", "IF"], ["END", "IF"], ["END", "LOOP"], ["DO", "REPEAT"], ["END", "REPEAT"],
         ["CLEAR", "TRANSFORMATIONS"], ["DATA", "LIST"], ["FILE", "LABEL"], ["ADD", "DOCUMENT"], ["DROP", "DOCUMENTS"],
         ["DATAFILE", "ATTRIBUTE"], ["VARIABLE", "ATTRIBUTE"], ["VARIABLE", "ALIGNMENT"], ["VARIABLE", "WIDTH"],
-        ["PRINT", "FORMATS"], ["WRITE", "FORMATS"], ["SHIFT", "VALUES"], ["QUICK", "CLUSTER"], ["ROC", "ANALYSIS"],
+        ["PRINT", "FORMATS"], ["WRITE", "FORMATS"], ["SHIFT", "VALUES"], ["QUICK", "CLUSTER"], ["ROC", "ANALYSIS"], ["WEIGHTED", "KAPPA"], ["FLEISS", "MULTIRATER", "KAPPA"],
     ];
 
     public static Command Parse(string text)
@@ -82,6 +82,7 @@ public sealed class Command
         if (tokens.Count == 0) throw new SyntaxException("Empty command.");
         string name = tokens[0].Text.ToUpperInvariant();
         int consumed = 1;
+        if (tokens.Count > 1 && tokens[0].Kind == TokenKind.Number && tokens[0].Text == "2" && tokens[1].Is("SLS")) { name = "2SLS"; consumed = 2; }
         foreach (var mw in MultiWord.OrderByDescending(m => m.Length))
         {
             if (tokens.Count < mw.Length) continue;
