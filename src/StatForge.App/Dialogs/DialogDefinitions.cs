@@ -7,7 +7,7 @@ namespace StatForge.App.Dialogs;
 /// Every menu dialog, with the controls SPSS shows and the syntax its Paste button writes.
 /// OK runs exactly the pasted syntax, so a dialog and its syntax always give the same output.
 /// </summary>
-public static class DialogDefinitions
+public static partial class DialogDefinitions
 {
     private static readonly Opt[] Tails = [new("TWOTAIL", "Two-tailed", "Çift yönlü"), new("ONETAIL", "One-tailed", "Tek yönlü")];
 
@@ -755,6 +755,7 @@ public static class DialogDefinitions
         ], v => Join($"AUTORECODE VARIABLES={v.Var("var")}", Sub($"INTO {v.S("name").Trim()}"), If(v.S("order") == "D", Sub("DESCENDING")), Sub("PRINT")));
 
         foreach (var d in DataManagementDialogs()) yield return d;
+        foreach (var d in ClassifyAndCurveDialogs()) yield return d;
     }
 
     /// <summary>Data menu file operations, Rank Cases, Case Summaries and Multiple Response.</summary>

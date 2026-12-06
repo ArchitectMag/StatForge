@@ -91,6 +91,56 @@ public static class ChartRenderer
                 }
                 break;
             }
+            case XYChartSpec xy:
+            {
+                double lo = double.PositiveInfinity, hi = double.NegativeInfinity;
+                for (int i = 0; i < xy.Series.Count; i++)
+                {
+                    var se = xy.Series[i];
+                    var xs = se.X.ToArray();
+                    var ys = se.Y.ToArray();
+                    if (xs.Length == 0) continue;
+                    lo = System.Math.Min(lo, System.Math.Min(xs.Min(), ys.Min()));
+                    hi = System.Math.Max(hi, System.Math.Max(xs.Max(), ys.Max()));
+                    var color = xy.Series.Count == 1 || xy.HideLegend ? SpssBlue : Palette(i);
+                    if (se.Style == XYStyle.Points)
+                    {
+                        var pts = plot.Add.ScatterPoints(xs, ys);
+                        pts.Color = color;
+                        pts.MarkerSize = 6;
+                        if (xy.Series.Count > 1 && !xy.HideLegend) pts.LegendText = se.Name;
+                    }
+                    else
+                    {
+                        var sc = plot.Add.Scatter(xs, ys);
+                        sc.Color = color;
+                        sc.LineWidth = 2;
+                        sc.MarkerSize = se.Style == XYStyle.LinePoints ? 5 : 0;
+                        if (se.Style == XYStyle.Step) sc.ConnectStyle = ConnectStyle.StepHorizontal;
+                        if (xy.Series.Count > 1 && !xy.HideLegend) sc.LegendText = se.Name;
+                    }
+                    foreach (var (mx, my) in se.Marks)
+                    {
+                        var m = plot.Add.Marker(mx, my, MarkerShape.Cross, 8);
+                        m.Color = color;
+                    }
+                }
+                if (xy.UnitSquare) { lo = 0; hi = 1; }
+                if (xy.Diagonal && lo < hi)
+                {
+                    var d = plot.Add.Line(lo, lo, hi, hi);
+                    d.Color = Colors.Gray;
+                    d.LinePattern = LinePattern.Dashed;
+                }
+                if (xy.UnitSquare) plot.Axes.SetLimits(0, 1, 0, 1);
+                if (xy.YTicks is { } yt)
+                {
+                    plot.Axes.Left.TickGenerator = new ScottPlot.TickGenerators.NumericManual(yt.Select(t => new Tick(t.Position, t.Label)).ToArray());
+                    plot.HideGrid();
+                }
+                if (xy.Series.Count > 1 && !xy.HideLegend && xy.Series.Any(se => se.Name.Length > 0)) plot.ShowLegend();
+                break;
+            }
             case BoxPlotSpec bp:
             {
                 for (int i = 0; i < bp.Boxes.Count; i++)

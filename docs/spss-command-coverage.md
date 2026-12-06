@@ -2,7 +2,7 @@
 
 IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründeki 328 komut adı) ile StatForge'un söz dizimi işlemcisinin karşılaştırması. Yalnızca komut adları karşılaştırıldı; bir komutun "var" olması tüm alt komutlarının desteklendiği anlamına gelmez, desteklenmeyen seçenekler çıktıda uyarı verir.
 
-**Toplam:** 76 / 328 komut (23%). Bu belge `tools/coverage` betiğiyle yeniden üretilir.
+**Toplam:** 108 / 328 komut (33%). Bu belge `tools/coverage` betiğiyle yeniden üretilir.
 
 ## Bayes ve güç analizi (0 / 19)
 
@@ -47,26 +47,26 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `OUTPUT SAVE` | — yok |  |
 | `PROCEDURE OUTPUT` | — yok |  |
 
-## Dosya ve veri kümeleri (5 / 33)
+## Dosya ve veri kümeleri (8 / 33)
 
 | Komut | Durum | Not |
 |---|---|---|
+| `DATA LIST` | 🟡 kısmi | FIXED, FREE, LIST |
+| `DATAFILE ATTRIBUTE` | ✅ var |  |
 | `DATASET ACTIVATE` | 🟡 kısmi | tek veri kümesi |
 | `DATASET NAME` | 🟡 kısmi | tek veri kümesi |
+| `FILE LABEL` | ✅ var |  |
 | `GET` | ✅ var |  |
 | `GET DATA` | 🟡 kısmi | CSV ve Excel |
 | `SAVE` | ✅ var |  |
 | `APPLY DICTIONARY` | — yok |  |
 | `COMPARE DATASETS` | — yok |  |
-| `DATA LIST` | — yok |  |
-| `DATAFILE ATTRIBUTE` | — yok |  |
 | `DATASET CLOSE` | — yok |  |
 | `DATASET COPY` | — yok |  |
 | `DATASET DECLARE` | — yok |  |
 | `DATASET DISPLAY` | — yok |  |
 | `EXPORT` | — yok |  |
 | `FILE HANDLE` | — yok |  |
-| `FILE LABEL` | — yok |  |
 | `GET CAPTURE` | — yok |  |
 | `GET SAS` | — yok |  |
 | `GET STATA` | — yok |  |
@@ -85,32 +85,37 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `SYSFILE INFO` | — yok |  |
 | `UPDATE` | — yok |  |
 
-## Grafikler (1 / 9)
+## Grafikler (3 / 9)
 
 | Komut | Durum | Not |
 |---|---|---|
 | `GRAPH` | 🟡 kısmi | çubuk, çizgi, pasta, histogram, saçılım |
+| `PPLOT` | 🟡 kısmi | NORMAL, EXPONENTIAL, UNIFORM, LOGISTIC, LAPLACE; dönüşüm yok |
+| `ROC` | 🟡 kısmi | parametrik olmayan (FREE) standart hata |
 | `GGRAPH` | — yok |  |
 | `IGRAPH` | — yok |  |
-| `PPLOT` | — yok |  |
-| `ROC` | — yok |  |
 | `ROC ANALYSIS` | — yok |  |
 | `SPCHART` | — yok |  |
 | `VGRAPH` | — yok |  |
 | `XGRAPH` | — yok |  |
 
-## İstatistik prosedürleri (20 / 73)
+## İstatistik prosedürleri (26 / 73)
 
 | Komut | Durum | Not |
 |---|---|---|
 | `ADD VALUE LABELS` | ✅ var |  |
+| `CLEAR TRANSFORMATIONS` | ✅ var |  |
+| `CLUSTER` | 🟡 kısmi | SEUCLID, EUCLID, BLOCK, CHEBYCHEV, COSINE, CORRELATION; buz saçağı grafiği yok |
 | `CORRELATIONS` | ✅ var |  |
 | `CROSSTABS` | ✅ var |  |
+| `CURVEFIT` | 🟡 kısmi | 11 model; /SAVE yok |
 | `DESCRIPTIVES` | ✅ var |  |
+| `DISCRIMINANT` | 🟡 kısmi | doğrudan giriş (adımsal seçim yok) |
 | `EXAMINE` | ✅ var |  |
 | `FACTOR` | 🟡 kısmi | PC ve PAF; dik döndürmeler |
 | `FREQUENCIES` | ✅ var |  |
 | `GLM` | 🟡 kısmi | yalnız tek bağımlı değişken (UNIANOVA ile aynı) |
+| `KM` | 🟡 kısmi | /STRATA ve /SAVE yok |
 | `LOGISTIC REGRESSION` | ✅ var |  |
 | `MEANS` | ✅ var |  |
 | `MULT RESPONSE` | ✅ var |  |
@@ -118,6 +123,7 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `NPAR TESTS` | ✅ var |  |
 | `ONEWAY` | ✅ var |  |
 | `PARTIAL CORR` | ✅ var |  |
+| `QUICK CLUSTER` | 🟡 kısmi | /INITIAL ve /FILE yok |
 | `REGRESSION` | ✅ var |  |
 | `RELIABILITY` | ✅ var |  |
 | `SUMMARIZE` | ✅ var |  |
@@ -130,23 +136,18 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `BOOTSTRAP` | — yok |  |
 | `CATPCA` | — yok |  |
 | `CATREG` | — yok |  |
-| `CLEAR TRANSFORMATIONS` | — yok |  |
-| `CLUSTER` | — yok |  |
 | `CNLR` | — yok |  |
 | `CONJOINT` | — yok |  |
 | `CORRESPONDENCE` | — yok |  |
 | `COXREG` | — yok |  |
 | `CREATE` | — yok |  |
 | `CTABLES` | — yok |  |
-| `CURVEFIT` | — yok |  |
 | `DERIVATIVES` | — yok |  |
-| `DISCRIMINANT` | — yok |  |
 | `FLEISS MULTIRATER KAPPA` | — yok |  |
 | `GENLIN` | — yok |  |
 | `GENLOG` | — yok |  |
 | `HILOGLINEAR` | — yok |  |
 | `HOMALS` | — yok |  |
-| `KM` | — yok |  |
 | `LOGLINEAR` | — yok |  |
 | `MANOVA` | — yok |  |
 | `MIXED` | — yok |  |
@@ -167,7 +168,6 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `PROXIMITIES` | — yok |  |
 | `PROXSCAL` | — yok |  |
 | `QUANTILE REGRESSION` | — yok |  |
-| `QUICK CLUSTER` | — yok |  |
 | `RATIO STATISTICS` | — yok |  |
 | `REPORT` | — yok |  |
 | `RESPONSE RATE` | — yok |  |
@@ -192,27 +192,36 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `CSSELECT` | — yok |  |
 | `CSTABULATE` | — yok |  |
 
-## Program, oturum ve veri girişi (5 / 57)
+## Program, oturum ve veri girişi (20 / 57)
 
 | Komut | Durum | Not |
 |---|---|---|
+| `ADD DOCUMENT` | ✅ var |  |
+| `BEGIN DATA` | ✅ var |  |
+| `CD` | ✅ var |  |
+| `DOCUMENT` | ✅ var |  |
+| `DROP DOCUMENTS` | ✅ var |  |
+| `ECHO` | ✅ var |  |
 | `EXECUTE` | ✅ var |  |
+| `FINISH` | ✅ var |  |
+| `INCLUDE` | ✅ var |  |
+| `INSERT` | 🟡 kısmi | ERROR=CONTINUE |
 | `N OF CASES` | ✅ var |  |
 | `NEW FILE` | ✅ var |  |
 | `NUMERIC` | ✅ var |  |
+| `PRESERVE` | ✅ var |  |
+| `PRINT FORMATS` | ✅ var |  |
+| `RESTORE` | ✅ var |  |
+| `SET` | 🟡 kısmi | SEED ve MXLOOPS uygulanır, diğerleri saklanır |
+| `SHOW` | ✅ var |  |
 | `STRING` | ✅ var |  |
-| `ADD DOCUMENT` | — yok |  |
-| `BEGIN DATA` | — yok |  |
+| `WRITE FORMATS` | ✅ var |  |
 | `BEGIN EXPR` | — yok |  |
 | `BEGIN GPL` | — yok |  |
 | `BEGIN GRAPHSRV` | — yok |  |
 | `BEGIN PROGRAM` | — yok |  |
 | `CACHE` | — yok |  |
-| `CD` | — yok |  |
 | `DEFINE` | — yok |  |
-| `DOCUMENT` | — yok |  |
-| `DROP DOCUMENTS` | — yok |  |
-| `ECHO` | — yok |  |
 | `END CASE` | — yok |  |
 | `END EXPR` | — yok |  |
 | `END FILE` | — yok |  |
@@ -223,11 +232,8 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `ERASE` | — yok |  |
 | `EXTENSION` | — yok |  |
 | `FILE TYPE` | — yok |  |
-| `FINISH` | — yok |  |
 | `HOST` | — yok |  |
-| `INCLUDE` | — yok |  |
 | `INPUT PROGRAM` | — yok |  |
-| `INSERT` | — yok |  |
 | `INSERT EXEC` | — yok |  |
 | `INSERT HIDDEN` | — yok |  |
 | `KEYED DATA LIST` | — yok |  |
@@ -237,21 +243,15 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `MCONVERT` | — yok |  |
 | `PERMISSIONS` | — yok |  |
 | `POINT` | — yok |  |
-| `PRESERVE` | — yok |  |
 | `PRINT` | — yok |  |
 | `PRINT EJECT` | — yok |  |
-| `PRINT FORMATS` | — yok |  |
 | `PRINT SPACE` | — yok |  |
 | `RECORD TYPE` | — yok |  |
 | `REPEATING DATA` | — yok |  |
 | `REREAD` | — yok |  |
-| `RESTORE` | — yok |  |
 | `SCRIPT` | — yok |  |
-| `SET` | — yok |  |
-| `SHOW` | — yok |  |
 | `TDISPLAY` | — yok |  |
 | `WRITE` | — yok |  |
-| `WRITE FORMATS` | — yok |  |
 | `XSAVE` | — yok |  |
 
 ## Veri madenciliği, sinir ağları, modeller (0 / 34)
@@ -293,7 +293,7 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `TREE` | — yok |  |
 | `TWOSTEP CLUSTER` | — yok |  |
 
-## Veri yönetimi ve dönüştürme (45 / 56)
+## Veri yönetimi ve dönüştürme (51 / 56)
 
 | Komut | Durum | Not |
 |---|---|---|
@@ -323,11 +323,14 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `LOOP` | ✅ var |  |
 | `MATCH FILES` | 🟡 kısmi | tek veri kümesi modeli: /FILE=* ve dosyalar |
 | `MISSING VALUES` | ✅ var |  |
+| `MRSETS` | ✅ var |  |
 | `RANK` | ✅ var |  |
 | `RECODE` | ✅ var |  |
 | `RENAME VARIABLES` | ✅ var |  |
+| `RMV` | ✅ var |  |
 | `SAMPLE` | ✅ var |  |
 | `SELECT IF` | ✅ var |  |
+| `SHIFT VALUES` | ✅ var |  |
 | `SORT CASES` | ✅ var |  |
 | `SORT VARIABLES` | ✅ var |  |
 | `SPLIT FILE` | ✅ var |  |
@@ -336,22 +339,19 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `TITLE` | ✅ var |  |
 | `USE` | ✅ var |  |
 | `VALUE LABELS` | ✅ var |  |
+| `VARIABLE ALIGNMENT` | ✅ var |  |
+| `VARIABLE ATTRIBUTE` | ✅ var |  |
 | `VARIABLE LABELS` | ✅ var |  |
 | `VARIABLE LEVEL` | ✅ var |  |
 | `VARIABLE ROLE` | ✅ var |  |
+| `VARIABLE WIDTH` | ✅ var |  |
 | `VARSTOCASES` | ✅ var |  |
 | `VECTOR` | ✅ var |  |
 | `WEIGHT` | ✅ var |  |
 | `CODEBOOK` | — yok |  |
-| `MRSETS` | — yok |  |
 | `MULTIPLE IMPUTATION` | — yok |  |
 | `MVA` | — yok |  |
-| `RMV` | — yok |  |
-| `SHIFT VALUES` | — yok |  |
 | `VALIDATEDATA` | — yok |  |
-| `VARIABLE ALIGNMENT` | — yok |  |
-| `VARIABLE ATTRIBUTE` | — yok |  |
-| `VARIABLE WIDTH` | — yok |  |
 | `WEIGHTED KAPPA` | — yok |  |
 
 ## Zaman serileri ve tahmin (0 / 23)

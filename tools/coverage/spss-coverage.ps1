@@ -6,12 +6,16 @@ $registered = Get-ChildItem (Join-Path $Repo 'src') -Recurse -Filter *.cs | Wher
     ForEach-Object { $_.Matches } | ForEach-Object { $_.Groups[1].Value }
 # Names StatForge registers under a different key, and commands handled by the syntax splitter / block interpreter.
 $alias = @{ 'GET' = 'GET FILE'; 'SAVE' = 'SAVE OUTFILE'; 'DELETE VARIABLES' = 'DELETE'; 'RENAME VARIABLES' = 'RENAME' }
-$structural = @('COMMENT', 'DO IF', 'ELSE', 'ELSE IF', 'END IF', 'LOOP', 'END LOOP', 'BREAK', 'DO REPEAT', 'END REPEAT')
+$structural = @('BEGIN DATA', 'COMMENT', 'DO IF', 'ELSE', 'ELSE IF', 'END IF', 'LOOP', 'END LOOP', 'BREAK', 'DO REPEAT', 'END REPEAT')
 $partial = @{
     'GLM' = 'yalnız tek bağımlı değişken (UNIANOVA ile aynı)'; 'GET DATA' = 'CSV ve Excel'; 'GRAPH' = 'çubuk, çizgi, pasta, histogram, saçılım';
     'DISPLAY' = 'DICTIONARY / VARIABLES'; 'FACTOR' = 'PC ve PAF; dik döndürmeler'; 'UNIANOVA' = 'Tip I/III KT';
     'MATCH FILES' = 'tek veri kümesi modeli: /FILE=* ve dosyalar'; 'ADD FILES' = 'tek veri kümesi modeli: /FILE=* ve dosyalar';
     'DATASET NAME' = 'tek veri kümesi'; 'DATASET ACTIVATE' = 'tek veri kümesi';
+    'CLUSTER' = 'SEUCLID, EUCLID, BLOCK, CHEBYCHEV, COSINE, CORRELATION; buz saçağı grafiği yok'; 'QUICK CLUSTER' = '/INITIAL ve /FILE yok';
+    'DISCRIMINANT' = 'doğrudan giriş (adımsal seçim yok)'; 'KM' = '/STRATA ve /SAVE yok'; 'ROC' = 'parametrik olmayan (FREE) standart hata';
+    'PPLOT' = 'NORMAL, EXPONENTIAL, UNIFORM, LOGISTIC, LAPLACE; dönüşüm yok'; 'CURVEFIT' = '11 model; /SAVE yok';
+    'SET' = 'SEED ve MXLOOPS uygulanır, diğerleri saklanır'; 'INSERT' = 'ERROR=CONTINUE'; 'DATA LIST' = 'FIXED, FREE, LIST';
 }
 function Group-Of($n) {
     switch -Regex ($n) {

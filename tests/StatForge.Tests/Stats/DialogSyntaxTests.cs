@@ -63,6 +63,13 @@ public class DialogSyntaxTests : StatsTestBase
                 (Cmd.DataRestructure, "keyvars") => ["id"],
                 (Cmd.DataRestructure, "idx") => [],
                 (Cmd.AnalyzeMultResponseFreq or Cmd.AnalyzeMultResponseCrosstabs, "vars") => ["g3", "cat"],
+                (Cmd.AnalyzeKaplanMeier, "var") => ["s1"],
+                (Cmd.AnalyzeKaplanMeier, "status") => ["y"],
+                (Cmd.AnalyzeKaplanMeier, "factor") => ["grp"],
+                (Cmd.AnalyzeRoc, "var") => ["y"],
+                (Cmd.AnalyzeDiscriminant, "ind") => ["s1", "s2", "s3"],
+                (Cmd.AnalyzeKMeans or Cmd.AnalyzeHierarchical, "vars") => ["s1", "s2", "s3"],
+                (Cmd.DataDefineMrSets, "vars") => ["grp", "y"],
                 _ => VarsById.TryGetValue(box.Id, out var x) ? x : ["s1"],
             };
             v.VarLists[box.Id] = [.. (box.Multi ? vars : vars.Take(1))];
