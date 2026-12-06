@@ -42,11 +42,11 @@ public static class Transforms
 
     // ---- helpers --------------------------------------------------------------------------------
 
-    private static List<Token> StripParens(List<Token> t) =>
+    internal static List<Token> StripParens(List<Token> t) =>
         t.Count >= 2 && t[0].IsPunct("(") && t[^1].IsPunct(")") ? t.Skip(1).Take(t.Count - 2).ToList() : t;
 
     /// <summary>Splits raw tokens on top-level "/" separators.</summary>
-    private static List<List<Token>> SlashGroups(List<Token> raw)
+    internal static List<List<Token>> SlashGroups(List<Token> raw)
     {
         var groups = new List<List<Token>> { new() };
         int depth = 0;
@@ -60,7 +60,7 @@ public static class Transforms
         return groups.Where(g => g.Count > 0).ToList();
     }
 
-    private static Variable GetOrCreateNumeric(Dataset ds, string name)
+    internal static Variable GetOrCreateNumeric(Dataset ds, string name)
     {
         var v = ds.Find(name);
         if (v != null) return v;
@@ -114,7 +114,7 @@ public static class Transforms
         var (target, expr) = SplitAssignment(c.Raw, "COMPUTE");
         s.Editor.Transform("Compute " + target, () =>
         {
-            var f = ExpressionCompiler.Compile(s.Dataset, expr);
+            var f = ExpressionCompiler.Compile(s.Dataset, expr, s.Vectors);
             AssignAll(s, GetOrCreateNumeric(s.Dataset, target), f);
         });
     }
@@ -134,8 +134,8 @@ public static class Transforms
         var (target, expr) = SplitAssignment(raw.Skip(close + 1).ToList(), "IF");
         s.Editor.Transform("If " + target, () =>
         {
-            var fc = ExpressionCompiler.Compile(s.Dataset, cond);
-            var fv = ExpressionCompiler.Compile(s.Dataset, expr);
+            var fc = ExpressionCompiler.Compile(s.Dataset, cond, s.Vectors);
+            var fv = ExpressionCompiler.Compile(s.Dataset, expr, s.Vectors);
             AssignAll(s, GetOrCreateNumeric(s.Dataset, target), fv, r => fc(r).N == 1);
         });
     }
@@ -346,7 +346,7 @@ public static class Transforms
         var expr = StripParens(c.Raw);
         s.Editor.Transform("Select If", () =>
         {
-            var f = ExpressionCompiler.Compile(s.Dataset, expr);
+            var f = ExpressionCompiler.Compile(s.Dataset, expr, s.Vectors);
             var keep = Enumerable.Range(0, s.Dataset.CaseCount).Where(r => f(r).N == 1).ToList();
             s.Dataset.ReorderCases(keep);
         });
@@ -558,7 +558,7 @@ public static class Transforms
         });
     }
 
-    private static (VariableType Type, int Width, int Decimals) ParseFormat(string f)
+    internal static (VariableType Type, int Width, int Decimals) ParseFormat(string f)
     {
         f = f.ToUpperInvariant();
         int i = 0;

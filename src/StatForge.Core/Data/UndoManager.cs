@@ -55,6 +55,21 @@ public sealed class UndoManager
         StateChanged?.Invoke(this, EventArgs.Empty);
     }
 
+    /// <summary>Number of actions that can be undone.</summary>
+    public int Depth => _undo.Count;
+
+    /// <summary>
+    /// Undoes actions until <see cref="Depth"/> equals <paramref name="depth"/> and forgets them (no redo).
+    /// Used by TEMPORARY: temporary transformations vanish after the next procedure.
+    /// </summary>
+    public void RollbackTo(int depth)
+    {
+        if (_undo.Count <= depth) return;
+        while (_undo.Count > depth) _undo.Pop().Undo();
+        _redo.Clear();
+        StateChanged?.Invoke(this, EventArgs.Empty);
+    }
+
     public void Clear()
     {
         _undo.Clear();

@@ -69,6 +69,8 @@ public sealed class Command
         ["SELECT", "IF"], ["SPLIT", "FILE"], ["DISPLAY", "DICTIONARY"], ["DATASET", "NAME"], ["DATASET", "ACTIVATE"],
         ["SAVE", "OUTFILE"], ["GET", "FILE"], ["GET", "DATA"], ["NEW", "FILE"], ["SORT", "VARIABLES"], ["USE", "ALL"],
         ["FILTER", "OFF"], ["WEIGHT", "OFF"], ["AUTORECODE"], ["RANK"], ["FREQUENCIES"],
+        ["ADD", "FILES"], ["MATCH", "FILES"], ["N", "OF", "CASES"], ["MULT", "RESPONSE"], ["ALTER", "TYPE"],
+        ["DO", "IF"], ["ELSE", "IF"], ["END", "IF"], ["END", "LOOP"], ["DO", "REPEAT"], ["END", "REPEAT"],
     ];
 
     public static Command Parse(string text)

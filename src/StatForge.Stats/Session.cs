@@ -39,6 +39,30 @@ public sealed class Session(DataEditor editor, OutputDocument output)
     /// <summary>Raised when a command replaced the active dataset (GET FILE).</summary>
     public event EventHandler<Dataset>? DatasetReplaced;
 
+    /// <summary>Reads a data file named in syntax (ADD FILES, MATCH FILES). Set by the application, which owns the file formats.</summary>
+    public static Func<string, Dataset>? FileLoader { get; set; }
+
+    /// <summary>Writes a data file named in syntax (AGGREGATE /OUTFILE='file').</summary>
+    public static Action<Dataset, string>? FileSaver { get; set; }
+
+    /// <summary>Base folder for relative file names in syntax (folder of the active file when known).</summary>
+    public string ResolvePath(string path) =>
+        Path.IsPathRooted(path) || Dataset.FilePath is not { } cur ? path : Path.Combine(Path.GetDirectoryName(cur)!, path);
+
+    public Dataset LoadFile(string path) =>
+        (FileLoader ?? throw new SyntaxException("Reading data files from syntax is not available here."))(ResolvePath(path));
+
+    /// <summary>VECTOR definitions: name → element variable names. Kept until the next procedure, as in SPSS.</summary>
+    public Dictionary<string, List<string>> Vectors { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+    // TEMPORARY: undo depth and data state to return to after the next procedure.
+    private (int Depth, string? Filter, string? Weight, SplitMode Split, List<string> SplitVars)? _temporary;
+
+    public void BeginTemporary()
+    {
+        _temporary ??= (Editor.Undo.Depth, _filter, _weight, Split, _split.ToList());
+    }
+
     private static readonly Dictionary<string, Action<Session, Command, OutputProcedure>> Procedures = new(StringComparer.OrdinalIgnoreCase);
     private static readonly Dictionary<string, string> Titles = new(StringComparer.OrdinalIgnoreCase);
 
@@ -66,6 +90,8 @@ public sealed class Session(DataEditor editor, OutputDocument output)
         Commands.GraphProcedures.RegisterAll();
         Commands.GlmProcedures.RegisterAll();
         Commands.FactorProcedures.RegisterAll();
+        Commands.DataManagement.RegisterAll();
+        Commands.ReportProcedures.RegisterAll();
     }
 
     public void ReplaceDataset(Dataset ds)
@@ -73,6 +99,8 @@ public sealed class Session(DataEditor editor, OutputDocument output)
         Editor = new DataEditor(ds);
         FilterVariable = WeightVariable = null;
         SetSplit(SplitMode.None, []);
+        _temporary = null;
+        Vectors.Clear();
         DatasetReplaced?.Invoke(this, ds);
     }
 
@@ -82,13 +110,62 @@ public sealed class Session(DataEditor editor, OutputDocument output)
         Editor = editor;
         FilterVariable = WeightVariable = null;
         SetSplit(SplitMode.None, []);
+        _temporary = null;
+        Vectors.Clear();
     }
 
     /// <summary>Runs every command in <paramref name="syntax"/>. Errors are reported in the output and do not stop later commands.</summary>
-    public void Run(string syntax)
+    public void Run(string syntax) => RunCommands(CommandSplitter.Split(syntax));
+
+    /// <summary>Runs split commands; DO IF / LOOP / DO REPEAT structures are collected and run as one unit.</summary>
+    internal void RunCommands(IReadOnlyList<string> commands)
     {
-        foreach (var text in CommandSplitter.Split(syntax))
-            RunCommand(text);
+        for (int i = 0; i < commands.Count; i++)
+        {
+            string head = BlockInterpreter.Head(commands[i]);
+            if (BlockInterpreter.IsStart(head))
+            {
+                int end = BlockInterpreter.FindEnd(commands, i);
+                if (end < 0)
+                {
+                    Fail(head, commands[i], $"{head} has no matching {BlockInterpreter.EndOf(head)}.");
+                    return;
+                }
+                RunBlock(commands.Skip(i).Take(end - i + 1).ToList());
+                i = end;
+            }
+            else if (BlockInterpreter.IsEnd(head) || head is "ELSE" or "ELSE IF" or "BREAK")
+                Fail(head, commands[i], $"{head} is not inside a matching DO IF / LOOP / DO REPEAT structure.");
+            else if (head is "COMPUTE" or "IF" && Vectors.Count > 0 && BlockInterpreter.HasVectorTarget(commands[i], Vectors))
+                RunBlock([commands[i]]);
+            else
+                RunCommand(commands[i]);
+        }
+    }
+
+    private void RunBlock(List<string> block)
+    {
+        string head = BlockInterpreter.Head(block[0]);
+        if (head == "DO REPEAT")
+        {
+            // A macro: expanded and run command by command (the expansion may itself contain structures).
+            List<string> expanded;
+            try { expanded = BlockInterpreter.ExpandRepeat(this, block); }
+            catch (SyntaxException ex) { Fail(head, block[0], ex.Message); return; }
+            RunCommands(expanded);
+            return;
+        }
+        var text = string.Join(".\n", block);
+        var proc = new OutputProcedure(head, text + ".");
+        var culture = CultureInfo.CurrentCulture;
+        CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+        try { BlockInterpreter.Run(this, block); }
+        catch (Exception ex) when (ex is SyntaxException or ArgumentException or InvalidOperationException)
+        {
+            proc.Error(ex.Message + "\nExecution of this command stops.");
+        }
+        finally { CultureInfo.CurrentCulture = culture; }
+        Output.Add(proc);
     }
 
     public OutputProcedure RunCommand(string text)
@@ -115,6 +192,7 @@ public sealed class Session(DataEditor editor, OutputDocument output)
         {
             if (!Silent.Contains(cmd.Name)) proc.Add(new OutputTitle(title));
             run(this, cmd, proc);
+            if (!Silent.Contains(cmd.Name)) EndOfProcedure();
         }
         catch (SyntaxException ex)
         {
@@ -128,6 +206,20 @@ public sealed class Session(DataEditor editor, OutputDocument output)
         }
         Output.Add(proc);
         return proc;
+    }
+
+    /// <summary>A procedure reads the data: temporary transformations end and vectors are forgotten, as in SPSS.</summary>
+    private void EndOfProcedure()
+    {
+        Vectors.Clear();
+        if (_temporary is not { } t) return;
+        _temporary = null;
+        Editor.Undo.RollbackTo(t.Depth);
+        _filter = t.Filter;
+        _weight = t.Weight;
+        Split = t.Split;
+        _split.Clear();
+        _split.AddRange(t.SplitVars);
     }
 
     private OutputProcedure Fail(string name, string text, string message)

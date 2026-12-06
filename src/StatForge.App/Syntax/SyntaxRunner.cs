@@ -73,6 +73,14 @@ public static class SyntaxRunner
     {
         if (_registered) return;
         _registered = true;
+        // ADD FILES / MATCH FILES read, AGGREGATE /OUTFILE writes data files through these hooks.
+        Session.FileLoader = path => Path.GetExtension(path).ToLowerInvariant() switch
+        {
+            ".csv" or ".txt" or ".dat" => CsvImporter.Import(path),
+            ".xlsx" or ".xls" => ExcelImporter.Import(path),
+            _ => SavReader.Read(path),
+        };
+        Session.FileSaver = (ds, path) => SavWriter.Write(ds, path, compress: true);
         Session.Register("GET FILE", "Get File", (s, c, p) =>
         {
             string path = PathArg(c);

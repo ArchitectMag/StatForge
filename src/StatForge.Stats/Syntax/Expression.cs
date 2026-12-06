@@ -26,15 +26,19 @@ public sealed class ExpressionCompiler
     private int _p;
     private static readonly Random Rng = new();
 
-    private ExpressionCompiler(Dataset ds, List<Token> tokens)
+    private readonly IReadOnlyDictionary<string, List<string>>? _vectors;
+
+    private ExpressionCompiler(Dataset ds, List<Token> tokens, IReadOnlyDictionary<string, List<string>>? vectors)
     {
         _ds = ds;
         _t = tokens;
+        _vectors = vectors;
     }
 
-    public static Func<int, XValue> Compile(Dataset ds, List<Token> tokens)
+    /// <summary>Compiles an expression. <paramref name="vectors"/> (VECTOR command) makes <c>v(i)</c> refer to the i-th element variable.</summary>
+    public static Func<int, XValue> Compile(Dataset ds, List<Token> tokens, IReadOnlyDictionary<string, List<string>>? vectors = null)
     {
-        var c = new ExpressionCompiler(ds, tokens);
+        var c = new ExpressionCompiler(ds, tokens, vectors);
         var f = c.Or();
         if (c._p < tokens.Count) throw new SyntaxException($"Unexpected '{tokens[c._p]}' in expression.");
         return f;
@@ -208,6 +212,7 @@ public sealed class ExpressionCompiler
                 _p++;
                 if (t.Is("$CASENUM")) return row => XValue.Num(row + 1);
                 if (t.Is("$SYSMIS")) return _ => XValue.Missing;
+                if (Peek.IsPunct("(") && _vectors != null && _vectors.TryGetValue(t.Text, out var elems)) return VectorElement(t.Text, elems);
                 if (Peek.IsPunct("(")) return Function(t.Text);
                 var v = _ds.Find(t.Text) ?? throw new SyntaxException($"Variable {t.Text} does not exist.");
                 return VariableRef(v, userMissingAsMissing: true);
@@ -229,6 +234,22 @@ public sealed class ExpressionCompiler
             double d = n[row];
             if (userMissingAsMissing && v.Missing.IsUserMissing(d)) return XValue.Missing;
             return XValue.Num(d);
+        };
+    }
+
+    /// <summary>v(index): the element variable selected per case; an index out of range gives system-missing.</summary>
+    private Func<int, XValue> VectorElement(string name, List<string> elems)
+    {
+        Expect("(");
+        var index = Or();
+        Expect(")");
+        var refs = elems.Select(e => VariableRef(_ds.Find(e) ?? throw new SyntaxException($"Vector {name}: variable {e} does not exist."), true)).ToArray();
+        return row =>
+        {
+            var i = index(row);
+            if (i.IsMissing || i.IsString) return XValue.Missing;
+            int k = (int)System.Math.Truncate(i.N);
+            return k >= 1 && k <= refs.Length ? refs[k - 1](row) : XValue.Missing;
         };
     }
 
@@ -307,6 +328,9 @@ public sealed class ExpressionCompiler
 
         return name switch
         {
+            // MISSING / SYSMIS / VALUE of an expression (e.g. a vector element): only system-missing is known here.
+            "MISSING" or "SYSMIS" when a.Count == 1 => row => XValue.Bool(a[0](row).IsMissing),
+            "VALUE" when a.Count == 1 => a[0],
             "ABS" => Num1(System.Math.Abs),
             "SQRT" => Num1(x => x < 0 ? double.NaN : System.Math.Sqrt(x)),
             "EXP" => Num1(System.Math.Exp),
