@@ -2,7 +2,7 @@
 
 IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründeki 328 komut adı) ile StatForge'un söz dizimi işlemcisinin karşılaştırması. Yalnızca komut adları karşılaştırıldı; bir komutun "var" olması tüm alt komutlarının desteklendiği anlamına gelmez, desteklenmeyen seçenekler çıktıda uyarı verir.
 
-**Toplam:** 108 / 328 komut (33%). Bu belge `tools/coverage` betiğiyle yeniden üretilir.
+**Toplam:** 117 / 328 komut (36%). Bu belge `tools/coverage` betiğiyle yeniden üretilir.
 
 ## Bayes ve güç analizi (0 / 19)
 
@@ -99,37 +99,44 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `VGRAPH` | — yok |  |
 | `XGRAPH` | — yok |  |
 
-## İstatistik prosedürleri (26 / 73)
+## İstatistik prosedürleri (34 / 73)
 
 | Komut | Durum | Not |
 |---|---|---|
+| `2SLS` | 🟡 kısmi | ANOVA ikinci aşama regresyonundan; /APPLY yok |
 | `ADD VALUE LABELS` | ✅ var |  |
 | `CLEAR TRANSFORMATIONS` | ✅ var |  |
 | `CLUSTER` | 🟡 kısmi | SEUCLID, EUCLID, BLOCK, CHEBYCHEV, COSINE, CORRELATION; buz saçağı grafiği yok |
 | `CORRELATIONS` | ✅ var |  |
+| `COXREG` | 🟡 kısmi | ENTER ve gösterge karşıtlığı; zamana bağlı ortak değişken yok |
 | `CROSSTABS` | ✅ var |  |
 | `CURVEFIT` | 🟡 kısmi | 11 model; /SAVE yok |
 | `DESCRIPTIVES` | ✅ var |  |
 | `DISCRIMINANT` | 🟡 kısmi | doğrudan giriş (adımsal seçim yok) |
 | `EXAMINE` | ✅ var |  |
 | `FACTOR` | 🟡 kısmi | PC ve PAF; dik döndürmeler |
+| `FLEISS MULTIRATER KAPPA` | ✅ var |  |
 | `FREQUENCIES` | ✅ var |  |
 | `GLM` | 🟡 kısmi | yalnız tek bağımlı değişken (UNIANOVA ile aynı) |
 | `KM` | 🟡 kısmi | /STRATA ve /SAVE yok |
 | `LOGISTIC REGRESSION` | ✅ var |  |
 | `MEANS` | ✅ var |  |
 | `MULT RESPONSE` | ✅ var |  |
+| `NOMREG` | 🟡 kısmi | yalnız ana etkiler; adımsal yöntem yok |
 | `NONPAR CORR` | ✅ var |  |
 | `NPAR TESTS` | ✅ var |  |
 | `ONEWAY` | ✅ var |  |
 | `PARTIAL CORR` | ✅ var |  |
+| `PLUM` | 🟡 kısmi | yalnız ana etkiler; /SCALE yok |
+| `PROXIMITIES` | 🟡 kısmi | /MATRIX yok; aralık, sayım ve yaygın ikili ölçüler |
 | `QUICK CLUSTER` | 🟡 kısmi | /INITIAL ve /FILE yok |
 | `REGRESSION` | ✅ var |  |
 | `RELIABILITY` | ✅ var |  |
 | `SUMMARIZE` | ✅ var |  |
+| `SURVIVAL` | 🟡 kısmi | tek birinci derece faktör; Gehan testi gerçek sürelerle |
 | `T-TEST` | ✅ var |  |
 | `UNIANOVA` | 🟡 kısmi | Tip I/III KT |
-| `2SLS` | — yok |  |
+| `WLS` | 🟡 kısmi | /APPLY yok |
 | `ALSCAL` | — yok |  |
 | `ANACOR` | — yok |  |
 | `ANOVA` | — yok |  |
@@ -139,11 +146,9 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `CNLR` | — yok |  |
 | `CONJOINT` | — yok |  |
 | `CORRESPONDENCE` | — yok |  |
-| `COXREG` | — yok |  |
 | `CREATE` | — yok |  |
 | `CTABLES` | — yok |  |
 | `DERIVATIVES` | — yok |  |
-| `FLEISS MULTIRATER KAPPA` | — yok |  |
 | `GENLIN` | — yok |  |
 | `GENLOG` | — yok |  |
 | `HILOGLINEAR` | — yok |  |
@@ -153,29 +158,24 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `MIXED` | — yok |  |
 | `MULTIPLE CORRESPONDENCE` | — yok |  |
 | `NLR` | — yok |  |
-| `NOMREG` | — yok |  |
 | `NPTESTS` | — yok |  |
 | `OLAP CUBES` | — yok |  |
 | `ORTHOPLAN` | — yok |  |
 | `OVERALS` | — yok |  |
 | `PLANCARDS` | — yok |  |
 | `PLS` | — yok |  |
-| `PLUM` | — yok |  |
 | `PREFSCAL` | — yok |  |
 | `PRINCALS` | — yok |  |
 | `PROBIT` | — yok |  |
 | `PROPORTIONS` | — yok |  |
-| `PROXIMITIES` | — yok |  |
 | `PROXSCAL` | — yok |  |
 | `QUANTILE REGRESSION` | — yok |  |
 | `RATIO STATISTICS` | — yok |  |
 | `REPORT` | — yok |  |
 | `RESPONSE RATE` | — yok |  |
-| `SURVIVAL` | — yok |  |
 | `TABLES` | — yok |  |
 | `VARCOMP` | — yok |  |
 | `VERIFY` | — yok |  |
-| `WLS` | — yok |  |
 
 ## Karmaşık örneklem (Complex Samples) (0 / 10)
 
@@ -293,7 +293,7 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `TREE` | — yok |  |
 | `TWOSTEP CLUSTER` | — yok |  |
 
-## Veri yönetimi ve dönüştürme (51 / 56)
+## Veri yönetimi ve dönüştürme (52 / 56)
 
 | Komut | Durum | Not |
 |---|---|---|
@@ -348,11 +348,11 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `VARSTOCASES` | ✅ var |  |
 | `VECTOR` | ✅ var |  |
 | `WEIGHT` | ✅ var |  |
+| `WEIGHTED KAPPA` | ✅ var |  |
 | `CODEBOOK` | — yok |  |
 | `MULTIPLE IMPUTATION` | — yok |  |
 | `MVA` | — yok |  |
 | `VALIDATEDATA` | — yok |  |
-| `WEIGHTED KAPPA` | — yok |  |
 
 ## Zaman serileri ve tahmin (0 / 23)
 

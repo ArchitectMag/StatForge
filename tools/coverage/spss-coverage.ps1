@@ -16,6 +16,9 @@ $partial = @{
     'DISCRIMINANT' = 'doğrudan giriş (adımsal seçim yok)'; 'KM' = '/STRATA ve /SAVE yok'; 'ROC' = 'parametrik olmayan (FREE) standart hata';
     'PPLOT' = 'NORMAL, EXPONENTIAL, UNIFORM, LOGISTIC, LAPLACE; dönüşüm yok'; 'CURVEFIT' = '11 model; /SAVE yok';
     'SET' = 'SEED ve MXLOOPS uygulanır, diğerleri saklanır'; 'INSERT' = 'ERROR=CONTINUE'; 'DATA LIST' = 'FIXED, FREE, LIST';
+    'NOMREG' = 'yalnız ana etkiler; adımsal yöntem yok'; 'PLUM' = 'yalnız ana etkiler; /SCALE yok'; 'COXREG' = 'ENTER ve gösterge karşıtlığı; zamana bağlı ortak değişken yok';
+    'SURVIVAL' = 'tek birinci derece faktör; Gehan testi gerçek sürelerle'; 'WLS' = '/APPLY yok'; '2SLS' = 'ANOVA ikinci aşama regresyonundan; /APPLY yok';
+    'PROXIMITIES' = '/MATRIX yok; aralık, sayım ve yaygın ikili ölçüler';
 }
 function Group-Of($n) {
     switch -Regex ($n) {
