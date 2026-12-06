@@ -52,7 +52,9 @@ public static class Cmd
         PowerPropOneSample = "analyze.power.prop.onesample", PowerPropRelated = "analyze.power.prop.related", PowerPropIndependent = "analyze.power.prop.independent",
         PowerPartial = "analyze.power.partial", PowerSpearman = "analyze.power.spearman", PowerLinear = "analyze.power.linear",
         AnalyzeRatio = "analyze.desc.ratio", AnalyzeQuantile = "analyze.reg.quantile", AnalyzeSeason = "analyze.forecast.season",
-        AnalyzeGenlin = "analyze.genlin", DataDefineDates = "data.dates", AnalyzeSequenceCharts = "analyze.forecast.tsplot";
+        AnalyzeGenlin = "analyze.genlin", DataDefineDates = "data.dates", AnalyzeSequenceCharts = "analyze.forecast.tsplot",
+        AnalyzePropOneSample = "analyze.prop.onesample", AnalyzePropIndependent = "analyze.prop.independent", AnalyzePropPaired = "analyze.prop.paired",
+        AnalyzeMva = "analyze.mva";
 
     public const string GraphsChartBuilder = "graphs.builder", GraphsBar = "graphs.bar", GraphsLine = "graphs.line",
         GraphsPie = "graphs.pie", GraphsBoxplot = "graphs.boxplot", GraphsScatter = "graphs.scatter", GraphsHistogram = "graphs.histogram";
@@ -276,9 +278,9 @@ public static class MenuModel
                 I("_Paired-Samples T Test...", "_Eşleştirilmiş-Örnekler T Testi...", Cmd.AnalyzePairedT),
                 I("O_ne-Way ANOVA...", "Tek _Yönlü ANOVA...", Cmd.AnalyzeOneWayAnova),
                 Sep,
-                I("One-Sample Proportions...", "Bir-Örnek Oranları..."),
-                I("Independent-Samples Proportions...", "Bağımsız-Örnekler Oranları..."),
-                I("Paired-Samples Proportions...", "Eşleştirilmiş-Örnekler Oranları...")),
+                I("One-Sample Proportions...", "Bir-Örnek Oranları...", Cmd.AnalyzePropOneSample),
+                I("Independent-Samples Proportions...", "Bağımsız-Örnekler Oranları...", Cmd.AnalyzePropIndependent),
+                I("Paired-Samples Proportions...", "Eşleştirilmiş-Örnekler Oranları...", Cmd.AnalyzePropPaired)),
             M("_General Linear Model", "_Genel Doğrusal Model",
                 I("_Univariate...", "_Tek Değişkenli...", Cmd.AnalyzeUnivariate),
                 I("_Multivariate...", "_Çok Değişkenli..."),
@@ -358,7 +360,7 @@ public static class MenuModel
                 I("_Define Variable Sets...", "Değişken Kümelerini _Tanımla..."),
                 I("_Frequencies...", "_Frekanslar...", Cmd.AnalyzeMultResponseFreq),
                 I("_Crosstabs...", "Ç_apraz Tablolar...", Cmd.AnalyzeMultResponseCrosstabs)),
-            I("Missing _Value Analysis...", "Eksik _Değer Analizi..."),
+            I("Missing _Value Analysis...", "Eksik _Değer Analizi...", Cmd.AnalyzeMva),
             M("Multiple Imputation", "Çoklu Atama"),
             M("Comp_lex Samples", "_Karmaşık Örnekler"),
             I("Simulation...", "Simülasyon..."),

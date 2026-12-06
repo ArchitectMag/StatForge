@@ -2,7 +2,7 @@
 
 IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründeki 328 komut adı) ile StatForge'un söz dizimi işlemcisinin karşılaştırması. Yalnızca komut adları karşılaştırıldı; bir komutun "var" olması tüm alt komutlarının desteklendiği anlamına gelmez, desteklenmeyen seçenekler çıktıda uyarı verir.
 
-**Toplam:** 142 / 328 komut (43%). Bu belge `tools/coverage` betiğiyle yeniden üretilir.
+**Toplam:** 145 / 328 komut (44%). Bu belge `tools/coverage` betiğiyle yeniden üretilir.
 
 ## Bayes ve güç analizi (11 / 19)
 
@@ -99,12 +99,13 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `VGRAPH` | — yok |  |
 | `XGRAPH` | — yok |  |
 
-## İstatistik prosedürleri (38 / 73)
+## İstatistik prosedürleri (40 / 73)
 
 | Komut | Durum | Not |
 |---|---|---|
 | `2SLS` | 🟡 kısmi | ANOVA ikinci aşama regresyonundan; /APPLY yok |
 | `ADD VALUE LABELS` | ✅ var |  |
+| `ANOVA` | 🟡 kısmi | tek dizayn belirtimi; MCA ana etkiler modelinden |
 | `CLEAR TRANSFORMATIONS` | ✅ var |  |
 | `CLUSTER` | 🟡 kısmi | SEUCLID, EUCLID, BLOCK, CHEBYCHEV, COSINE, CORRELATION; buz saçağı grafiği yok |
 | `CORRELATIONS` | ✅ var |  |
@@ -130,6 +131,7 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `PARTIAL CORR` | ✅ var |  |
 | `PLUM` | 🟡 kısmi | yalnız ana etkiler; /SCALE yok |
 | `PROBIT` | 🟡 kısmi | /NATRES yok |
+| `PROPORTIONS` | ✅ var |  |
 | `PROXIMITIES` | 🟡 kısmi | /MATRIX yok; aralık, sayım ve yaygın ikili ölçüler |
 | `QUANTILE REGRESSION` | 🟡 kısmi | yalnız ana etkiler, REGWGT ve tahmin tabloları yok |
 | `QUICK CLUSTER` | 🟡 kısmi | /INITIAL ve /FILE yok |
@@ -143,7 +145,6 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `WLS` | 🟡 kısmi | /APPLY yok |
 | `ALSCAL` | — yok |  |
 | `ANACOR` | — yok |  |
-| `ANOVA` | — yok |  |
 | `BOOTSTRAP` | — yok |  |
 | `CATPCA` | — yok |  |
 | `CATREG` | — yok |  |
@@ -169,7 +170,6 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `PLS` | — yok |  |
 | `PREFSCAL` | — yok |  |
 | `PRINCALS` | — yok |  |
-| `PROPORTIONS` | — yok |  |
 | `PROXSCAL` | — yok |  |
 | `REPORT` | — yok |  |
 | `RESPONSE RATE` | — yok |  |
@@ -293,7 +293,7 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `TREE` | — yok |  |
 | `TWOSTEP CLUSTER` | — yok |  |
 
-## Veri yönetimi ve dönüştürme (53 / 56)
+## Veri yönetimi ve dönüştürme (54 / 56)
 
 | Komut | Durum | Not |
 |---|---|---|
@@ -325,6 +325,7 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `MATCH FILES` | 🟡 kısmi | tek veri kümesi modeli: /FILE=* ve dosyalar |
 | `MISSING VALUES` | ✅ var |  |
 | `MRSETS` | ✅ var |  |
+| `MVA` | 🟡 kısmi | /CROSSTAB, /DPATTERN, /MPATTERN, /REGRESSION ve EM OUTFILE yok; EM yalnız normal dağılım |
 | `RANK` | ✅ var |  |
 | `RECODE` | ✅ var |  |
 | `RENAME VARIABLES` | ✅ var |  |
@@ -351,7 +352,6 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `WEIGHT` | ✅ var |  |
 | `WEIGHTED KAPPA` | ✅ var |  |
 | `MULTIPLE IMPUTATION` | — yok |  |
-| `MVA` | — yok |  |
 | `VALIDATEDATA` | — yok |  |
 
 ## Zaman serileri ve tahmin (9 / 23)

@@ -760,6 +760,7 @@ public static partial class DialogDefinitions
         foreach (var d in PowerAndSeriesDialogs()) yield return d;
         foreach (var d in PowerProportionDialogs()) yield return d;
         foreach (var d in GenlinAndDateDialogs()) yield return d;
+        foreach (var d in ProportionsAndMvaDialogs()) yield return d;
     }
 
     /// <summary>Data menu file operations, Rank Cases, Case Summaries and Multiple Response.</summary>
