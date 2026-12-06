@@ -64,7 +64,10 @@ public static class ChartRenderer
                     curve.Color = Colors.Black;
                     curve.LineWidth = 1.5f;
                 }
-                plot.Add.Annotation($"Mean = {h.Mean:0.##}\nStd. Dev. = {h.StdDev:0.###}\nN = {h.N}", Alignment.UpperRight);
+                var note = plot.Add.Annotation(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"Mean = {h.Mean:0.##}\nStd. Dev. = {h.StdDev:0.###}\nN = {h.N}"), Alignment.UpperRight);
+                note.LabelBackgroundColor = Colors.White;
+                note.LabelBorderColor = Colors.Gray;
+                note.LabelShadowColor = Colors.Transparent;
                 if (string.IsNullOrEmpty(spec.YLabel)) plot.YLabel("Frequency");
                 plot.Axes.Margins(bottom: 0);
                 break;
@@ -79,7 +82,7 @@ public static class ChartRenderer
                     double x0 = s.X.Min(), x1 = s.X.Max();
                     var line = plot.Add.Line(x0, fit.Intercept + fit.Slope * x0, x1, fit.Intercept + fit.Slope * x1);
                     line.Color = Colors.Black;
-                    if (s.RSquared is { } r2) plot.Add.Annotation($"R² Linear = {r2:0.000}", Alignment.UpperRight);
+                    if (s.RSquared is { } r2) plot.Add.Annotation(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"R² Linear = {r2:0.000}"), Alignment.UpperRight);
                 }
                 break;
             }

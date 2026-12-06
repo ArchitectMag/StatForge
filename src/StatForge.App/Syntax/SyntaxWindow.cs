@@ -55,6 +55,13 @@ public sealed class SyntaxWindow : Window
         w.Show();
     }
 
+    public static void OpenPath(string path)
+    {
+        var w = Create();
+        w.Load(path);
+        w.Show();
+    }
+
     /// <summary>Dialog Paste button: appends syntax to the designated Syntax Editor, opening one if needed.</summary>
     public static void PasteSyntax(string syntax)
     {
