@@ -117,6 +117,7 @@ public sealed class SyntaxWindow : Window
         _editor.AddHandler(ScrollViewer.ScrollChangedEvent, new ScrollChangedEventHandler((_, e) => gutter.ScrollToVerticalOffset(e.VerticalOffset)));
         Activated += (_, _) => _designated = this;
         Closing += OnClosing;
+        _editor.ContextMenu = EditorMenu();
         Closed += (_, _) => { Open.Remove(this); if (_designated == this) _designated = Open.LastOrDefault(); };
 
         BuildMenu();
@@ -261,6 +262,35 @@ public sealed class SyntaxWindow : Window
     // ---- running --------------------------------------------------------------------------------
 
     private void RunAll() => Execute(_editor.Text);
+
+    /// <summary>Right-click menu of the syntax editor: clipboard commands and running syntax, as in SPSS.</summary>
+    private ContextMenu EditorMenu()
+    {
+        var cm = new ContextMenu();
+        MenuItem Cmd(string en, string tr, ICommand c, string gesture) =>
+            new() { Header = Loc.T(en, tr), Command = c, CommandTarget = _editor, InputGestureText = gesture };
+        MenuItem Act(string en, string tr, Action a, string gesture = "")
+        {
+            var mi = new MenuItem { Header = Loc.T(en, tr), InputGestureText = gesture };
+            mi.Click += (_, _) => a();
+            return mi;
+        }
+        _editor.ContextMenuOpening += (_, _) =>
+        {
+            cm.Items.Clear();
+            cm.Items.Add(Cmd("Undo", "Geri Al", ApplicationCommands.Undo, "Ctrl+Z"));
+            cm.Items.Add(new Separator());
+            cm.Items.Add(Cmd("Cut", "Kes", ApplicationCommands.Cut, "Ctrl+X"));
+            cm.Items.Add(Cmd("Copy", "Kopyala", ApplicationCommands.Copy, "Ctrl+C"));
+            cm.Items.Add(Cmd("Paste", "Yapıştır", ApplicationCommands.Paste, "Ctrl+V"));
+            cm.Items.Add(Cmd("Select All", "Tümünü Seç", ApplicationCommands.SelectAll, "Ctrl+A"));
+            cm.Items.Add(new Separator());
+            cm.Items.Add(Act("Run Selection", "Seçimi Çalıştır", RunSelection, "Ctrl+R"));
+            cm.Items.Add(Act("Run All", "Tümünü Çalıştır", RunAll));
+        };
+        cm.Items.Add(new MenuItem());   // placeholder; the items are rebuilt in the current language just before opening
+        return cm;
+    }
 
     /// <summary>Ctrl+R: runs the selected text, or the command containing the cursor when nothing is selected (SPSS behavior).</summary>
     private void RunSelection()

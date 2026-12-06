@@ -40,6 +40,31 @@ public sealed class DataEditor(Dataset dataset)
             }));
     }
 
+    /// <summary>
+    /// Writes many cells as one undoable step (Paste). Cases and default numeric variables are created as needed,
+    /// as when typing past the end of the data.
+    /// </summary>
+    public void SetCells(string description, IReadOnlyList<(int Row, int Col, object? Value)> cells)
+    {
+        if (cells.Count == 0) return;
+        int oldVars = Dataset.VariableCount, oldCases = Dataset.CaseCount;
+        var old = cells.Select(c => c.Row < oldCases && c.Col < oldVars ? Dataset.GetValue(c.Row, c.Col) : null).ToArray();
+        int maxCol = cells.Max(c => c.Col);
+        Undo.Execute(new DelegateAction(description,
+            () =>
+            {
+                while (Dataset.VariableCount <= maxCol) Dataset.AddVariable(Dataset.NextDefaultName());
+                foreach (var (r, c, v) in cells) Dataset.SetValue(r, c, v);
+            },
+            () =>
+            {
+                for (int i = cells.Count - 1; i >= 0; i--)
+                    if (cells[i].Row < oldCases && cells[i].Col < oldVars) Dataset.SetValue(cells[i].Row, cells[i].Col, old[i]);
+                while (Dataset.VariableCount > oldVars) Dataset.RemoveVariable(Dataset.VariableCount - 1);
+                while (Dataset.CaseCount > oldCases) Dataset.RemoveCase(Dataset.CaseCount - 1);
+            }));
+    }
+
     public void InsertCase(int index) =>
         Undo.Execute(new DelegateAction("Insert case", () => Dataset.InsertCases(index), () => Dataset.RemoveCase(index)));
 

@@ -216,6 +216,15 @@ public sealed class OutputWindow : Window
         var copy = new MenuItem { Header = Loc.T("Copy", "Kopyala") };
         copy.Click += (_, _) => { Select(b); CopySelected(); };
         cm.Items.Add(copy);
+        var delete = new MenuItem { Header = Loc.T("Delete", "Sil"), InputGestureText = "Delete" };
+        delete.Click += (_, _) => { Select(b); DeleteSelected(); };
+        cm.Items.Add(delete);
+        cm.Items.Add(new Separator());
+        var export = new MenuItem { Header = Loc.T("Export...", "Dışa Aktar...") };
+        export.Click += (_, _) => ExportHtml();
+        cm.Items.Add(export);
+        // Right-click selects the item first, as in the SPSS Viewer.
+        b.PreviewMouseRightButtonDown += (_, _) => { Select(b); if (_nodes.TryGetValue(b, out var n)) n.IsSelected = true; };
         b.ContextMenu = cm;
         _content.Children.Add(b);
         if (item != null) _elements[item] = b;

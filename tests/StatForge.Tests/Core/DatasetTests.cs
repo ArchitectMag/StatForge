@@ -62,6 +62,22 @@ public class DatasetTests
     }
 
     [Fact]
+    public void Paste_block_is_one_undo_step_and_grows_the_file()
+    {
+        var ds = Sample();
+        var ed = new DataEditor(ds);
+        int vars = ds.VariableCount, cases = ds.CaseCount;
+        var old = ds.GetValue(0, 0);
+        ed.SetCells("Paste", [(0, 0, 99.0), (cases, vars, 7.0)]);
+        Assert.Equal(99.0, ds.GetValue(0, 0));
+        Assert.Equal(vars + 1, ds.VariableCount);
+        Assert.Equal(cases + 1, ds.CaseCount);
+        ed.Undo.Undo();
+        Assert.Equal(old, ds.GetValue(0, 0));
+        Assert.Equal(vars, ds.VariableCount);
+        Assert.Equal(cases, ds.CaseCount);
+    }
+    [Fact]
     public void Change_type_converts_and_undo_restores()
     {
         var ds = Sample();

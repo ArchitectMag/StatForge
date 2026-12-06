@@ -674,17 +674,20 @@ public static class Transforms
     private static void DisplayDictionary(Session s, Command c, OutputProcedure p)
     {
         var ds = s.Dataset;
+        // DISPLAY DICTIONARY /VARIABLES=list limits the tables to those variables.
+        var shown = c.Sub("VARIABLES") is { Tokens.Count: > 0 } vs ? VarList.Resolve(ds, vs.Tokens) : ds.Variables.ToList();
         var info = p.Add(new PivotTable("Variable Information"));
         info.CornerLabels.Add("Variable");
         info.Headers("Position", "Label", "Measurement Level", "Role", "Column Width", "Alignment", "Print Format", "Write Format", "Missing Values");
-        foreach (var (v, i) in ds.Variables.Select((v, i) => (v, i)))
+        foreach (var v in shown)
         {
+            int i = ds.Variables.ToList().IndexOf(v);
             info.AddRow(v.Name, Cell.Count(i + 1), v.Label.Length > 0 ? v.Label : "<none>", v.Measure.ToString(), v.Role.ToString(),
                 Cell.Count(v.Columns), v.Align.ToString(), PrintFormat(v), PrintFormat(v), v.Missing.IsEmpty ? "" : v.Missing.ToString());
         }
         info.Footnotes.Add("Variables in the working file");
 
-        var labelled = ds.Variables.Where(v => v.ValueLabels.Count > 0).ToList();
+        var labelled = shown.Where(v => v.ValueLabels.Count > 0).ToList();
         if (labelled.Count == 0) return;
         var vals = p.Add(new PivotTable("Variable Values") { RowLabelLevels = 2 });
         vals.CornerLabels.AddRange(["Value", ""]);

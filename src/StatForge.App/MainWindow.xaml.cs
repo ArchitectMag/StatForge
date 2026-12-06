@@ -45,6 +45,8 @@ public partial class MainWindow : Window
         ApplyLanguage();
         RegisterShortcuts();
         SyntaxRunner.Ran += (_, _) => UpdateDataStatus();
+        ContentRendered += (_, _) => Updater.StartupCheck(this);
+        InitContextMenus();
     }
 
     /// <summary>Status bar indicators, as in SPSS: Filter On, Weight On, Split by ...</summary>
@@ -160,7 +162,7 @@ public partial class MainWindow : Window
             }
             DataGridView.Columns.Add(col);
         }
-        VisibleCount.Text = Loc.T($"Visible: {ds.VariableCount} of {ds.VariableCount} Variables", $"Görünür: {ds.VariableCount} / {ds.VariableCount} Değişken");
+        ApplyHiddenColumns();
     }
 
     /// <summary>In-cell editor in the theme colours (the DataGrid's default editor is a plain white TextBox).</summary>
@@ -199,7 +201,7 @@ public partial class MainWindow : Window
         string varName = col < ds.VariableCount ? ds.Variables[col].Name : "";
         CellAddress.Text = $"{row + 1} : {varName}";
         CellValue.Text = row < ds.CaseCount && col < ds.VariableCount ? ds.FormatValue(row, col, State.ShowValueLabels) : "";
-        VisibleCount.Text = Loc.T($"Visible: {ds.VariableCount} of {ds.VariableCount} Variables", $"Görünür: {ds.VariableCount} / {ds.VariableCount} Değişken");
+        UpdateVisibleCount();
     }
 
     private void DataGrid_PreviewKeyDown(object sender, KeyEventArgs e)
@@ -248,9 +250,15 @@ public partial class MainWindow : Window
     private void SelectVariableColumn(int col)
     {
         if (col < 0) return;
-        DataGridView.SelectedCells.Clear();
-        int n = Math.Max(State.Dataset.CaseCount, 1);
-        for (int r = 0; r < n; r++) DataGridView.SelectedCells.Add(new DataGridCellInfo(_rows[r], DataGridView.Columns[col]));
+        _selectingColumns = true;
+        try
+        {
+            DataGridView.SelectedCells.Clear();
+            int n = Math.Max(State.Dataset.CaseCount, 1);
+            for (int r = 0; r < n; r++) DataGridView.SelectedCells.Add(new DataGridCellInfo(_rows[r], DataGridView.Columns[col]));
+            _columnSelection = true;
+        }
+        finally { _selectingColumns = false; }
     }
 
     public void GoToCell(int row, int col)
@@ -269,6 +277,14 @@ public partial class MainWindow : Window
     private void ClearSelection()
     {
         var ds = State.Dataset;
+        // A selected variable column (header click / Ctrl+Space) is removed, as in SPSS.
+        if (_columnSelection && SelectedColumns() is { Count: > 0 } wholeCols)
+        {
+            CommitEdits();
+            State.Editor.DeleteVariables(wholeCols);
+            _columnSelection = false;
+            return;
+        }
         var cells = DataGridView.SelectedCells.Select(c => (Row: (c.Item as CaseRow)?.Index ?? -1, Col: c.Column.DisplayIndex))
             .Where(x => x.Row >= 0 && x.Row < ds.CaseCount && x.Col < ds.VariableCount).ToList();
         if (cells.Count == 0) return;
@@ -551,6 +567,10 @@ public partial class MainWindow : Window
             case Cmd.EditUndo: CommitEdits(); State.Editor.Undo.Undo(); break;
             case Cmd.EditRedo: CommitEdits(); State.Editor.Undo.Redo(); break;
             case Cmd.EditClear: ClearSelection(); break;
+            case Cmd.EditCut: if (Tabs.SelectedItem == DataTab) CutCells(); break;
+            case Cmd.EditCopy: if (Tabs.SelectedItem == DataTab) CopyCells(); break;
+            case Cmd.EditPaste: if (Tabs.SelectedItem == DataTab) PasteCells(); break;
+            case Cmd.ViewFonts: ShowGridFont(); break;
             case Cmd.EditInsertVariable: InsertVariable(); break;
             case Cmd.EditInsertCases: InsertCase(); break;
             case Cmd.EditFind: FindDialog.Show(this); break;
@@ -593,6 +613,7 @@ public partial class MainWindow : Window
 
             case Cmd.HelpShortcuts: HelpDialogs.ShowShortcuts(this); break;
             case Cmd.HelpAbout: HelpDialogs.ShowAbout(this); break;
+            case Cmd.HelpCheckUpdates: Updater.ManualCheck(this); break;
             case Cmd.HelpTopics: HelpDialogs.ShowShortcuts(this); break;
 
             case DialogRecallCommand: AnalysisDialogs.ShowRecall(this); break;
