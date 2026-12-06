@@ -27,8 +27,8 @@ public sealed class SyntaxWindow : Window
     };
     private readonly TextBlock _lineNumbers = new()
     {
-        FontFamily = new FontFamily("Consolas"), FontSize = 13, Foreground = Brushes.Gray, Padding = new Thickness(6, 5, 6, 0),
-        TextAlignment = TextAlignment.Right, Background = new SolidColorBrush(Color.FromRgb(0xF3, 0xF3, 0xF3)),
+        FontFamily = new FontFamily("Consolas"), FontSize = 13, Foreground = Shell.Theme.MutedText, Padding = new Thickness(6, 5, 6, 0),
+        TextAlignment = TextAlignment.Right, Background = Shell.Theme.Sidebar,
     };
     private readonly TextBlock _status = new() { Margin = new Thickness(6, 1, 6, 1) };
     private readonly TextBlock _position = new() { Margin = new Thickness(6, 1, 6, 1) };
@@ -152,7 +152,7 @@ public sealed class SyntaxWindow : Window
         file.Items.Add(new Separator());
         file.Items.Add(M("Close", "Kapat", Close));
 
-        var edit = M("_Edit", "Dü_zen");
+        var edit = M("_Edit", "Dü_zenle");
         edit.Items.Add(M("Undo", "Geri Al", () => _editor.Undo(), Cmd.EditUndo));
         edit.Items.Add(M("Redo", "Yinele", () => _editor.Redo(), Cmd.EditRedo));
         edit.Items.Add(new Separator());

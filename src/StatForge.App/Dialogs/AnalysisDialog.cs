@@ -45,7 +45,7 @@ public sealed class AnalysisDialog : Window
         ResizeMode = ResizeMode.CanResizeWithGrip;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         ShowInTaskbar = false;
-        Background = SystemColors.ControlBrush;
+        Background = Shell.Theme.Panel;
         Build();
         Load();
         PreviewKeyDown += (_, e) => { if (e.Key == Key.Escape) { Close(); e.Handled = true; } };
@@ -115,7 +115,7 @@ public sealed class AnalysisDialog : Window
             var row = new Grid { Margin = new Thickness(0, 0, 0, 8) };
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            var arrow = new Button { Content = "➡", Width = 30, Height = 26, Margin = new Thickness(8, 16, 8, 0), VerticalAlignment = VerticalAlignment.Top };
+            var arrow = new Button { Content = "➡", Width = 30, Height = 26, Padding = new Thickness(0), Margin = new Thickness(8, 16, 8, 0), VerticalAlignment = VerticalAlignment.Top };
             arrow.Click += (_, _) => ArrowClick(vb);
             _arrows[vb.Id] = arrow;
             row.Children.Add(arrow);
@@ -213,7 +213,7 @@ public sealed class AnalysisDialog : Window
                 return box;
             }
             case Note n:
-                return new TextBlock { Text = Loc.T(n.En, n.Tr), TextWrapping = TextWrapping.Wrap, Foreground = Brushes.DimGray, Margin = new Thickness(0, 3, 0, 3) };
+                return new TextBlock { Text = Loc.T(n.En, n.Tr), TextWrapping = TextWrapping.Wrap, Foreground = Shell.Theme.MutedText, Margin = new Thickness(0, 3, 0, 3) };
             default:
                 return new TextBlock();
         }
@@ -421,7 +421,7 @@ public sealed class AnalysisDialog : Window
         {
             Owner = this, Title = $"{_def.Title}: {Loc.T(s.En, s.Tr).TrimEnd('.', '…')}", SizeToContent = SizeToContent.WidthAndHeight,
             ResizeMode = ResizeMode.NoResize, WindowStartupLocation = WindowStartupLocation.CenterOwner, ShowInTaskbar = false,
-            Background = SystemColors.ControlBrush, MinWidth = 300,
+            Background = Shell.Theme.Panel, MinWidth = 300,
         };
         var root = new StackPanel { Margin = new Thickness(12) };
         foreach (var c in s.Items) root.Children.Add(BuildControl(c, readers, writers));

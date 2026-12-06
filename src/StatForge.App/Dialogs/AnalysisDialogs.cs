@@ -111,7 +111,7 @@ public static class VariableInfo
         var w = new Window
         {
             Owner = owner, Title = Loc.T("Variables", "Değişkenler"), Width = 620, Height = 420, WindowStartupLocation = WindowStartupLocation.CenterOwner,
-            ShowInTaskbar = false, Background = SystemColors.ControlBrush,
+            ShowInTaskbar = false, Background = Shell.Theme.Panel,
         };
         var grid = new Grid { Margin = new Thickness(10) };
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(220) });

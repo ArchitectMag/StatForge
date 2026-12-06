@@ -8,9 +8,9 @@ namespace StatForge.App.Output;
 /// <summary>Renders a <see cref="PivotTable"/> like an SPSS output table: title, nested headers, row labels, footnotes.</summary>
 public static class TableView
 {
-    private static readonly Brush Line = new SolidColorBrush(Color.FromRgb(0xA0, 0xA0, 0xA0));
-    private static readonly Brush LabelBg = new SolidColorBrush(Color.FromRgb(0xF4, 0xF6, 0xF9));
-    private static readonly Brush HeaderFg = new SolidColorBrush(Color.FromRgb(0x26, 0x40, 0x78));
+    private static Brush Line => Shell.Theme.TableLine;
+    private static Brush LabelBg => Shell.Theme.TableLabelBack;
+    private static Brush HeaderFg => Shell.Theme.TableHeaderText;
 
     public static FrameworkElement Create(PivotTable t)
     {
@@ -92,13 +92,13 @@ public static class TableView
             Padding = new Thickness(6, 2, 6, 2),
             TextWrapping = header ? TextWrapping.Wrap : TextWrapping.NoWrap,
             MaxWidth = header ? 140 : double.PositiveInfinity,
-            Foreground = header ? HeaderFg : Brushes.Black,
+            Foreground = header ? HeaderFg : Shell.Theme.Text,
             VerticalAlignment = header ? VerticalAlignment.Bottom : VerticalAlignment.Center,
         };
         var b = new Border
         {
             Child = tb,
-            Background = bg ?? Brushes.White,
+            Background = bg ?? Shell.Theme.Surface,
             BorderBrush = Line,
             BorderThickness = new Thickness(0, top ? 1 : 0, 0, bottom ? 1 : 0),
         };

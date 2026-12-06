@@ -17,7 +17,7 @@ public static class FindDialog
         var w = new Window
         {
             Owner = owner, Title = Loc.T("Find and Replace - Data View", "Bul ve Değiştir - Veri Görünümü"), SizeToContent = SizeToContent.WidthAndHeight,
-            ResizeMode = ResizeMode.NoResize, WindowStartupLocation = WindowStartupLocation.CenterOwner, ShowInTaskbar = false, Background = SystemColors.ControlBrush,
+            ResizeMode = ResizeMode.NoResize, WindowStartupLocation = WindowStartupLocation.CenterOwner, ShowInTaskbar = false, Background = Shell.Theme.Panel,
         };
         var (startRow, col) = owner.CurrentCell;
         if (col < 0 || col >= ds.VariableCount) col = 0;
@@ -26,7 +26,7 @@ public static class FindDialog
         var replace = new TextBox { Width = 260 };
         var matchCase = new CheckBox { Content = Loc.T("Match case", "Büyük/küçük harf eşleştir"), Margin = new Thickness(0, 6, 0, 0) };
         var whole = new CheckBox { Content = Loc.T("Entire cell", "Tüm hücre"), Margin = new Thickness(0, 4, 0, 0) };
-        var status = new TextBlock { Margin = new Thickness(0, 6, 0, 0), Foreground = System.Windows.Media.Brushes.DimGray };
+        var status = new TextBlock { Margin = new Thickness(0, 6, 0, 0), Foreground = Shell.Theme.MutedText };
         int row = startRow;
 
         bool Matches(int r)
@@ -122,7 +122,7 @@ public static class GoToDialog
         var w = new Window
         {
             Owner = owner, Title = title, SizeToContent = SizeToContent.WidthAndHeight, ResizeMode = ResizeMode.NoResize,
-            WindowStartupLocation = WindowStartupLocation.CenterOwner, ShowInTaskbar = false, Background = SystemColors.ControlBrush,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner, ShowInTaskbar = false, Background = Shell.Theme.Panel,
         };
         var root = new StackPanel { Margin = new Thickness(12) };
         root.Children.Add(new TextBlock { Text = prompt, Margin = new Thickness(0, 0, 0, 4) });
@@ -175,7 +175,7 @@ public static class HelpDialogs
 
     public static void ShowAbout(Window owner) =>
         MessageBox.Show(owner,
-            Loc.T("StatForge\nStatistical analysis with SPSS-compatible menus, shortcuts, syntax and .sav files.\n\nStatForge is an independent program and is not affiliated with IBM. SPSS is a trademark of IBM Corporation.",
-                  "StatForge\nSPSS uyumlu menüler, kısayollar, sözdizimi ve .sav dosyalarıyla istatistiksel analiz.\n\nStatForge bağımsız bir programdır ve IBM ile bağlantılı değildir. SPSS, IBM Corporation'ın ticari markasıdır."),
+            Loc.T("StatForge\nStatistical analysis with SPSS-compatible menus, shortcuts, syntax and .sav files.\n\n© MAGDEV. All rights reserved.\nFor educational use only. Commercial use is prohibited and it may not be sold for money.\n\nStatForge is an independent program and is not affiliated with IBM. SPSS is a trademark of IBM Corporation.",
+                  "StatForge\nSPSS uyumlu menüler, kısayollar, sözdizimi ve .sav dosyalarıyla istatistiksel analiz.\n\n© MAGDEV. Tüm hakları saklıdır.\nSadece öğrenim için kullanılabilir. Ticari kullanımı yasaktır ve para ile satılamaz.\n\nStatForge bağımsız bir programdır ve IBM ile bağlantılı değildir. SPSS, IBM Corporation'ın ticari markasıdır."),
             Loc.T("About StatForge", "StatForge Hakkında"), MessageBoxButton.OK, MessageBoxImage.Information);
 }

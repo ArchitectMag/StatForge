@@ -7,10 +7,14 @@ namespace StatForge.App.Output;
 public static class ChartRenderer
 {
     private static readonly Color SpssBlue = Color.FromHex("#1F78B4");
+    /// <summary>Lines and text: black on the light theme, light grey on the dark one.</summary>
+    private static Color Ink => Shell.Theme.IsDark ? Color.FromHex("#E6E6E6") : Colors.Black;
+    private static Color Paper => Shell.Theme.IsDark ? Color.FromHex("#1B1B1B") : Colors.White;
 
     public static void Apply(Plot plot, ChartSpec spec)
     {
         plot.Clear();
+        ApplyTheme(plot);
         if (!string.IsNullOrEmpty(spec.Title)) plot.Title(spec.Title);
         if (!string.IsNullOrEmpty(spec.XLabel)) plot.XLabel(spec.XLabel);
         if (!string.IsNullOrEmpty(spec.YLabel)) plot.YLabel(spec.YLabel);
@@ -49,7 +53,7 @@ public static class ChartRenderer
                         Value = h.Counts[i],
                         Size = h.BinEdges[i + 1] - h.BinEdges[i],
                         FillColor = SpssBlue.WithAlpha(0.8),
-                        LineColor = Colors.Black,
+                        LineColor = Ink,
                         LineWidth = 1,
                     };
                     plot.Add.Bar(bar);
@@ -61,12 +65,13 @@ public static class ChartRenderer
                     var xs = Enumerable.Range(0, 101).Select(i => lo + (hi - lo) * i / 100.0).ToArray();
                     var ys = xs.Select(x => h.N * binW * MathNet.Numerics.Distributions.Normal.PDF(h.Mean, h.StdDev, x)).ToArray();
                     var curve = plot.Add.ScatterLine(xs, ys);
-                    curve.Color = Colors.Black;
+                    curve.Color = Ink;
                     curve.LineWidth = 1.5f;
                 }
                 var note = plot.Add.Annotation(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"Mean = {h.Mean:0.##}\nStd. Dev. = {h.StdDev:0.###}\nN = {h.N}"), Alignment.UpperRight);
-                note.LabelBackgroundColor = Colors.White;
+                note.LabelBackgroundColor = Paper;
                 note.LabelBorderColor = Colors.Gray;
+                note.LabelFontColor = Ink;
                 note.LabelShadowColor = Colors.Transparent;
                 if (string.IsNullOrEmpty(spec.YLabel)) plot.YLabel("Frequency");
                 plot.Axes.Margins(bottom: 0);
@@ -81,7 +86,7 @@ public static class ChartRenderer
                 {
                     double x0 = s.X.Min(), x1 = s.X.Max();
                     var line = plot.Add.Line(x0, fit.Intercept + fit.Slope * x0, x1, fit.Intercept + fit.Slope * x1);
-                    line.Color = Colors.Black;
+                    line.Color = Ink;
                     if (s.RSquared is { } r2) plot.Add.Annotation(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"R² Linear = {r2:0.000}"), Alignment.UpperRight);
                 }
                 break;
@@ -102,14 +107,14 @@ public static class ChartRenderer
                     foreach (var (v, c) in b.Outliers)
                     {
                         var m = plot.Add.Marker(i, v, MarkerShape.OpenCircle, 7);
-                        m.Color = Colors.Black;
-                        plot.Add.Text(c.ToString(), i + 0.08, v).LabelFontSize = 9;
+                        m.Color = Ink;
+                        { var tx = plot.Add.Text(c.ToString(), i + 0.08, v); tx.LabelFontSize = 9; tx.LabelFontColor = Ink; }
                     }
                     foreach (var (v, c) in b.Extremes)
                     {
                         var m = plot.Add.Marker(i, v, MarkerShape.Asterisk, 8);
-                        m.Color = Colors.Black;
-                        plot.Add.Text(c.ToString(), i + 0.08, v).LabelFontSize = 9;
+                        m.Color = Ink;
+                        { var tx = plot.Add.Text(c.ToString(), i + 0.08, v); tx.LabelFontSize = 9; tx.LabelFontColor = Ink; }
                     }
                 }
                 CategoryTicks(plot, bp.Boxes.Select(b => b.Label).ToList());
@@ -118,10 +123,21 @@ public static class ChartRenderer
         }
     }
 
+    private static void ApplyTheme(Plot plot)
+    {
+        plot.FigureBackground.Color = Paper;
+        plot.DataBackground.Color = Paper;
+        plot.Axes.Color(Ink);
+        plot.Grid.MajorLineColor = Shell.Theme.IsDark ? Color.FromHex("#3A3A3A") : Color.FromHex("#E5E5E5");
+        plot.Legend.BackgroundColor = Paper;
+        plot.Legend.FontColor = Ink;
+        plot.Legend.OutlineColor = Colors.Gray;
+    }
+
     private static void Bars(Plot plot, IReadOnlyList<string> categories, IReadOnlyList<double> values)
     {
         var bars = plot.Add.Bars(values.ToArray());
-        foreach (var b in bars.Bars) { b.FillColor = SpssBlue; b.LineColor = Colors.Black; b.LineWidth = 1; }
+        foreach (var b in bars.Bars) { b.FillColor = SpssBlue; b.LineColor = Ink; b.LineWidth = 1; }
         CategoryTicks(plot, categories);
         plot.Axes.Margins(bottom: 0);
     }

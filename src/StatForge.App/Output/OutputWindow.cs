@@ -40,7 +40,7 @@ public sealed class OutputWindow : Window
     private OutputWindow()
     {
         Width = 1100; Height = 760;
-        Background = Brushes.White;
+        Background = Shell.Theme.Surface;
         _scroll = new ScrollViewer { Content = _content, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
 
         var menu = new Menu();
@@ -56,9 +56,9 @@ public sealed class OutputWindow : Window
         split.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(260) });
         split.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         split.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        var outlineHost = new Border { Child = _outline, Background = new SolidColorBrush(Color.FromRgb(0xF7, 0xF7, 0xF7)) };
+        var outlineHost = new Border { Child = _outline, Background = Shell.Theme.Sidebar };
         split.Children.Add(outlineHost);
-        var splitter = new GridSplitter { Width = 4, HorizontalAlignment = HorizontalAlignment.Stretch, Background = new SolidColorBrush(Color.FromRgb(0xDD, 0xDD, 0xDD)) };
+        var splitter = new GridSplitter { Width = 4, HorizontalAlignment = HorizontalAlignment.Stretch, Background = Shell.Theme.Splitter };
         Grid.SetColumn(splitter, 1);
         split.Children.Add(splitter);
         Grid.SetColumn(_scroll, 2);
@@ -107,7 +107,7 @@ public sealed class OutputWindow : Window
         file.Items.Add(M("Export...", "Dışa Aktar...", ExportHtml));
         file.Items.Add(new Separator());
         file.Items.Add(M("Close", "Kapat", Hide));
-        var edit = M("_Edit", "Dü_zen");
+        var edit = M("_Edit", "Dü_zenle");
         edit.Items.Add(M("Copy", "Kopyala", CopySelected, "Ctrl+C"));
         edit.Items.Add(M("Delete", "Sil", DeleteSelected, "Del"));
         edit.Items.Add(new Separator());
@@ -148,7 +148,7 @@ public sealed class OutputWindow : Window
             var log = Wrap(new TextBlock
             {
                 Text = p.Syntax.TrimEnd(), FontFamily = new FontFamily("Consolas"), FontSize = 12,
-                Foreground = new SolidColorBrush(Color.FromRgb(0x30, 0x30, 0x30)), Margin = new Thickness(0, 6, 0, 6),
+                Foreground = Shell.Theme.Text, Margin = new Thickness(0, 6, 0, 6),
             }, null);
             first = log;
             procNode.Items.Add(Node("Log", log));
@@ -159,8 +159,8 @@ public sealed class OutputWindow : Window
             FrameworkElement view = item switch
             {
                 OutputTitle t => new TextBlock { Text = t.Title, FontSize = 18, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 12, 0, 6) },
-                OutputText { Kind: OutputTextKind.Warning } w => Box(w.Text, Color.FromRgb(0xFF, 0xF8, 0xD0), Color.FromRgb(0xC0, 0xA0, 0x00), "Warnings"),
-                OutputText { Kind: OutputTextKind.Error } er => Box(er.Text, Color.FromRgb(0xFF, 0xEE, 0xEE), Color.FromRgb(0xB0, 0x00, 0x00), "Error"),
+                OutputText { Kind: OutputTextKind.Warning } w => Box(w.Text, Shell.Theme.WarningBack, Shell.Theme.WarningBorder, "Warnings"),
+                OutputText { Kind: OutputTextKind.Error } er => Box(er.Text, Shell.Theme.ErrorBack, Shell.Theme.ErrorBorder, "Error"),
                 OutputText tx => new TextBlock { Text = tx.Text, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 8), MaxWidth = 800, HorizontalAlignment = HorizontalAlignment.Left },
                 PivotTable pt => TableView.Create(pt),
                 ChartItem ch => Chart(ch),
@@ -174,14 +174,14 @@ public sealed class OutputWindow : Window
         return first;
     }
 
-    private static FrameworkElement Box(string text, Color bg, Color border, string title)
+    private static FrameworkElement Box(string text, Brush bg, Brush border, string title)
     {
         var sp = new StackPanel();
         sp.Children.Add(new TextBlock { Text = title, FontWeight = FontWeights.Bold, Margin = new Thickness(0, 0, 0, 4) });
         sp.Children.Add(new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap });
         return new Border
         {
-            Child = sp, Background = new SolidColorBrush(bg), BorderBrush = new SolidColorBrush(border), BorderThickness = new Thickness(1),
+            Child = sp, Background = bg, BorderBrush = border, BorderThickness = new Thickness(1),
             Padding = new Thickness(8), Margin = new Thickness(0, 6, 0, 10), MaxWidth = 700, HorizontalAlignment = HorizontalAlignment.Left,
         };
     }
@@ -192,6 +192,10 @@ public sealed class OutputWindow : Window
         var wpf = new WpfPlot { Width = 560, Height = 420 };
         ChartRenderer.Apply(wpf.Plot, ch.Spec);
         wpf.Refresh();
+        // Redraw in the new colours when the theme changes while the chart is on screen.
+        EventHandler redraw = (_, _) => { ChartRenderer.Apply(wpf.Plot, ch.Spec); wpf.Refresh(); };
+        wpf.Loaded += (_, _) => Shell.Theme.Changed += redraw;
+        wpf.Unloaded += (_, _) => Shell.Theme.Changed -= redraw;
         sp.Children.Add(wpf);
         return sp;
     }
@@ -229,14 +233,14 @@ public sealed class OutputWindow : Window
     {
         if (_selected is Border old) old.BorderBrush = Brushes.Transparent;
         _selected = fe;
-        if (fe is Border b) b.BorderBrush = new SolidColorBrush(Color.FromRgb(0x33, 0x66, 0xCC));
+        if (fe is Border b) b.BorderBrush = Shell.Theme.Selection;
     }
 
     // ---- commands -------------------------------------------------------------------------------
 
     private void SelectAll()
     {
-        foreach (var child in _content.Children.OfType<Border>()) child.BorderBrush = new SolidColorBrush(Color.FromRgb(0x99, 0xBB, 0xEE));
+        foreach (var child in _content.Children.OfType<Border>()) child.BorderBrush = Shell.Theme.SelectionSoft;
         _selected = null;
     }
 

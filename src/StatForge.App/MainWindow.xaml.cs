@@ -31,6 +31,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         Loc.LanguageChanged += (_, _) => ApplyLanguage();
+        Theme.Changed += (_, _) => BuildDataColumns();   // header styles are based on the theme's style
         State.DatasetReplaced += (_, _) => AttachDataset();
         DataGridView.LoadingRow += (_, e) => e.Row.Header = (e.Row.GetIndex() + 1).ToString();
         VariableGridView.LoadingRow += (_, e) => e.Row.Header = (e.Row.GetIndex() + 1).ToString();
@@ -146,13 +147,13 @@ public partial class MainWindow : Window
             };
             if (v == null)
             {
-                var hs = new Style(typeof(DataGridColumnHeader));
-                hs.Setters.Add(new Setter(ForegroundProperty, Brushes.Gray));
+                var hs = new Style(typeof(DataGridColumnHeader), TryFindResource(typeof(DataGridColumnHeader)) as Style);
+                hs.Setters.Add(new Setter(ForegroundProperty, Theme.MutedText.Clone()));
                 col.HeaderStyle = hs;
             }
             else if (!string.IsNullOrEmpty(v.Label))
             {
-                var hs = new Style(typeof(DataGridColumnHeader));
+                var hs = new Style(typeof(DataGridColumnHeader), TryFindResource(typeof(DataGridColumnHeader)) as Style);
                 hs.Setters.Add(new Setter(ToolTipProperty, v.Label));
                 col.HeaderStyle = hs;
             }
@@ -561,6 +562,8 @@ public partial class MainWindow : Window
             case Cmd.ViewFontSmaller: SetGridFont(_fontSize - 1); break;
             case Cmd.ViewLanguage + ".tr": Loc.Set(UiLanguage.Turkish); break;
             case Cmd.ViewLanguage + ".en": Loc.Set(UiLanguage.English); break;
+            case Cmd.ViewTheme + ".dark": Theme.Set(UiTheme.Dark); break;
+            case Cmd.ViewTheme + ".light": Theme.Set(UiTheme.Light); break;
 
             case Cmd.TransformRunPending: SyntaxRunner.RunPendingTransforms(this); break;
 

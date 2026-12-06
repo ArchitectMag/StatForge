@@ -9,6 +9,7 @@ public partial class App : Application
 {
     protected override void OnStartup(StartupEventArgs e)
     {
+        Shell.Theme.Initialize();   // dark by default, before the first window is created
         base.OnStartup(e);
         DispatcherUnhandledException += OnUnhandled;
         // Opening a .sav/.csv/.xlsx (or a .sps syntax file) from Explorer passes its path here.

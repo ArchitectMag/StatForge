@@ -17,7 +17,7 @@ public static class Cmd
     public const string ViewStatusBar = "view.statusbar", ViewToolbars = "view.toolbars", ViewFonts = "view.fonts",
         ViewGridLines = "view.gridlines", ViewValueLabels = "view.valuelabels", ViewVariables = "view.variables",
         ViewToggleDataVariable = "view.toggle", ViewFontLarger = "view.fontlarger", ViewFontSmaller = "view.fontsmaller",
-        ViewLanguage = "view.language";
+        ViewLanguage = "view.language", ViewTheme = "view.theme";
 
     public const string DataDefineProperties = "data.defineprops", DataSetMeasureUnknown = "data.measureunknown",
         DataSortCases = "data.sortcases", DataSortVariables = "data.sortvars", DataTranspose = "data.transpose",
@@ -159,7 +159,10 @@ public static class MenuModel
             Sep,
             M("Language", "Dil",
                 I("Türkçe", "Türkçe", Cmd.ViewLanguage + ".tr"),
-                I("English", "English", Cmd.ViewLanguage + ".en"))),
+                I("English", "English", Cmd.ViewLanguage + ".en")),
+            M("Theme", "Tema",
+                I("Dark", "Koyu", Cmd.ViewTheme + ".dark"),
+                I("Light", "Açık", Cmd.ViewTheme + ".light"))),
 
         M("_Data", "_Veri",
             I("Define _Variable Properties...", "_Değişken Özelliklerini Tanımla...", Cmd.DataDefineProperties),

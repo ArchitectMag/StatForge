@@ -12,7 +12,7 @@ public static class VariableDialogs
     private static Window NewDialog(Window owner, string title) => new()
     {
         Owner = owner, Title = title, SizeToContent = SizeToContent.WidthAndHeight, ResizeMode = ResizeMode.NoResize,
-        WindowStartupLocation = WindowStartupLocation.CenterOwner, ShowInTaskbar = false, Background = SystemColors.ControlBrush,
+        WindowStartupLocation = WindowStartupLocation.CenterOwner, ShowInTaskbar = false, Background = Shell.Theme.Panel,
     };
 
     private static StackPanel Buttons(Window w, Func<bool> onOk)

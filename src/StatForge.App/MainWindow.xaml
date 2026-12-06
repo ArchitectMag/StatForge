@@ -1,17 +1,19 @@
-﻿<Window x:Class="StatForge.App.MainWindow"
+<Window x:Class="StatForge.App.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:sh="clr-namespace:StatForge.App.Shell"
         Title="StatForge" Height="720" Width="1180"
         WindowStartupLocation="CenterScreen"
-        FontFamily="Segoe UI" FontSize="12">
+        FontFamily="Segoe UI" FontSize="12"
+        Background="{x:Static sh:Theme.Panel}" Foreground="{x:Static sh:Theme.Text}">
     <DockPanel>
-        <Menu x:Name="MainMenu" DockPanel.Dock="Top" Padding="2,1" Background="#F3F3F3" />
+        <Menu x:Name="MainMenu" DockPanel.Dock="Top" Padding="2,1" Background="{x:Static sh:Theme.Panel}" />
 
-        <ToolBarTray DockPanel.Dock="Top" Background="#F3F3F3" IsLocked="True">
-            <ToolBar x:Name="MainToolBar" Background="#F3F3F3" ToolBarTray.IsLocked="True" />
+        <ToolBarTray DockPanel.Dock="Top" Background="{x:Static sh:Theme.Panel}" IsLocked="True">
+            <ToolBar x:Name="MainToolBar" Background="{x:Static sh:Theme.Panel}" ToolBarTray.IsLocked="True" />
         </ToolBarTray>
 
-        <StatusBar DockPanel.Dock="Bottom" x:Name="StatusBarHost" Background="#F3F3F3">
+        <StatusBar DockPanel.Dock="Bottom" x:Name="StatusBarHost" Background="{x:Static sh:Theme.Panel}">
             <StatusBarItem>
                 <TextBlock x:Name="CellInfo" MinWidth="200" />
             </StatusBarItem>
@@ -34,7 +36,7 @@
             </Grid.ColumnDefinitions>
             <TextBlock x:Name="CellAddress" VerticalAlignment="Center" FontWeight="SemiBold" />
             <TextBlock x:Name="CellValue" Grid.Column="1" VerticalAlignment="Center" />
-            <TextBlock x:Name="VisibleCount" Grid.Column="2" VerticalAlignment="Center" Foreground="#555" />
+            <TextBlock x:Name="VisibleCount" Grid.Column="2" VerticalAlignment="Center" Foreground="{x:Static sh:Theme.MutedText}" />
         </Grid>
 
         <TabControl x:Name="Tabs" TabStripPlacement="Bottom" Padding="0" SelectionChanged="Tabs_SelectionChanged">
@@ -49,9 +51,9 @@
                           VirtualizingPanel.IsVirtualizing="True"
                           RowHeaderWidth="56" HeadersVisibility="All"
                           GridLinesVisibility="All"
-                          HorizontalGridLinesBrush="#D8D8D8" VerticalGridLinesBrush="#D8D8D8"
+                          HorizontalGridLinesBrush="{x:Static sh:Theme.GridLine}" VerticalGridLinesBrush="{x:Static sh:Theme.GridLine}"
                           RowHeight="22" ColumnHeaderHeight="24"
-                          Background="White" />
+                          Background="{x:Static sh:Theme.Surface}" />
             </TabItem>
             <TabItem x:Name="VariableTab">
                 <DataGrid x:Name="VariableGridView"
@@ -61,9 +63,9 @@
                           SelectionUnit="CellOrRowHeader" SelectionMode="Extended"
                           RowHeaderWidth="40" HeadersVisibility="All"
                           GridLinesVisibility="All"
-                          HorizontalGridLinesBrush="#D8D8D8" VerticalGridLinesBrush="#D8D8D8"
+                          HorizontalGridLinesBrush="{x:Static sh:Theme.GridLine}" VerticalGridLinesBrush="{x:Static sh:Theme.GridLine}"
                           RowHeight="22" ColumnHeaderHeight="24"
-                          Background="White" />
+                          Background="{x:Static sh:Theme.Surface}" />
             </TabItem>
         </TabControl>
     </DockPanel>
