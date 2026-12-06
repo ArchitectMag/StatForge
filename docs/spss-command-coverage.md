@@ -2,9 +2,9 @@
 
 IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründeki 328 komut adı) ile StatForge'un söz dizimi işlemcisinin karşılaştırması. Yalnızca komut adları karşılaştırıldı; bir komutun "var" olması tüm alt komutlarının desteklendiği anlamına gelmez, desteklenmeyen seçenekler çıktıda uyarı verir.
 
-**Toplam:** 127 / 328 komut (39%). Bu belge `tools/coverage` betiğiyle yeniden üretilir.
+**Toplam:** 136 / 328 komut (41%). Bu belge `tools/coverage` betiğiyle yeniden üretilir.
 
-## Bayes ve güç analizi (5 / 19)
+## Bayes ve güç analizi (11 / 19)
 
 | Komut | Durum | Not |
 |---|---|---|
@@ -12,7 +12,13 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `POWER MEANS ONESAMPLE` | ✅ var |  |
 | `POWER MEANS RELATED` | ✅ var |  |
 | `POWER ONEWAY ANOVA` | 🟡 kısmi | karşıtlık testleri yok |
+| `POWER PARTIALCORR` | ✅ var |  |
 | `POWER PEARSON ONESAMPLE` | ✅ var |  |
+| `POWER PROPORTIONS INDEPENDENT` | ✅ var |  |
+| `POWER PROPORTIONS ONESAMPLE` | ✅ var |  |
+| `POWER PROPORTIONS RELATED` | 🟡 kısmi | VALUES biçimi SPSS belgesinden doğrulanamadı |
+| `POWER SPEARMAN ONESAMPLE` | ✅ var |  |
+| `POWER UNIVARIATE LINEAR` | 🟡 kısmi | MODEL=RANDOM yok |
 | `BAYES ANOVA` | — yok |  |
 | `BAYES CORRELATION` | — yok |  |
 | `BAYES INDEPENDENT` | — yok |  |
@@ -21,12 +27,6 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `BAYES REGRESSION` | — yok |  |
 | `BAYES RELATED` | — yok |  |
 | `BAYES REPEATED` | — yok |  |
-| `POWER PARTIALCORR` | — yok |  |
-| `POWER PROPORTIONS INDEPENDENT` | — yok |  |
-| `POWER PROPORTIONS ONESAMPLE` | — yok |  |
-| `POWER PROPORTIONS RELATED` | — yok |  |
-| `POWER SPEARMAN ONESAMPLE` | — yok |  |
-| `POWER UNIVARIATE LINEAR` | — yok |  |
 
 ## Çıktı yönetimi (0 / 14)
 
@@ -99,7 +99,7 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `VGRAPH` | — yok |  |
 | `XGRAPH` | — yok |  |
 
-## İstatistik prosedürleri (35 / 73)
+## İstatistik prosedürleri (37 / 73)
 
 | Komut | Durum | Not |
 |---|---|---|
@@ -130,7 +130,9 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `PLUM` | 🟡 kısmi | yalnız ana etkiler; /SCALE yok |
 | `PROBIT` | 🟡 kısmi | /NATRES yok |
 | `PROXIMITIES` | 🟡 kısmi | /MATRIX yok; aralık, sayım ve yaygın ikili ölçüler |
+| `QUANTILE REGRESSION` | 🟡 kısmi | yalnız ana etkiler, REGWGT ve tahmin tabloları yok |
 | `QUICK CLUSTER` | 🟡 kısmi | /INITIAL ve /FILE yok |
+| `RATIO STATISTICS` | 🟡 kısmi | /OUTFILE yok, ağırlıklar yok sayılır |
 | `REGRESSION` | ✅ var |  |
 | `RELIABILITY` | ✅ var |  |
 | `SUMMARIZE` | ✅ var |  |
@@ -169,8 +171,6 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `PRINCALS` | — yok |  |
 | `PROPORTIONS` | — yok |  |
 | `PROXSCAL` | — yok |  |
-| `QUANTILE REGRESSION` | — yok |  |
-| `RATIO STATISTICS` | — yok |  |
 | `REPORT` | — yok |  |
 | `RESPONSE RATE` | — yok |  |
 | `TABLES` | — yok |  |
@@ -354,13 +354,14 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `MVA` | — yok |  |
 | `VALIDATEDATA` | — yok |  |
 
-## Zaman serileri ve tahmin (3 / 23)
+## Zaman serileri ve tahmin (4 / 23)
 
 | Komut | Durum | Not |
 |---|---|---|
 | `ACF` | 🟡 kısmi | /SEASONAL ve /APPLY yok |
 | `CCF` | 🟡 kısmi | /SEASONAL ve /APPLY yok |
 | `PACF` | 🟡 kısmi | /SEASONAL ve /APPLY yok |
+| `SEASON` | 🟡 kısmi | /APPLY yok, STC uç noktaları yaklaşık |
 | `AREG` | — yok |  |
 | `ARIMA` | — yok |  |
 | `CASEPLOT` | — yok |  |
@@ -369,7 +370,6 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `EXSMOOTH` | — yok |  |
 | `FIT` | — yok |  |
 | `PREDICT` | — yok |  |
-| `SEASON` | — yok |  |
 | `SPATIAL TEMPORAL PREDICTION` | — yok |  |
 | `SPECTRA` | — yok |  |
 | `TCM ANALYSIS` | — yok |  |

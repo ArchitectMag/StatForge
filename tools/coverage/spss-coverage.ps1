@@ -21,6 +21,7 @@ $partial = @{
     'PROXIMITIES' = '/MATRIX yok; aralık, sayım ve yaygın ikili ölçüler';
     'PROBIT' = '/NATRES yok'; 'ACF' = '/SEASONAL ve /APPLY yok'; 'PACF' = '/SEASONAL ve /APPLY yok'; 'CCF' = '/SEASONAL ve /APPLY yok';
     'POWER MEANS INDEPENDENT' = 'iki SD verilirse Welch yaklaşımı'; 'POWER ONEWAY ANOVA' = 'karşıtlık testleri yok'; 'CODEBOOK' = 'ayrılmış öznitelikler yok';
+    'POWER UNIVARIATE LINEAR' = 'MODEL=RANDOM yok'; 'POWER PROPORTIONS RELATED' = 'VALUES biçimi SPSS belgesinden doğrulanamadı'; 'QUANTILE REGRESSION' = 'yalnız ana etkiler, REGWGT ve tahmin tabloları yok'; 'RATIO STATISTICS' = '/OUTFILE yok, ağırlıklar yok sayılır'; 'SEASON' = '/APPLY yok, STC uç noktaları yaklaşık';
 }
 function Group-Of($n) {
     switch -Regex ($n) {

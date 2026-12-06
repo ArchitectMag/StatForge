@@ -1,4 +1,4 @@
-using StatForge.App.Shell;
+﻿using StatForge.App.Shell;
 using static StatForge.App.Dialogs.Syn;
 
 namespace StatForge.App.Dialogs;
@@ -758,6 +758,7 @@ public static partial class DialogDefinitions
         foreach (var d in ClassifyAndCurveDialogs()) yield return d;
         foreach (var d in ModelDialogs()) yield return d;
         foreach (var d in PowerAndSeriesDialogs()) yield return d;
+        foreach (var d in PowerProportionDialogs()) yield return d;
     }
 
     /// <summary>Data menu file operations, Rank Cases, Case Summaries and Multiple Response.</summary>
