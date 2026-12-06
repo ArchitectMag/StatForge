@@ -577,7 +577,7 @@ public static class Transforms
         return (type, w, d);
     }
 
-    private static void Formats(Session s, Command c, OutputProcedure p)
+    internal static void Formats(Session s, Command c, OutputProcedure p)
     {
         var groups = SlashGroups(c.Raw);
         s.Editor.Transform("Formats", () =>
@@ -671,7 +671,7 @@ public static class Transforms
         _ => $"F{v.Width}.{v.Decimals}",
     };
 
-    private static void DisplayDictionary(Session s, Command c, OutputProcedure p)
+    internal static void DisplayDictionary(Session s, Command c, OutputProcedure p)
     {
         var ds = s.Dataset;
         // DISPLAY DICTIONARY /VARIABLES=list limits the tables to those variables.

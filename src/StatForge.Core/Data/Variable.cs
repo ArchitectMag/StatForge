@@ -41,6 +41,9 @@ public sealed class Variable
     public MeasureLevel Measure { get; set; } = MeasureLevel.Unknown;
     public VariableRole Role { get; set; } = VariableRole.Input;
 
+    /// <summary>Custom attributes (VARIABLE ATTRIBUTE): name → value.</summary>
+    public Dictionary<string, string> Attributes { get; internal set; } = new(StringComparer.OrdinalIgnoreCase);
+
     public bool IsString => Type.IsString();
     public bool IsNumeric => Type.IsNumeric();
 
@@ -60,6 +63,7 @@ public sealed class Variable
             Align = Align,
             Measure = Measure,
             Role = Role,
+            Attributes = new Dictionary<string, string>(Attributes, StringComparer.OrdinalIgnoreCase),
         };
         return v;
     }

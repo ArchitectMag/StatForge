@@ -28,6 +28,13 @@ public sealed class Dataset
     public string? FilePath { get; set; }
     public bool IsDirty { get; set; }
 
+    /// <summary>FILE LABEL text.</summary>
+    public string FileLabel { get; set; } = "";
+    /// <summary>Documents attached with DOCUMENT / ADD DOCUMENT (one entry per text block, dated).</summary>
+    public List<string> Documents { get; } = [];
+    /// <summary>Custom file attributes (DATAFILE ATTRIBUTE).</summary>
+    public Dictionary<string, string> Attributes { get; } = new(StringComparer.OrdinalIgnoreCase);
+
     public IReadOnlyList<Variable> Variables => _variables;
     public int VariableCount => _variables.Count;
     public int CaseCount { get; private set; }

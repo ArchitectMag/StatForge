@@ -37,3 +37,26 @@ public sealed record ScatterSpec(IReadOnlyList<double> X, IReadOnlyList<double> 
 }
 
 public sealed record LineChartSpec(IReadOnlyList<string> Categories, IReadOnlyList<double> Values) : ChartSpec;
+
+/// <summary>How an <see cref="XYSeries"/> is drawn.</summary>
+public enum XYStyle { Line, Step, Points, LinePoints }
+
+/// <summary>One series of an <see cref="XYChartSpec"/> (numeric x and y).</summary>
+public sealed record XYSeries(string Name, IReadOnlyList<double> X, IReadOnlyList<double> Y, XYStyle Style = XYStyle.Line)
+{
+    /// <summary>Points drawn as "+" marks on top of the series (censored cases on a survival curve).</summary>
+    public IReadOnlyList<(double X, double Y)> Marks { get; init; } = [];
+}
+
+/// <summary>Several numeric x/y series on shared axes: ROC curves, survival functions, P-P / Q-Q plots, fitted curves.</summary>
+public sealed record XYChartSpec(IReadOnlyList<XYSeries> Series) : ChartSpec
+{
+    /// <summary>Draws the reference line y = x across the data range (ROC, P-P and Q-Q plots).</summary>
+    public bool Diagonal { get; init; }
+    /// <summary>Fixes both axes to [0, 1] (ROC curves, P-P plots).</summary>
+    public bool UnitSquare { get; init; }
+    /// <summary>No legend even with several series (dendrogram segments).</summary>
+    public bool HideLegend { get; init; }
+    /// <summary>Labelled ticks on the y axis instead of numbers (dendrogram leaves).</summary>
+    public IReadOnlyList<(double Position, string Label)>? YTicks { get; init; }
+}

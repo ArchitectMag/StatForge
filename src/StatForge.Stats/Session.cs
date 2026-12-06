@@ -47,7 +47,28 @@ public sealed class Session(DataEditor editor, OutputDocument output)
 
     /// <summary>Base folder for relative file names in syntax (folder of the active file when known).</summary>
     public string ResolvePath(string path) =>
-        Path.IsPathRooted(path) || Dataset.FilePath is not { } cur ? path : Path.Combine(Path.GetDirectoryName(cur)!, path);
+        Path.IsPathRooted(path) ? path
+        : WorkingDirectory is { } wd ? Path.Combine(wd, path)
+        : Dataset.FilePath is { } cur ? Path.Combine(Path.GetDirectoryName(cur)!, path) : path;
+
+    /// <summary>Folder set with CD; relative file names in syntax resolve against it.</summary>
+    public string? WorkingDirectory { get; set; }
+
+    /// <summary>SET values by keyword (upper case), as typed. SHOW prints them; PRESERVE / RESTORE save and restore them.</summary>
+    public Dictionary<string, string> Settings { get; } = new(StringComparer.OrdinalIgnoreCase);
+    internal Stack<Dictionary<string, string>> PreservedSettings { get; } = new();
+
+    /// <summary>SET MXLOOPS: the most iterations of a LOOP without an index clause.</summary>
+    public int MaxLoops => Settings.TryGetValue("MXLOOPS", out var v) && int.TryParse(v, out int n) && n > 0 ? n : 40;
+
+    /// <summary>Multiple response sets defined with MRSETS, by name ($name).</summary>
+    public Dictionary<string, Commands.MrSet> MultipleResponseSets { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>A DATA LIST waiting for its BEGIN DATA block.</summary>
+    internal Commands.DataListSpec? PendingDataList { get; set; }
+
+    /// <summary>Nesting depth of INSERT / INCLUDE files (guards against a file inserting itself).</summary>
+    internal int IncludeDepth { get; set; }
 
     public Dataset LoadFile(string path) =>
         (FileLoader ?? throw new SyntaxException("Reading data files from syntax is not available here."))(ResolvePath(path));
@@ -92,6 +113,9 @@ public sealed class Session(DataEditor editor, OutputDocument output)
         Commands.FactorProcedures.RegisterAll();
         Commands.DataManagement.RegisterAll();
         Commands.ReportProcedures.RegisterAll();
+        Commands.SessionCommands.RegisterAll();
+        Commands.ClassifyProcedures.RegisterAll();
+        Commands.CurveProcedures.RegisterAll();
     }
 
     public void ReplaceDataset(Dataset ds)
@@ -101,6 +125,7 @@ public sealed class Session(DataEditor editor, OutputDocument output)
         SetSplit(SplitMode.None, []);
         _temporary = null;
         Vectors.Clear();
+        MultipleResponseSets.Clear();
         DatasetReplaced?.Invoke(this, ds);
     }
 
@@ -112,6 +137,7 @@ public sealed class Session(DataEditor editor, OutputDocument output)
         SetSplit(SplitMode.None, []);
         _temporary = null;
         Vectors.Clear();
+        MultipleResponseSets.Clear();
     }
 
     /// <summary>Runs every command in <paramref name="syntax"/>. Errors are reported in the output and do not stop later commands.</summary>
@@ -170,6 +196,17 @@ public sealed class Session(DataEditor editor, OutputDocument output)
 
     public OutputProcedure RunCommand(string text)
     {
+        if (text.StartsWith("BEGIN DATA\n", StringComparison.Ordinal) || text == "BEGIN DATA")
+        {
+            var data = new OutputProcedure("Begin Data", "BEGIN DATA.");
+            var culture0 = CultureInfo.CurrentCulture;
+            CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+            try { Commands.SessionCommands.BeginData(this, text, data); }
+            catch (Exception ex) when (ex is SyntaxException or ArgumentException or InvalidOperationException) { data.Error(ex.Message); }
+            finally { CultureInfo.CurrentCulture = culture0; }
+            Output.Add(data);
+            return data;
+        }
         Command cmd;
         try { cmd = Command.Parse(text); }
         catch (Exception ex) { return Fail("Error", text, ex.Message); }
@@ -320,4 +357,13 @@ public sealed class Session(DataEditor editor, OutputDocument output)
     public static string Label(Variable v, string value) => v.ValueLabels.Get(value) ?? value;
 
     public static string Fmt(double d) => d.ToString("0.########", CultureInfo.InvariantCulture);
+}
+
+/// <summary>The random number generator behind SAMPLE and the RV functions; SET SEED reseeds it.</summary>
+public static class Rand
+{
+    [ThreadStatic] private static Random? _shared;
+    public static Random Shared => _shared ??= new Random();
+    public static void Seed(int seed) => _shared = new Random(seed);
+    public static void Reseed() => _shared = new Random();
 }

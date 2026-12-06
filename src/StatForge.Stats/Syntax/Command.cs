@@ -71,6 +71,9 @@ public sealed class Command
         ["FILTER", "OFF"], ["WEIGHT", "OFF"], ["AUTORECODE"], ["RANK"], ["FREQUENCIES"],
         ["ADD", "FILES"], ["MATCH", "FILES"], ["N", "OF", "CASES"], ["MULT", "RESPONSE"], ["ALTER", "TYPE"],
         ["DO", "IF"], ["ELSE", "IF"], ["END", "IF"], ["END", "LOOP"], ["DO", "REPEAT"], ["END", "REPEAT"],
+        ["CLEAR", "TRANSFORMATIONS"], ["DATA", "LIST"], ["FILE", "LABEL"], ["ADD", "DOCUMENT"], ["DROP", "DOCUMENTS"],
+        ["DATAFILE", "ATTRIBUTE"], ["VARIABLE", "ATTRIBUTE"], ["VARIABLE", "ALIGNMENT"], ["VARIABLE", "WIDTH"],
+        ["PRINT", "FORMATS"], ["WRITE", "FORMATS"], ["SHIFT", "VALUES"], ["QUICK", "CLUSTER"], ["ROC", "ANALYSIS"],
     ];
 
     public static Command Parse(string text)

@@ -24,7 +24,7 @@ public sealed class ExpressionCompiler
     private readonly Dataset _ds;
     private readonly List<Token> _t;
     private int _p;
-    private static readonly Random Rng = new();
+    private static Random Rng => StatForge.Stats.Rand.Shared;
 
     private readonly IReadOnlyDictionary<string, List<string>>? _vectors;
 
@@ -381,20 +381,20 @@ public sealed class ExpressionCompiler
             "INDEX" or "CHAR.INDEX" => row => XValue.Num(S(a[0](row)).IndexOf(S(a[1](row)), StringComparison.Ordinal) + 1),
             "NUMBER" => row => XValue.Num(double.TryParse(S(a[0](row)).Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var d) ? d : double.NaN),
             "STRING" => row => a[0](row) is var x && x.IsMissing ? XValue.Str("") : XValue.Str(x.N.ToString(CultureInfo.InvariantCulture)),
-            "CDF" when rawName.Equals("CDF.NORMAL", StringComparison.OrdinalIgnoreCase) => row => Arith3(a, row, (x, m, s) => Normal.CDF(m, s, x)),
-            "IDF" when rawName.Equals("IDF.NORMAL", StringComparison.OrdinalIgnoreCase) => row => Arith3(a, row, (p, m, s) => Normal.InvCDF(m, s, p)),
-            "RV" when rawName.Equals("RV.NORMAL", StringComparison.OrdinalIgnoreCase) => row => Arith(a[0](row), a[1](row), (m, s) => Normal.Sample(Rng, m, s)),
-            "RV" when rawName.Equals("RV.UNIFORM", StringComparison.OrdinalIgnoreCase) => row => Arith(a[0](row), a[1](row), (lo, hi) => lo + Rng.NextDouble() * (hi - lo)),
+            "CDF.NORMAL" => row => Arith3(a, row, (x, m, s) => Normal.CDF(m, s, x)),
+            "IDF.NORMAL" => row => Arith3(a, row, (p, m, s) => Normal.InvCDF(m, s, p)),
+            "RV.NORMAL" => row => Arith(a[0](row), a[1](row), (m, s) => Normal.Sample(Rng, m, s)),
+            "RV.UNIFORM" => row => Arith(a[0](row), a[1](row), (lo, hi) => lo + Rng.NextDouble() * (hi - lo)),
             "CDFNORM" => Num1(x => Normal.CDF(0, 1, x)),
             "PROBIT" => Num1(p => p <= 0 || p >= 1 ? double.NaN : Normal.InvCDF(0, 1, p)),
             "UNIFORM" => Num1(x => Rng.NextDouble() * x),
             "NORMAL" => Num1(sd => Normal.Sample(Rng, 0, sd)),
-            "XDATE" when rawName.Equals("XDATE.YEAR", StringComparison.OrdinalIgnoreCase) => Num1(s => SpssDate.FromSeconds(s).Year),
-            "XDATE" when rawName.Equals("XDATE.MONTH", StringComparison.OrdinalIgnoreCase) => Num1(s => SpssDate.FromSeconds(s).Month),
-            "XDATE" when rawName.Equals("XDATE.MDAY", StringComparison.OrdinalIgnoreCase) => Num1(s => SpssDate.FromSeconds(s).Day),
-            "DATE" when rawName.Equals("DATE.DMY", StringComparison.OrdinalIgnoreCase) => row => Arith3(a, row, (d, m, y) => SpssDate.ToSeconds(new DateTime((int)y, (int)m, (int)d))),
-            "DATE" when rawName.Equals("DATE.MDY", StringComparison.OrdinalIgnoreCase) => row => Arith3(a, row, (m, d, y) => SpssDate.ToSeconds(new DateTime((int)y, (int)m, (int)d))),
-            "CTIME" when rawName.Equals("CTIME.DAYS", StringComparison.OrdinalIgnoreCase) => Num1(s => s / 86400.0),
+            "XDATE.YEAR" => Num1(s => SpssDate.FromSeconds(s).Year),
+            "XDATE.MONTH" => Num1(s => SpssDate.FromSeconds(s).Month),
+            "XDATE.MDAY" => Num1(s => SpssDate.FromSeconds(s).Day),
+            "DATE.DMY" => row => Arith3(a, row, (d, m, y) => SpssDate.ToSeconds(new DateTime((int)y, (int)m, (int)d))),
+            "DATE.MDY" => row => Arith3(a, row, (m, d, y) => SpssDate.ToSeconds(new DateTime((int)y, (int)m, (int)d))),
+            "CTIME.DAYS" => Num1(s => s / 86400.0),
             _ => throw new SyntaxException($"Unknown function {rawName}."),
         };
     }

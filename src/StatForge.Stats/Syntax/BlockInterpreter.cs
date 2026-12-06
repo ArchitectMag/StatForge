@@ -12,7 +12,6 @@ namespace StatForge.Stats.Syntax;
 /// </summary>
 internal static partial class BlockInterpreter
 {
-    private const int MaxLoops = 40;          // SET MXLOOPS default for loops without an index
     private const int MaxIndexedLoops = 1_000_000;
 
     private static readonly string[][] Heads =
@@ -21,7 +20,8 @@ internal static partial class BlockInterpreter
     /// <summary>Command keyword(s) of a command text, upper case ("DO IF", "LOOP", "COMPUTE", ...).</summary>
     public static string Head(string text)
     {
-        var t = Lexer.Tokenize(text);
+        // Only the first words matter (BEGIN DATA commands can be long).
+        var t = Lexer.Tokenize(text.Length > 200 ? text[..200] : text);
         if (t.Count == 0) return "";
         foreach (var h in Heads)
             if (t.Count >= 2 && t[0].Is(h[0]) && t[1].Is(h[1])) return h[0] + " " + h[1];
@@ -286,9 +286,11 @@ internal static partial class BlockInterpreter
         public List<Stmt> Body => body;
         private Func<int, XValue>? _from, _to, _by, _loopIf, _endIf;
         private NumericColumn? _index;
+        private int _maxLoops = 40;
 
         public override void Compile(Program p)
         {
+            _maxLoops = p.S.MaxLoops;
             if (indexVar != null)
             {
                 _index = p.Ds.GetNumeric(p.Ds.Find(indexVar)!);
@@ -310,7 +312,7 @@ internal static partial class BlockInterpreter
                 if (f.IsMissing || t.IsMissing || b.IsMissing || b.N == 0) return Flow.Next;
                 i = f.N; last = t.N; step = b.N;
             }
-            int limit = _index != null ? MaxIndexedLoops : MaxLoops;
+            int limit = _index != null ? MaxIndexedLoops : _maxLoops;
             for (int n = 0; n < limit; n++)
             {
                 if (_index != null)

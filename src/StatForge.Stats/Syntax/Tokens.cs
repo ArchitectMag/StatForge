@@ -120,9 +120,27 @@ public static class CommandSplitter
         bool inQuote = false;
         char quote = '\0';
         var lines = text.Replace("\r\n", "\n").Split('\n');
+        // Inline data: the lines between BEGIN DATA and END DATA are one command, "BEGIN DATA\n<lines>".
+        StringBuilder? data = null;
         foreach (var raw in lines)
         {
             string line = raw.TrimEnd();
+            if (data != null)
+            {
+                if (IsDataLine(line, "END"))
+                {
+                    commands.Add("BEGIN DATA\n" + data.ToString().TrimEnd('\n', '\r'));
+                    data = null;
+                }
+                else data.Append(line).Append('\n');
+                continue;
+            }
+            if (!inQuote && IsDataLine(line, "BEGIN"))
+            {
+                Flush();
+                data = new StringBuilder();
+                continue;
+            }
             if (!inQuote && line.Trim().Length == 0)
             {
                 Flush();
@@ -138,7 +156,14 @@ public static class CommandSplitter
             if (!inQuote && line.EndsWith('.')) Flush();
         }
         Flush();
+        if (data != null) commands.Add("BEGIN DATA\n" + data.ToString().TrimEnd('\n', '\r'));
         return commands;
+
+        static bool IsDataLine(string line, string first)
+        {
+            var parts = line.Trim().TrimEnd('.').Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+            return parts.Length == 2 && parts[0].Equals(first, StringComparison.OrdinalIgnoreCase) && parts[1].Equals("DATA", StringComparison.OrdinalIgnoreCase);
+        }
 
         void Flush()
         {

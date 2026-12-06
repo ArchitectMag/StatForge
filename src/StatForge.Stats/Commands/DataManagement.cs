@@ -13,7 +13,7 @@ namespace StatForge.Stats.Commands;
 /// </summary>
 public static class DataManagement
 {
-    private static readonly Random Rng = new();
+    private static Random Rng => StatForge.Stats.Rand.Shared;
 
     public static void RegisterAll()
     {
