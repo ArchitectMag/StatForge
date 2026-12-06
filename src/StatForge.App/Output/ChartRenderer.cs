@@ -103,7 +103,23 @@ public static class ChartRenderer
                     lo = System.Math.Min(lo, System.Math.Min(xs.Min(), ys.Min()));
                     hi = System.Math.Max(hi, System.Math.Max(xs.Max(), ys.Max()));
                     var color = xy.Series.Count == 1 || xy.HideLegend ? SpssBlue : Palette(i);
-                    if (se.Style == XYStyle.Points)
+                    if (se.Style == XYStyle.Bars)
+                    {
+                        var bars = plot.Add.Bars(xs, ys);
+                        bars.Color = color;
+                        foreach (var b in bars.Bars) b.Size = 0.5;
+                        if (xy.Series.Count > 1 && !xy.HideLegend) bars.LegendText = se.Name;
+                    }
+                    else if (se.Style == XYStyle.Dashed)
+                    {
+                        var dl = plot.Add.Scatter(xs, ys);
+                        dl.Color = Colors.Gray;
+                        dl.LineWidth = 1.5f;
+                        dl.MarkerSize = 0;
+                        dl.LinePattern = LinePattern.Dashed;
+                        if (xy.Series.Count > 1 && !xy.HideLegend) dl.LegendText = se.Name;
+                    }
+                    else if (se.Style == XYStyle.Points)
                     {
                         var pts = plot.Add.ScatterPoints(xs, ys);
                         pts.Color = color;

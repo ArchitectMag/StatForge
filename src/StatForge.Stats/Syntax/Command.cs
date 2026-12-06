@@ -73,7 +73,7 @@ public sealed class Command
         ["DO", "IF"], ["ELSE", "IF"], ["END", "IF"], ["END", "LOOP"], ["DO", "REPEAT"], ["END", "REPEAT"],
         ["CLEAR", "TRANSFORMATIONS"], ["DATA", "LIST"], ["FILE", "LABEL"], ["ADD", "DOCUMENT"], ["DROP", "DOCUMENTS"],
         ["DATAFILE", "ATTRIBUTE"], ["VARIABLE", "ATTRIBUTE"], ["VARIABLE", "ALIGNMENT"], ["VARIABLE", "WIDTH"],
-        ["PRINT", "FORMATS"], ["WRITE", "FORMATS"], ["SHIFT", "VALUES"], ["QUICK", "CLUSTER"], ["ROC", "ANALYSIS"], ["WEIGHTED", "KAPPA"], ["FLEISS", "MULTIRATER", "KAPPA"],
+        ["PRINT", "FORMATS"], ["WRITE", "FORMATS"], ["SHIFT", "VALUES"], ["QUICK", "CLUSTER"], ["ROC", "ANALYSIS"], ["WEIGHTED", "KAPPA"], ["FLEISS", "MULTIRATER", "KAPPA"], ["POWER", "MEANS", "ONESAMPLE"], ["POWER", "MEANS", "INDEPENDENT"], ["POWER", "MEANS", "RELATED"], ["POWER", "ONEWAY", "ANOVA"], ["POWER", "PEARSON", "ONESAMPLE"],
     ];
 
     public static Command Parse(string text)

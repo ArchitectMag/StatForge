@@ -659,7 +659,7 @@ public static class Transforms
 
     // ---- DISPLAY DICTIONARY ---------------------------------------------------------------------
 
-    private static string PrintFormat(Variable v) => v.Type switch
+    internal static string PrintFormat(Variable v) => v.Type switch
     {
         VariableType.String => $"A{v.Width}",
         VariableType.Comma => $"COMMA{v.Width}.{v.Decimals}",

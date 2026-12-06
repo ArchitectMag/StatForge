@@ -39,7 +39,7 @@ public sealed record ScatterSpec(IReadOnlyList<double> X, IReadOnlyList<double> 
 public sealed record LineChartSpec(IReadOnlyList<string> Categories, IReadOnlyList<double> Values) : ChartSpec;
 
 /// <summary>How an <see cref="XYSeries"/> is drawn.</summary>
-public enum XYStyle { Line, Step, Points, LinePoints }
+public enum XYStyle { Line, Step, Points, LinePoints, Bars, Dashed }
 
 /// <summary>One series of an <see cref="XYChartSpec"/> (numeric x and y).</summary>
 public sealed record XYSeries(string Name, IReadOnlyList<double> X, IReadOnlyList<double> Y, XYStyle Style = XYStyle.Line)

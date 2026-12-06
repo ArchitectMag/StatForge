@@ -119,6 +119,10 @@ public sealed class Session(DataEditor editor, OutputDocument output)
         Commands.AdvancedRegression.RegisterAll();
         Commands.SurvivalProcedures.RegisterAll();
         Commands.ProximityAgreement.RegisterAll();
+        Commands.PowerProcedures.RegisterAll();
+        Commands.TimeSeriesProcedures.RegisterAll();
+        Commands.ProbitProcedure.RegisterAll();
+        Commands.CodebookProcedure.RegisterAll();
     }
 
     public void ReplaceDataset(Dataset ds)
