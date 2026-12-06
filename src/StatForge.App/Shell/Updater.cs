@@ -112,18 +112,18 @@ public static partial class Updater
         return http;
     }
 
-    /// <summary>Called once after the main window opens: a quiet daily check, prompting only when there is an update.</summary>
+    /// <summary>
+    /// Called once after the main window opens: checks on every start and shows the update window when a newer
+    /// release exists (unless automatic checks are off or the user skipped that version). Offline it stays silent.
+    /// </summary>
     public static async void StartupCheck(Window owner)
     {
         try
         {
-            var d = Load();
             if (!AutoCheck) return;
-            if (d.TryGetValue("last", out var last) && DateTime.TryParse(last, null, System.Globalization.DateTimeStyles.RoundtripKind, out var t)
-                && DateTime.UtcNow - t < TimeSpan.FromHours(24)) return;
-            await Task.Delay(TimeSpan.FromSeconds(5));
+            await Task.Delay(TimeSpan.FromSeconds(1));   // let the main window finish drawing first
             var release = await CheckAsync();
-            d = Load();
+            var d = Load();
             d["last"] = DateTime.UtcNow.ToString("o");
             Save(d);
             if (release == null || d.TryGetValue("skip", out var skip) && skip == release.Version.ToString()) return;
