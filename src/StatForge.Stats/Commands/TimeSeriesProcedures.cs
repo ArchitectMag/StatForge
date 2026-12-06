@@ -17,21 +17,21 @@ public static class TimeSeriesProcedures
         Session.Register("CCF", "Cross Correlations", Ccf);
     }
 
-    private sealed record SeriesOptions(bool Ln, int Diff, int SDiff, int Period);
+    internal sealed record SeriesOptions(bool Ln, int Diff, int SDiff, int Period);
 
-    private static SeriesOptions Options(Command c, string proc)
+    internal static SeriesOptions Options(Command c, string proc, int fallbackPeriod = 0)
     {
         bool ln = c.HasSub("LN");
         int diff = (int)(c.Sub("DIFF") is { } d ? (AdvancedRegression.Numbers(d.Tokens).FirstOrDefault(1)) : 0);
         int sdiff = (int)(c.Sub("SDIFF") is { } sd ? (AdvancedRegression.Numbers(sd.Tokens).FirstOrDefault(1)) : 0);
-        int period = (int)(c.Sub("PERIOD") is { } pe ? AdvancedRegression.Numbers(pe.Tokens).FirstOrDefault(0) : 0);
+        int period = (int)(c.Sub("PERIOD") is { } pe ? AdvancedRegression.Numbers(pe.Tokens).FirstOrDefault(0) : fallbackPeriod);
         if (sdiff > 0 && period <= 1) throw new SyntaxException($"{proc}: seasonal differencing (SDIFF) needs /PERIOD greater than 1.");
         if (c.HasSub("SEASONAL")) throw new SyntaxException($"{proc}: /SEASONAL is not supported in this version.");
         return new SeriesOptions(ln, diff, sdiff, period);
     }
 
     /// <summary>The variable's values in case order with optional log transform and (seasonal) differencing.</summary>
-    private static double[] Series(Session s, Variable v, IReadOnlyList<int> rows, SeriesOptions o, string proc)
+    internal static double[] Series(Session s, Variable v, IReadOnlyList<int> rows, SeriesOptions o, string proc)
     {
         if (rows.Any(r => s.IsMissing(v, r))) throw new SyntaxException($"{proc}: {v.Name} has missing values; replace them first (Transform > Replace Missing Values).");
         var x = rows.Select(r => Num(s, v, r)).ToArray();
@@ -78,7 +78,7 @@ public static class TimeSeriesProcedures
         return pacf;
     }
 
-    private static string TransformNote(SeriesOptions o)
+    internal static string TransformNote(SeriesOptions o)
     {
         var parts = new List<string>();
         if (o.Ln) parts.Add("Natural log");
@@ -103,7 +103,7 @@ public static class TimeSeriesProcedures
         var vars = VarList.Resolve(s.Dataset, c.VariablesSpec());
         if (vars.Count == 0) throw new SyntaxException("ACF: no variables are specified.");
         RequireNumeric(vars, "ACF");
-        var o = Options(c, "ACF");
+        var o = Options(c, "ACF", TimeSeriesUtilities.DefaultPeriod(s));
         int maxLag = (int)(c.Sub("MXAUTO") is { } mx ? AdvancedRegression.Numbers(mx.Tokens).FirstOrDefault(16) : 16);
         bool independent = c.Sub("SERROR")?.Has("IND") == true;
         bool alsoPacf = c.HasSub("PACF");
@@ -162,7 +162,7 @@ public static class TimeSeriesProcedures
         var vars = VarList.Resolve(s.Dataset, c.VariablesSpec());
         if (vars.Count == 0) throw new SyntaxException("PACF: no variables are specified.");
         RequireNumeric(vars, "PACF");
-        var o = Options(c, "PACF");
+        var o = Options(c, "PACF", TimeSeriesUtilities.DefaultPeriod(s));
         int maxLag = (int)(c.Sub("MXAUTO") is { } mx ? AdvancedRegression.Numbers(mx.Tokens).FirstOrDefault(16) : 16);
         ForEachGroup(s, p, g =>
         {
@@ -201,7 +201,7 @@ public static class TimeSeriesProcedures
         else for (int i = 0; i < left.Count; i++) for (int j = i + 1; j < left.Count; j++) pairs.Add((left[i], left[j]));
         if (pairs.Count == 0) throw new SyntaxException("CCF: specify at least two series.");
         RequireNumeric(left.Concat(right), "CCF");
-        var o = Options(c, "CCF");
+        var o = Options(c, "CCF", TimeSeriesUtilities.DefaultPeriod(s));
         int maxLag = (int)(c.Sub("MXCROSS") is { } mx ? AdvancedRegression.Numbers(mx.Tokens).FirstOrDefault(7) : 7);
         ForEachGroup(s, p, g =>
         {

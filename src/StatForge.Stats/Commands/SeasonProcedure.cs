@@ -94,8 +94,8 @@ public static class SeasonProcedure
         if (vars.Count == 0) throw new SyntaxException($"{proc}: specify at least one variable.");
         RequireNumeric(vars, proc);
         if (c.HasSub("APPLY")) throw new SyntaxException($"{proc}: /APPLY is not supported in this version.");
-        int period = (int)(c.Sub("PERIOD") is { } pe ? AdvancedRegression.Numbers(pe.Tokens).FirstOrDefault(0) : 0);
-        if (period < 2) throw new SyntaxException($"{proc}: specify /PERIOD (the length of the seasonal cycle, at least 2).");
+        int period = (int)(c.Sub("PERIOD") is { } pe ? AdvancedRegression.Numbers(pe.Tokens).FirstOrDefault(0) : TimeSeriesUtilities.DefaultPeriod(s));
+        if (period < 2) throw new SyntaxException($"{proc}: specify /PERIOD (the length of the seasonal cycle, at least 2), or define dates with DATE or TSET PERIOD.");
         bool multiplicative = c.Sub("MODEL")?.Has("ADDITIVE") != true;
         bool equal = c.Sub("MA")?.Has("EQUAL") == true;
         var rows = s.Groups().SelectMany(g => g.Rows).OrderBy(r => r).ToList();
