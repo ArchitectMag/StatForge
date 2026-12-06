@@ -1,0 +1,46 @@
+StatForge
+Copyright (c) MAGDEV. Tüm hakları saklıdır. / All rights reserved.
+
+TÜRKÇE
+
+1. Bu yazılım ve kaynak kodu yalnızca öğrenim (eğitim) amacıyla kullanılabilir:
+   kişisel öğrenme, ders, ödev, akademik eğitim ve ticari olmayan araştırma.
+2. Ticari kullanım yasaktır. Bu, yazılımın veya türetilmiş çalışmaların bir
+   ürün ya da hizmetin parçası olarak kullanılmasını, ticari bir kuruluşun
+   iş süreçlerinde kullanılmasını ve gelir elde etmek amacıyla kullanılmasını
+   kapsar.
+3. Yazılım, kaynak kodu veya türetilmiş çalışmalar para ile satılamaz,
+   kiralanamaz ve ücret karşılığında dağıtılamaz.
+4. Yukarıdaki koşullara uyulması kaydıyla kaynak kodu incelenebilir,
+   değiştirilebilir ve ücretsiz olarak paylaşılabilir; her kopyada bu lisans
+   metni ve telif hakkı bildirimi korunmalıdır.
+5. Yazılım "OLDUĞU GİBİ" sağlanır; açık veya örtük hiçbir garanti verilmez.
+   MAGDEV, yazılımın kullanımından doğan hiçbir zarardan sorumlu tutulamaz.
+   İstatistiksel sonuçlar kullanıcı tarafından doğrulanmalıdır.
+
+ENGLISH
+
+1. This software and its source code may be used for educational purposes
+   only: personal learning, teaching, coursework, academic training and
+   non-commercial research.
+2. Commercial use is prohibited. This includes using the software or any
+   derivative work as part of a product or service, in the business
+   operations of a commercial entity, or to generate revenue.
+3. The software, its source code and derivative works may not be sold,
+   rented or distributed for a fee.
+4. Subject to the conditions above, the source code may be studied, modified
+   and shared free of charge, provided that this license text and the
+   copyright notice are kept in every copy.
+5. The software is provided "AS IS", without warranty of any kind, express or
+   implied. MAGDEV shall not be liable for any damages arising from its use.
+   Statistical results should be verified by the user.
+
+THIRD-PARTY COMPONENTS
+
+StatForge uses third-party libraries (for example MathNet.Numerics and
+ScottPlot) that are distributed under their own licenses; those licenses
+apply to those components.
+
+IBM and SPSS are trademarks of International Business Machines Corporation.
+StatForge is an independent project and is not affiliated with or endorsed
+by IBM.
