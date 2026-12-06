@@ -268,6 +268,74 @@ public static class DialogDefinitions
                 If(post != "", Sub($"POSTHOC={post} ALPHA({Num(v.S("alpha"), "0.05")})")));
         });
 
+        // ================= Analyze > General Linear Model =================
+        yield return new DialogDef(Cmd.AnalyzeUnivariate, "Univariate", "Tek Değişkenli",
+        [
+            new VarBox("dep", "Dependent Variable", "Bağımlı Değişken", Multi: false, NumericOnly: true, Min: 1),
+            new VarBox("fixed", "Fixed Factor(s)", "Sabit Faktör(ler)", NumericOnly: true, Min: 1),
+            new VarBox("cov", "Covariate(s)", "Ortak Değişken(ler)", NumericOnly: true),
+            new Sub("Model...", "Model...",
+            [
+                new Radio("model", "Specify Model", "Modeli Belirt",
+                    [new("FULL", "Full factorial", "Tam faktöriyel"), new("MAIN", "Main effects only", "Yalnızca ana etkiler")], "FULL"),
+                new Radio("ss", "Sum of squares", "Kareler toplamı", [new("3", "Type III", "Tip III"), new("1", "Type I", "Tip I")], "3"),
+            ]),
+            new Sub("Plots...", "Grafikler...",
+            [
+                new Check("profile", "Profile plot of the first factor", "İlk faktörün profil grafiği"),
+            ]),
+            new Sub("Post Hoc...", "Post Hoc...",
+            [
+                new Note("Post hoc tests are run for every fixed factor with three or more levels.", "Post hoc testleri üç veya daha fazla düzeyi olan her sabit faktör için yapılır."),
+                new Group("Equal Variances Assumed", "Eşit Varyanslar Varsayıldığında",
+                [
+                    new Check("lsd", "LSD", "LSD"), new Check("bonf", "Bonferroni", "Bonferroni"), new Check("sidak", "Sidak", "Sidak"),
+                    new Check("scheffe", "Scheffe", "Scheffe"), new Check("tukey", "Tukey", "Tukey"),
+                ], true),
+                new Group("Equal Variances Not Assumed", "Eşit Varyanslar Varsayılmadığında", [new Check("gh", "Games-Howell", "Games-Howell")]),
+            ]),
+            new Sub("EM Means...", "TM Ortalamaları...",
+            [
+                new Check("emoverall", "Display means for (OVERALL)", "(OVERALL) için ortalamaları göster"),
+                new Check("emfactors", "Display means for each factor", "Her faktör için ortalamaları göster"),
+                new Check("eminter", "Display means for factor interactions", "Faktör etkileşimleri için ortalamaları göster"),
+            ]),
+            new Sub("Options...", "Seçenekler...",
+            [
+                new Group("Display", "Görüntüle",
+                [
+                    new Check("desc", "Descriptive statistics", "Tanımlayıcı istatistikler"), new Check("etasq", "Estimates of effect size", "Etki büyüklüğü tahminleri"),
+                    new Check("param", "Parameter estimates", "Parametre tahminleri"), new Check("homog", "Homogeneity tests", "Homojenlik testleri"),
+                ], true),
+                new Field("alpha", "Significance level", "Anlamlılık düzeyi", "0.05", Width: 60),
+            ]),
+        ], v =>
+        {
+            var factors = v.Vars("fixed");
+            string cov = v.VarText("cov");
+            string print = Words(v, ("desc", "DESCRIPTIVE"), ("etasq", "ETASQ"), ("homog", "HOMOGENEITY"), ("param", "PARAMETER"));
+            string post = Words(v, ("lsd", "LSD"), ("bonf", "BONFERRONI"), ("sidak", "SIDAK"), ("scheffe", "SCHEFFE"), ("tukey", "TUKEY"), ("gh", "GH"));
+            var design = new List<string>();
+            if (cov != "") design.AddRange(v.Vars("cov"));
+            if (v.S("model") == "MAIN") design.AddRange(factors);
+            else
+                // All non-empty subsets of the factors, by size: A B A*B ...
+                for (int size = 1; size <= factors.Count; size++)
+                    foreach (int mask in Enumerable.Range(1, (1 << factors.Count) - 1).Where(m => System.Numerics.BitOperations.PopCount((uint)m) == size))
+                        design.Add(string.Join("*", factors.Where((_, i) => (mask & (1 << i)) != 0)));
+            var lines = new List<string?> { $"UNIANOVA {v.Var("dep")} BY {string.Join(" ", factors)}" + (cov != "" ? $" WITH {cov}" : ""), Sub($"METHOD=SSTYPE({v.S("ss")})"), Sub("INTERCEPT=INCLUDE") };
+            if (post != "") lines.Add(Sub($"POSTHOC={string.Join(" ", factors)}({post})"));
+            if (v.B("profile") && factors.Count > 0) lines.Add(Sub($"PLOT=PROFILE({factors[0]})"));
+            if (v.B("emoverall")) lines.Add(Sub("EMMEANS=TABLES(OVERALL)" + (cov != "" ? $" WITH({string.Join(" ", v.Vars("cov").Select(c => c + "=MEAN"))})" : "")));
+            if (v.B("emfactors")) lines.AddRange(factors.Select(f => Sub($"EMMEANS=TABLES({f})" + (cov != "" ? $" WITH({string.Join(" ", v.Vars("cov").Select(c => c + "=MEAN"))})" : ""))));
+            if (v.B("eminter") && v.S("model") != "MAIN")
+                lines.AddRange(design.Where(d => d.Contains('*')).Select(d => Sub($"EMMEANS=TABLES({d})" + (cov != "" ? $" WITH({string.Join(" ", v.Vars("cov").Select(c => c + "=MEAN"))})" : ""))));
+            if (print != "") lines.Add(Sub($"PRINT={print}"));
+            lines.Add(Sub($"CRITERIA=ALPHA({Num(v.S("alpha"), "0.05")})"));
+            lines.Add(Sub($"DESIGN={string.Join(" ", design)}"));
+            return Join([.. lines]);
+        });
+
         // ================= Analyze > Correlate =================
         yield return new DialogDef(Cmd.AnalyzeBivariate, "Bivariate Correlations", "İki Değişkenli Korelasyonlar",
         [
@@ -454,6 +522,75 @@ public static class DialogDefinitions
             new VarBox("vars", "Test Variables", "Test Değişkenleri", NumericOnly: true, Min: 2),
             new Group("Test Type", "Test Türü", [new Check("friedman", "Friedman", "Friedman", true)]),
         ], v => Join("NPAR TESTS", Sub($"FRIEDMAN={v.VarText("vars")}"), Sub("MISSING LISTWISE")));
+
+        // ================= Analyze > Dimension Reduction =================
+        yield return new DialogDef(Cmd.AnalyzeFactor, "Factor Analysis", "Faktör Analizi",
+        [
+            new VarBox("vars", "Variables", "Değişkenler", NumericOnly: true, Min: 2),
+            new Sub("Descriptives...", "Tanımlayıcılar...",
+            [
+                new Group("Statistics", "İstatistikler",
+                    [new Check("univ", "Univariate descriptives", "Tek değişkenli tanımlayıcılar"), new Check("initial", "Initial solution", "Başlangıç çözümü", true)]),
+                new Group("Correlation Matrix", "Korelasyon Matrisi",
+                [
+                    new Check("corr", "Coefficients", "Katsayılar"), new Check("sig", "Significance levels", "Anlamlılık düzeyleri"),
+                    new Check("det", "Determinant", "Determinant"), new Check("kmo", "KMO and Bartlett's test of sphericity", "KMO ve Bartlett küresellik testi"),
+                ]),
+            ]),
+            new Sub("Extraction...", "Çıkarma...",
+            [
+                new Radio("method", "Method", "Yöntem", [new("PC", "Principal components", "Temel bileşenler"), new("PAF", "Principal axis factoring", "Temel eksen faktörleme")], "PC"),
+                new Group("Display", "Görüntüle",
+                    [new Check("unrot", "Unrotated factor solution", "Döndürülmemiş faktör çözümü", true), new Check("scree", "Scree plot", "Yamaç grafiği")]),
+                new Radio("extract", "Extract", "Çıkar",
+                    [new("EIGEN", "Based on Eigenvalue (eigenvalues greater than the value below)", "Özdeğere göre (aşağıdaki değerden büyük özdeğerler)"), new("FIXED", "Fixed number of factors", "Sabit faktör sayısı")], "EIGEN"),
+                new Field("mineigen", "Eigenvalues greater than", "Şundan büyük özdeğerler", "1", Width: 60),
+                new Field("nfactors", "Factors to extract", "Çıkarılacak faktör sayısı", "2", Width: 60),
+                new Field("extiter", "Maximum Iterations for Convergence", "Yakınsama için en fazla yineleme", "25", Width: 60),
+            ]),
+            new Sub("Rotation...", "Döndürme...",
+            [
+                new Radio("rot", "Method", "Yöntem",
+                    [new("NOROTATE", "None", "Hiçbiri"), new("VARIMAX", "Varimax", "Varimax"), new("QUARTIMAX", "Quartimax", "Quartimax"), new("EQUAMAX", "Equamax", "Equamax")], "NOROTATE"),
+                new Field("rotiter", "Maximum Iterations for Convergence", "Yakınsama için en fazla yineleme", "25", Width: 60),
+            ]),
+            new Sub("Scores...", "Puanlar...",
+            [
+                new Check("save", "Save as variables (Regression)", "Değişken olarak kaydet (Regresyon)"),
+                new Check("fscore", "Display factor score coefficient matrix", "Faktör puanı katsayı matrisini göster"),
+            ]),
+            new Sub("Options...", "Seçenekler...",
+            [
+                new Radio("miss", "Missing Values", "Eksik Değerler",
+                    [new("LISTWISE", "Exclude cases listwise", "Vakaları liste bazında dışla"), new("MEANSUB", "Replace with mean", "Ortalama ile değiştir")], "LISTWISE"),
+                new Group("Coefficient Display Format", "Katsayı Görüntüleme Biçimi",
+                    [new Check("sort", "Sorted by size", "Büyüklüğe göre sıralı"), new Check("blank", "Suppress small coefficients", "Küçük katsayıları gizle")]),
+                new Field("blankval", "Absolute value below", "Şu mutlak değerin altında", ".10", Width: 60),
+            ]),
+        ], v =>
+        {
+            string vars = v.VarText("vars");
+            bool rotate = v.S("rot") != "NOROTATE";
+            string print = Words(v, ("univ", "UNIVARIATE"), ("initial", "INITIAL"), ("corr", "CORRELATION"), ("sig", "SIG"), ("det", "DET"), ("kmo", "KMO"), ("unrot", "EXTRACTION"));
+            if (rotate) print += " ROTATION";
+            if (v.B("fscore")) print += " FSCORE";
+            print = print.Trim();
+            string format = string.Join(" ", new[] { v.B("sort") ? "SORT" : null, v.B("blank") ? $"BLANK({Num(v.S("blankval"), ".10")})" : null }.Where(x => x != null));
+            string criteria = v.S("extract") == "FIXED" ? $"FACTORS({Num(v.S("nfactors"), "2")})" : $"MINEIGEN({Num(v.S("mineigen"), "1")})";
+            return Join("FACTOR",
+                Sub($"VARIABLES {vars}"),
+                Sub($"MISSING {v.S("miss")}"),
+                Sub($"ANALYSIS {vars}"),
+                Sub($"PRINT {(print == "" ? "DEFAULT" : print)}"),
+                If(format != "", Sub($"FORMAT {format}")),
+                If(v.B("scree"), Sub("PLOT EIGEN")),
+                Sub($"CRITERIA {criteria} ITERATE({Num(v.S("extiter"), "25")})"),
+                Sub($"EXTRACTION {v.S("method")}"),
+                If(rotate, Sub($"CRITERIA ITERATE({Num(v.S("rotiter"), "25")})")),
+                Sub($"ROTATION {v.S("rot")}"),
+                If(v.B("save"), Sub("SAVE REG(ALL)")),
+                Sub("METHOD=CORRELATION"));
+        });
 
         // ================= Analyze > Scale =================
         yield return new DialogDef(Cmd.AnalyzeReliability, "Reliability Analysis", "Güvenilirlik Analizi",

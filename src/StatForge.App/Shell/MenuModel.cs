@@ -38,7 +38,8 @@ public static class Cmd
         AnalyzeLinear = "analyze.reg.linear", AnalyzeBinaryLogistic = "analyze.reg.logistic",
         AnalyzeNparChiSquare = "analyze.npar.chisq", AnalyzeNparBinomial = "analyze.npar.binomial",
         AnalyzeNparKS = "analyze.npar.ks", AnalyzeNpar2Ind = "analyze.npar.2ind", AnalyzeNparKInd = "analyze.npar.kind",
-        AnalyzeNpar2Rel = "analyze.npar.2rel", AnalyzeNparKRel = "analyze.npar.krel", AnalyzeReliability = "analyze.reliability";
+        AnalyzeNpar2Rel = "analyze.npar.2rel", AnalyzeNparKRel = "analyze.npar.krel", AnalyzeReliability = "analyze.reliability",
+        AnalyzeUnivariate = "analyze.glm.univariate", AnalyzeFactor = "analyze.factor";
 
     public const string GraphsChartBuilder = "graphs.builder", GraphsBar = "graphs.bar", GraphsLine = "graphs.line",
         GraphsPie = "graphs.pie", GraphsBoxplot = "graphs.boxplot", GraphsScatter = "graphs.scatter", GraphsHistogram = "graphs.histogram";
@@ -48,7 +49,7 @@ public static class Cmd
     public const string WindowSplit = "window.split", WindowMinimizeAll = "window.minimize", WindowGoToData = "window.data",
         WindowGoToOutput = "window.output", WindowGoToSyntax = "window.syntax";
 
-    public const string HelpTopics = "help.topics", HelpShortcuts = "help.shortcuts", HelpAbout = "help.about";
+    public const string HelpTopics = "help.topics", HelpShortcuts = "help.shortcuts", HelpAbout = "help.about", HelpCheckUpdates = "help.updates";
 
     public const string RunSelection = "run.selection", RunAll = "run.all";
 
@@ -244,7 +245,11 @@ public static class MenuModel
                 I("One-Sample Proportions...", "Bir-Örnek Oranları..."),
                 I("Independent-Samples Proportions...", "Bağımsız-Örnekler Oranları..."),
                 I("Paired-Samples Proportions...", "Eşleştirilmiş-Örnekler Oranları...")),
-            M("_General Linear Model", "_Genel Doğrusal Model"),
+            M("_General Linear Model", "_Genel Doğrusal Model",
+                I("_Univariate...", "_Tek Değişkenli...", Cmd.AnalyzeUnivariate),
+                I("_Multivariate...", "_Çok Değişkenli..."),
+                I("_Repeated Measures...", "_Tekrarlı Ölçümler..."),
+                I("_Variance Components...", "_Varyans Bileşenleri...")),
             M("Generali_zed Linear Models", "Genelleştirilmiş Doğrusal _Modeller"),
             M("Mi_xed Models", "_Karma Modeller"),
             M("_Correlate", "_Korelasyon",
@@ -272,7 +277,10 @@ public static class MenuModel
             M("L_oglinear", "_Loglineer"),
             M("Neural Net_works", "Sinir _Ağları"),
             M("Classi_fy", "_Sınıflandır"),
-            M("_Dimension Reduction", "_Boyut Azaltma"),
+            M("_Dimension Reduction", "_Boyut Azaltma",
+                I("_Factor...", "_Faktör...", Cmd.AnalyzeFactor),
+                I("_Correspondence Analysis...", "_Uyum Analizi..."),
+                I("_Optimal Scaling...", "_En İyi Ölçekleme...")),
             M("Sc_ale", "Ö_lçek",
                 I("_Reliability Analysis...", "_Güvenilirlik Analizi...", Cmd.AnalyzeReliability)),
             M("_Nonparametric Tests", "_Parametrik Olmayan Testler",
@@ -353,6 +361,7 @@ public static class MenuModel
             I("_Keyboard Shortcuts", "_Klavye Kısayolları", Cmd.HelpShortcuts),
             I("_Command Syntax Reference", "_Komut Sözdizimi Başvurusu"),
             Sep,
+            I("Check for _Updates...", "_Güncellemeleri Denetle...", Cmd.HelpCheckUpdates),
             I("_About...", "_Hakkında...", Cmd.HelpAbout)),
     ];
 }

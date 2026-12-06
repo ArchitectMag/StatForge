@@ -1,7 +1,7 @@
 # StatForge sürüm paketi: self-contained publish + Inno Setup kurulumu + taşınabilir zip.
-# Kullanım:  .\build\build-installer.ps1 [-Version 0.1.0]
+# Kullanım:  .\build\build-installer.ps1 [-Version 0.2.0]
 # Gereksinim: .NET 10 SDK ve Inno Setup 6 (winget install JRSoftware.InnoSetup)
-param([string]$Version = "0.1.0")
+param([string]$Version = "0.2.0")
 $ErrorActionPreference = "Stop"
 
 $root = Split-Path $PSScriptRoot -Parent
@@ -27,5 +27,11 @@ if ($LASTEXITCODE -ne 0) { throw "Inno Setup derlemesi başarısız" }
 $zip = Join-Path $outDir "StatForge-$Version-win-x64-portable.zip"
 if (Test-Path $zip) { Remove-Item $zip -Force }
 Compress-Archive -Path (Join-Path $publish "*") -DestinationPath $zip -CompressionLevel Optimal
+
+# Uygulama içi güncelleyici kurulum dosyasını bu listeyle doğrular.
+$sums = Join-Path $outDir "SHA256SUMS.txt"
+Get-ChildItem $outDir -File | Where-Object { $_.Name -like "StatForge-*$Version*" } |
+    ForEach-Object { "{0}  {1}" -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant(), $_.Name } |
+    Set-Content $sums -Encoding ascii
 
 Get-ChildItem $outDir | ForEach-Object { "{0}  {1:N1} MB" -f $_.Name, ($_.Length / 1MB) }

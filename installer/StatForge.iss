@@ -2,7 +2,7 @@
 ; Derleme: build\build-installer.ps1 (önce self-contained publish alır, sonra bu betiği derler)
 
 #ifndef AppVersion
-  #define AppVersion "0.1.0"
+  #define AppVersion "0.2.0"
 #endif
 #ifndef PublishDir
   #define PublishDir "..\artifacts\publish\win-x64"
@@ -90,3 +90,5 @@ Root: HKA; Subkey: "Software\Classes\.sps\OpenWithProgids"; ValueType: string; V
 
 [Run]
 Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent
+; Uygulama içi güncelleme kurulumu /SILENT ile çalıştırır; bitince program yeniden açılır.
+Filename: "{app}\{#AppExe}"; Flags: nowait; Check: WizardSilent
