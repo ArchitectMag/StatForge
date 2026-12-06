@@ -51,7 +51,8 @@ public static class Cmd
         AnalyzeCodebook = "analyze.reports.codebook",
         PowerPropOneSample = "analyze.power.prop.onesample", PowerPropRelated = "analyze.power.prop.related", PowerPropIndependent = "analyze.power.prop.independent",
         PowerPartial = "analyze.power.partial", PowerSpearman = "analyze.power.spearman", PowerLinear = "analyze.power.linear",
-        AnalyzeRatio = "analyze.desc.ratio", AnalyzeQuantile = "analyze.reg.quantile", AnalyzeSeason = "analyze.forecast.season";
+        AnalyzeRatio = "analyze.desc.ratio", AnalyzeQuantile = "analyze.reg.quantile", AnalyzeSeason = "analyze.forecast.season",
+        AnalyzeGenlin = "analyze.genlin", DataDefineDates = "data.dates", AnalyzeSequenceCharts = "analyze.forecast.tsplot";
 
     public const string GraphsChartBuilder = "graphs.builder", GraphsBar = "graphs.bar", GraphsLine = "graphs.line",
         GraphsPie = "graphs.pie", GraphsBoxplot = "graphs.boxplot", GraphsScatter = "graphs.scatter", GraphsHistogram = "graphs.histogram";
@@ -182,7 +183,7 @@ public static class MenuModel
             I("Set Measurement Level for Unknown...", "Bilinmeyen için Ölçü Düzeyini Ayarla...", Cmd.DataSetMeasureUnknown),
             I("_Copy Data Properties...", "Veri Özelliklerini _Kopyala..."),
             I("New Custo_m Attribute...", "Yeni Özel Ö_znitelik..."),
-            I("Define Date and Time...", "Tarih ve Saati Tanımla..."),
+            I("Define Date and Time...", "Tarih ve Saati Tanımla...", Cmd.DataDefineDates),
             I("Define _Multiple Response Sets...", "Birden Çok _Yanıt Kümesi Tanımla...", Cmd.DataDefineMrSets),
             M("Va_lidation", "_Doğrulama"),
             I("Identify Dupl_icate Cases...", "_Yinelenen Vakaları Tanımla...", Cmd.DataIdentifyDuplicates),
@@ -283,7 +284,8 @@ public static class MenuModel
                 I("_Multivariate...", "_Çok Değişkenli..."),
                 I("_Repeated Measures...", "_Tekrarlı Ölçümler..."),
                 I("_Variance Components...", "_Varyans Bileşenleri...")),
-            M("Generali_zed Linear Models", "Genelleştirilmiş Doğrusal _Modeller"),
+            M("Generali_zed Linear Models", "Genelleştirilmiş Doğrusal _Modeller",
+                I("_Generalized Linear Models...", "_Genelleştirilmiş Doğrusal Modeller...", Cmd.AnalyzeGenlin)),
             M("Mi_xed Models", "_Karma Modeller"),
             M("_Correlate", "_Korelasyon",
                 I("_Bivariate...", "İki _Değişkenli...", Cmd.AnalyzeBivariate),
@@ -344,6 +346,7 @@ public static class MenuModel
                 I("_Autocorrelations...", "_Otokorelasyonlar...", Cmd.AnalyzeAutocorrelations),
                 I("Cross-_Correlations...", "Çapraz _Korelasyonlar...", Cmd.AnalyzeCrossCorrelations),
                 I("Seasonal _Decomposition...", "Mevsimsel _Ayrıştırma...", Cmd.AnalyzeSeason),
+                I("Se_quence Charts...", "_Sıra Grafikleri...", Cmd.AnalyzeSequenceCharts),
                 M("Multivariate Time Series", "Çok Değişkenli Zaman Serileri",
                     I("Vector Autoregressive Models...", "Vektör Otoregresif Modeller..."))),
             M("_Survival", "_Sağkalım",

@@ -2,7 +2,7 @@
 
 IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründeki 328 komut adı) ile StatForge'un söz dizimi işlemcisinin karşılaştırması. Yalnızca komut adları karşılaştırıldı; bir komutun "var" olması tüm alt komutlarının desteklendiği anlamına gelmez, desteklenmeyen seçenekler çıktıda uyarı verir.
 
-**Toplam:** 136 / 328 komut (41%). Bu belge `tools/coverage` betiğiyle yeniden üretilir.
+**Toplam:** 142 / 328 komut (43%). Bu belge `tools/coverage` betiğiyle yeniden üretilir.
 
 ## Bayes ve güç analizi (11 / 19)
 
@@ -99,7 +99,7 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `VGRAPH` | — yok |  |
 | `XGRAPH` | — yok |  |
 
-## İstatistik prosedürleri (37 / 73)
+## İstatistik prosedürleri (38 / 73)
 
 | Komut | Durum | Not |
 |---|---|---|
@@ -117,6 +117,7 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `FACTOR` | 🟡 kısmi | PC ve PAF; dik döndürmeler |
 | `FLEISS MULTIRATER KAPPA` | ✅ var |  |
 | `FREQUENCIES` | ✅ var |  |
+| `GENLIN` | 🟡 kısmi | yalnız ana etkiler; /REPEATED (GEE), /EMMEANS, MULTINOMIAL ve TWEEDIE yok |
 | `GLM` | 🟡 kısmi | yalnız tek bağımlı değişken (UNIANOVA ile aynı) |
 | `KM` | 🟡 kısmi | /STRATA ve /SAVE yok |
 | `LOGISTIC REGRESSION` | ✅ var |  |
@@ -152,7 +153,6 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `CREATE` | — yok |  |
 | `CTABLES` | — yok |  |
 | `DERIVATIVES` | — yok |  |
-| `GENLIN` | — yok |  |
 | `GENLOG` | — yok |  |
 | `HILOGLINEAR` | — yok |  |
 | `HOMALS` | — yok |  |
@@ -354,19 +354,22 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `MVA` | — yok |  |
 | `VALIDATEDATA` | — yok |  |
 
-## Zaman serileri ve tahmin (4 / 23)
+## Zaman serileri ve tahmin (9 / 23)
 
 | Komut | Durum | Not |
 |---|---|---|
 | `ACF` | 🟡 kısmi | /SEASONAL ve /APPLY yok |
+| `CASEPLOT` | 🟡 kısmi | /APPLY ve /MARK yok |
 | `CCF` | 🟡 kısmi | /SEASONAL ve /APPLY yok |
+| `DATE` | 🟡 kısmi | MONTH DAY için takvim günleri yok |
 | `PACF` | 🟡 kısmi | /SEASONAL ve /APPLY yok |
 | `SEASON` | 🟡 kısmi | /APPLY yok, STC uç noktaları yaklaşık |
+| `TSET` | ✅ var |  |
+| `TSHOW` | ✅ var |  |
+| `TSPLOT` | 🟡 kısmi | /APPLY ve /MARK yok |
 | `AREG` | — yok |  |
 | `ARIMA` | — yok |  |
-| `CASEPLOT` | — yok |  |
 | `CLEAR TIME PROGRAM` | — yok |  |
-| `DATE` | — yok |  |
 | `EXSMOOTH` | — yok |  |
 | `FIT` | — yok |  |
 | `PREDICT` | — yok |  |
@@ -377,8 +380,5 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `TCM MODEL` | — yok |  |
 | `TIME PROGRAM` | — yok |  |
 | `TSAPPLY` | — yok |  |
-| `TSET` | — yok |  |
-| `TSHOW` | — yok |  |
 | `TSMODEL` | — yok |  |
-| `TSPLOT` | — yok |  |
 

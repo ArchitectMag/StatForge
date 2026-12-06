@@ -92,6 +92,11 @@ public class DialogSyntaxTests : StatsTestBase
                 (Cmd.AnalyzeQuantile, "dep") => ["s1"],
                 (Cmd.AnalyzeQuantile, "factors") => ["g3"],
                 (Cmd.AnalyzeQuantile, "covs") => ["s2"],
+                (Cmd.AnalyzeGenlin, "dep") => ["s1"],
+                (Cmd.AnalyzeGenlin, "trials") => [],
+                (Cmd.AnalyzeGenlin, "factors") => ["g3"],
+                (Cmd.AnalyzeGenlin, "covs") => ["s2"],
+                (Cmd.AnalyzeSequenceCharts, "id") => [],
                 _ => VarsById.TryGetValue(box.Id, out var x) ? x : ["s1"],
             };
             v.VarLists[box.Id] = [.. (box.Multi ? vars : vars.Take(1))];
