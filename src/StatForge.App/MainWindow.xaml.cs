@@ -31,7 +31,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         Loc.LanguageChanged += (_, _) => ApplyLanguage();
-        Theme.Changed += (_, _) => BuildDataColumns();   // header styles are based on the theme's style
+        Theme.Changed += (_, _) => { BuildDataColumns(); BuildVariableColumns(); };   // column styles copy the theme colours
         State.DatasetReplaced += (_, _) => AttachDataset();
         DataGridView.LoadingRow += (_, e) => e.Row.Header = (e.Row.GetIndex() + 1).ToString();
         VariableGridView.LoadingRow += (_, e) => e.Row.Header = (e.Row.GetIndex() + 1).ToString();
@@ -144,6 +144,7 @@ public partial class MainWindow : Window
                 Binding = new Binding($"[{c}]") { Mode = BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.LostFocus },
                 Width = Math.Max(56, (v?.Columns ?? 8) * 8 + 16),
                 ElementStyle = style,
+                EditingElementStyle = CellEditorStyle(textAlign),
             };
             if (v == null)
             {
@@ -160,6 +161,21 @@ public partial class MainWindow : Window
             DataGridView.Columns.Add(col);
         }
         VisibleCount.Text = Loc.T($"Visible: {ds.VariableCount} of {ds.VariableCount} Variables", $"Görünür: {ds.VariableCount} / {ds.VariableCount} Değişken");
+    }
+
+    /// <summary>In-cell editor in the theme colours (the DataGrid's default editor is a plain white TextBox).</summary>
+    private static Style CellEditorStyle(TextAlignment align)
+    {
+        var s = new Style(typeof(TextBox));
+        s.Setters.Add(new Setter(TextBox.BackgroundProperty, Theme.Surface.Clone()));
+        s.Setters.Add(new Setter(TextBox.ForegroundProperty, Theme.Text.Clone()));
+        s.Setters.Add(new Setter(TextBox.CaretBrushProperty, Theme.Text.Clone()));
+        s.Setters.Add(new Setter(TextBox.BorderBrushProperty, Theme.Selection.Clone()));
+        s.Setters.Add(new Setter(TextBox.BorderThicknessProperty, new Thickness(1)));
+        s.Setters.Add(new Setter(TextBox.PaddingProperty, new Thickness(2, 0, 2, 0)));
+        s.Setters.Add(new Setter(TextBox.TextAlignmentProperty, align));
+        s.Setters.Add(new Setter(FrameworkElement.MinHeightProperty, 0.0));
+        return s;
     }
 
     public (int Row, int Col) CurrentCell => CurrentDataCell();
@@ -284,6 +300,7 @@ public partial class MainWindow : Window
                 Binding = new Binding(path) { Mode = BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.LostFocus },
                 Width = width,
                 ElementStyle = style,
+                EditingElementStyle = CellEditorStyle(right ? TextAlignment.Right : TextAlignment.Left),
             };
         }
 

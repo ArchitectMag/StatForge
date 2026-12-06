@@ -62,7 +62,18 @@ StatForge'un tek hedefi şudur: **IBM SPSS Statistics bilen biri, programı açt
 
 İstatistiksel sonuçlar `tests/` altındaki referans testlerle (SciPy / statsmodels ile hesaplanmış değerler) doğrulanır.
 
-## Kurulum ve çalıştırma
+## İndirme ve kurulum
+
+[Releases](https://github.com/ArchitectMag/StatForge/releases/latest) sayfasından:
+
+- **`StatForge-Setup-<sürüm>-win-x64.exe`**: Kurulum sihirbazı (Türkçe / İngilizce). Yönetici izni gerekmez; .NET kurulu olması gerekmez, gereken her şey içindedir. Başlat menüsü ve isteğe bağlı masaüstü kısayolu oluşturur, isterseniz `.sav` / `.sps` dosyalarını StatForge ile ilişkilendirir. Denetim Masası > Programlar'dan kaldırılabilir.
+- **`StatForge-<sürüm>-win-x64-portable.zip`**: Kurulumsuz sürüm. Zip'i açıp `StatForge.exe`'yi çalıştırın.
+
+Desteklenen sistem: Windows 10 (1809) ve üzeri, Windows 11; 64 bit (x64).
+
+> Kurulum dosyası dijital olarak imzalı olmadığı için Windows SmartScreen "Windows bilgisayarınızı korudu" uyarısı gösterebilir. **Ek bilgi > Yine de çalıştır** ile devam edebilirsiniz.
+
+## Kaynaktan derleme
 
 Gereksinimler: Windows 10/11 ve [.NET 10 SDK](https://dotnet.microsoft.com/download).
 
@@ -84,6 +95,14 @@ Testler:
 dotnet test
 ```
 
+Kurulum dosyasını ve taşınabilir zip'i üretmek için ([Inno Setup 6](https://jrsoftware.org/isinfo.php) gerekir: `winget install JRSoftware.InnoSetup`):
+
+```powershell
+.\build\build-installer.ps1 -Version 0.1.0
+```
+
+Çıktılar `artifacts\installer` klasörüne yazılır.
+
 ## Proje yapısı
 
 | Proje | Görev |
@@ -94,6 +113,7 @@ dotnet test
 | `src/StatForge.App` | WPF uygulaması: Veri Düzenleyici, diyaloglar, Çıktı Görüntüleyici, Sözdizimi Düzenleyicisi ([ScottPlot](https://scottplot.net/) grafikleri) |
 | `tests/StatForge.Tests` | xUnit: istatistik referans testleri, IO gidiş-dönüş testleri, her diyaloğun ürettiği sözdiziminin çalıştığını doğrulayan testler |
 | `tools/app-icon` | Program ikonunu üreten Python betiği |
+| `installer`, `build` | Inno Setup kurulum betiği ve sürüm paketini üreten PowerShell betiği |
 
 ## Yol haritası
 

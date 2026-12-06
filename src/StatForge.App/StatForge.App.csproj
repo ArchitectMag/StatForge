@@ -18,6 +18,14 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
     <ApplicationIcon>Assets\statforge.ico</ApplicationIcon>
+    <AssemblyName>StatForge</AssemblyName>
+    <RootNamespace>StatForge.App</RootNamespace>
+    <Version>0.1.0</Version>
+    <SatelliteResourceLanguages>en;tr</SatelliteResourceLanguages>
+    <Product>StatForge</Product>
+    <Company>MAGDEV</Company>
+    <Copyright>© MAGDEV. Tüm hakları saklıdır. Yalnızca eğitim amaçlı.</Copyright>
+    <Description>SPSS uyumlu istatistik programı</Description>
   </PropertyGroup>
 
 </Project>
