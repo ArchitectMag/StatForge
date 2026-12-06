@@ -122,7 +122,7 @@ public sealed class Session(DataEditor editor, OutputDocument output)
         Commands.PowerProcedures.RegisterAll();
         Commands.TimeSeriesProcedures.RegisterAll();
         Commands.ProbitProcedure.RegisterAll();
-        Commands.CodebookProcedure.RegisterAll();
+        Commands.CodebookProcedure.RegisterAll(); Commands.QuantileRegression.RegisterAll(); Commands.RatioStatistics.RegisterAll(); Commands.SeasonProcedure.RegisterAll();
     }
 
     public void ReplaceDataset(Dataset ds)

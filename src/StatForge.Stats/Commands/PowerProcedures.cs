@@ -10,7 +10,7 @@ namespace StatForge.Stats.Commands;
 /// POWER MEANS ONESAMPLE / INDEPENDENT / RELATED, POWER ONEWAY ANOVA and POWER PEARSON ONESAMPLE: power for a given
 /// sample size, or the smallest sample size reaching a given power.
 /// </summary>
-public static class PowerProcedures
+public static partial class PowerProcedures
 {
     public static void RegisterAll()
     {
@@ -19,6 +19,7 @@ public static class PowerProcedures
         Session.Register("POWER MEANS RELATED", "Power Analysis - Paired-samples Means", MeansRelated);
         Session.Register("POWER ONEWAY ANOVA", "Power Analysis - One-way ANOVA", OnewayAnova);
         Session.Register("POWER PEARSON ONESAMPLE", "Power Analysis - Pearson Correlation", PearsonOneSample);
+        RegisterMore();
     }
 
     private sealed class Params(Command c, string proc)
