@@ -255,6 +255,50 @@ public sealed class Dataset
         }
     }
 
+    /// <summary>Deep copy of dictionary and data, used to undo whole-file transformations.</summary>
+    public sealed record Snapshot(List<Variable> Variables, List<Column> Columns, int CaseCount);
+
+    public Snapshot TakeSnapshot() =>
+        new(_variables.Select(v => v.CloneMetadata()).ToList(), _columns.Select(c => c.CloneColumn()).ToList(), CaseCount);
+
+    public void RestoreSnapshot(Snapshot s)
+    {
+        _variables.Clear();
+        _columns.Clear();
+        _variables.AddRange(s.Variables.Select(v => v.CloneMetadata()));
+        _columns.AddRange(s.Columns.Select(c => c.CloneColumn()));
+        CaseCount = s.CaseCount;
+        MarkChanged(new DatasetChange(DatasetChangeKind.Reset));
+    }
+
+    /// <summary>Replaces the rows with a permutation (SORT CASES) or a subset (SELECT IF).</summary>
+    public void ReorderCases(IReadOnlyList<int> order)
+    {
+        for (int c = 0; c < _columns.Count; c++)
+        {
+            _columns[c] = _columns[c] switch
+            {
+                NumericColumn n => new NumericColumn(order.Select(i => n[i])),
+                StringColumn s => new StringColumn(order.Select(i => s[i])),
+                _ => _columns[c],
+            };
+        }
+        CaseCount = order.Count;
+        MarkChanged(new DatasetChange(DatasetChangeKind.Reset));
+    }
+
+    /// <summary>Replaces a variable's whole column (COMPUTE, RECODE).</summary>
+    public void ReplaceColumn(Variable v, Column data)
+    {
+        int i = IndexOfVariable(v);
+        if (data.Count != CaseCount) throw new ArgumentException("Column length must equal the number of cases.");
+        if (data is StringColumn != v.IsString) throw new ArgumentException("Column storage does not match variable type.");
+        _columns[i] = data;
+        MarkChanged(new DatasetChange(DatasetChangeKind.VariableChanged, Column: i));
+    }
+
+    public void NotifyReset() => MarkChanged(new DatasetChange(DatasetChangeKind.Reset));
+
     public void NotifyVariableChanged(Variable v) =>
         MarkChanged(new DatasetChange(DatasetChangeKind.VariableChanged, Column: IndexOfVariable(v)));
 

@@ -144,6 +144,25 @@ public sealed class DataEditor(Dataset dataset)
             () => { v.ValueLabels = old; Dataset.NotifyVariableChanged(v); }));
     }
 
+    /// <summary>
+    /// Runs a whole-file transformation as one undoable step. Undo restores a snapshot taken before;
+    /// redo restores the state produced the first time (so random functions give the same values).
+    /// </summary>
+    public void Transform(string description, Action mutate)
+    {
+        Dataset.Snapshot? before = null, after = null;
+        Undo.Execute(new DelegateAction(description,
+            () =>
+            {
+                if (after != null) { Dataset.RestoreSnapshot(after); return; }
+                before = Dataset.TakeSnapshot();
+                try { mutate(); }
+                catch { Dataset.RestoreSnapshot(before); throw; }
+                after = Dataset.TakeSnapshot();
+            },
+            () => Dataset.RestoreSnapshot(before!)));
+    }
+
     private static void CopyMetadata(Variable from, Variable to)
     {
         to.Width = from.Width;
