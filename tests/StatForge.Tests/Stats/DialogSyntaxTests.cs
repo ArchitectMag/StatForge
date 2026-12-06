@@ -83,6 +83,10 @@ public class DialogSyntaxTests : StatsTestBase
                 (Cmd.AnalyzeCox, "catv") => ["g3"],
                 (Cmd.AnalyzeCox, "strata") => ["grp"],
                 (Cmd.AnalyzeWeightedKappa or Cmd.AnalyzeFleissKappa, "vars") => ["g3", "cat"],
+                (Cmd.AnalyzeProbit, "resp") => ["y"],
+                (Cmd.AnalyzeProbit, "total") => ["cat"],
+                (Cmd.AnalyzeProbit, "factor") => ["grp"],
+                (Cmd.AnalyzeProbit, "cov") => ["s1"],
                 _ => VarsById.TryGetValue(box.Id, out var x) ? x : ["s1"],
             };
             v.VarLists[box.Id] = [.. (box.Multi ? vars : vars.Take(1))];

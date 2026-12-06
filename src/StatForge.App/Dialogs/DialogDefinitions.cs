@@ -757,6 +757,7 @@ public static partial class DialogDefinitions
         foreach (var d in DataManagementDialogs()) yield return d;
         foreach (var d in ClassifyAndCurveDialogs()) yield return d;
         foreach (var d in ModelDialogs()) yield return d;
+        foreach (var d in PowerAndSeriesDialogs()) yield return d;
     }
 
     /// <summary>Data menu file operations, Rank Cases, Case Summaries and Multiple Response.</summary>

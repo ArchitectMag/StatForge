@@ -45,7 +45,10 @@ public static class Cmd
         AnalyzeRoc = "analyze.classify.roc", AnalyzeKaplanMeier = "analyze.survival.km", AnalyzePPlot = "analyze.desc.pp", AnalyzeQQPlot = "analyze.desc.qq",
         AnalyzeCurveEstimation = "analyze.reg.curve", AnalyzeMultinomial = "analyze.reg.multinomial", AnalyzeOrdinal = "analyze.reg.ordinal",
         AnalyzeWeightEstimation = "analyze.reg.wls", Analyze2Sls = "analyze.reg.2sls", AnalyzeLifeTables = "analyze.survival.life", AnalyzeCox = "analyze.survival.cox",
-        AnalyzeDistances = "analyze.corr.distances", AnalyzeWeightedKappa = "analyze.scale.wkappa", AnalyzeFleissKappa = "analyze.scale.fleiss";
+        AnalyzeDistances = "analyze.corr.distances", AnalyzeWeightedKappa = "analyze.scale.wkappa", AnalyzeFleissKappa = "analyze.scale.fleiss",
+        PowerOneSample = "analyze.power.onesample", PowerIndependent = "analyze.power.independent", PowerRelated = "analyze.power.related", PowerAnova = "analyze.power.anova",
+        PowerPearson = "analyze.power.pearson", AnalyzeAutocorrelations = "analyze.forecast.acf", AnalyzeCrossCorrelations = "analyze.forecast.ccf", AnalyzeProbit = "analyze.reg.probit",
+        AnalyzeCodebook = "analyze.reports.codebook";
 
     public const string GraphsChartBuilder = "graphs.builder", GraphsBar = "graphs.bar", GraphsLine = "graphs.line",
         GraphsPie = "graphs.pie", GraphsBoxplot = "graphs.boxplot", GraphsScatter = "graphs.scatter", GraphsHistogram = "graphs.histogram";
@@ -228,8 +231,16 @@ public static class MenuModel
             I("Run Pending Transforms", "Bekleyen Dönüşümleri Çalıştır", Cmd.TransformRunPending)),
 
         M("_Analyze", "Çö_zümle",
+            M("Po_wer Analysis", "_Güç Analizi",
+                M("_Means", "_Ortalamalar",
+                    I("_One-Sample T Test...", "_Tek Örneklem T Testi...", Cmd.PowerOneSample),
+                    I("_Paired-Samples T Test...", "_Eşleştirilmiş Örneklem T Testi...", Cmd.PowerRelated),
+                    I("_Independent-Samples T Test...", "_Bağımsız Örneklem T Testi...", Cmd.PowerIndependent),
+                    I("One-Way _ANOVA...", "Tek Yönlü _ANOVA...", Cmd.PowerAnova)),
+                M("_Correlations", "_Korelasyonlar",
+                    I("_Pearson Product-Moment...", "_Pearson Momentler Çarpımı...", Cmd.PowerPearson))),
             M("Re_ports", "_Raporlar",
-                I("_Codebook...", "_Kod Kitabı..."),
+                I("_Codebook...", "_Kod Kitabı...", Cmd.AnalyzeCodebook),
                 I("_OLAP Cubes...", "_OLAP Küpleri..."),
                 I("Case _Summaries...", "Vaka _Özetleri...", Cmd.AnalyzeCaseSummaries),
                 I("Report Summaries in _Rows...", "Satırlarda Rapor Özetleri..."),
@@ -277,7 +288,7 @@ public static class MenuModel
                 I("Binary Lo_gistic...", "İkili Lo_jistik...", Cmd.AnalyzeBinaryLogistic),
                 I("_Multinomial Logistic...", "Çok _Terimli Lojistik...", Cmd.AnalyzeMultinomial),
                 I("Or_dinal...", "_Sıralı...", Cmd.AnalyzeOrdinal),
-                I("_Probit...", "_Probit..."),
+                I("_Probit...", "_Probit...", Cmd.AnalyzeProbit),
                 Sep,
                 I("_Nonlinear...", "_Doğrusal Olmayan..."),
                 I("_Weight Estimation...", "_Ağırlık Tahmini...", Cmd.AnalyzeWeightEstimation),
@@ -319,6 +330,8 @@ public static class MenuModel
                     I("2 Re_lated Samples...", "2 İlgili Ö_rnekler...", Cmd.AnalyzeNpar2Rel),
                     I("K Rela_ted Samples...", "K İlgili Ör_nekler...", Cmd.AnalyzeNparKRel))),
             M("Forecas_ting", "_Tahmin",
+                I("_Autocorrelations...", "_Otokorelasyonlar...", Cmd.AnalyzeAutocorrelations),
+                I("Cross-_Correlations...", "Çapraz _Korelasyonlar...", Cmd.AnalyzeCrossCorrelations),
                 M("Multivariate Time Series", "Çok Değişkenli Zaman Serileri",
                     I("Vector Autoregressive Models...", "Vektör Otoregresif Modeller..."))),
             M("_Survival", "_Sağkalım",

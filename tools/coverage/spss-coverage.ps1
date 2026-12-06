@@ -19,6 +19,8 @@ $partial = @{
     'NOMREG' = 'yalnız ana etkiler; adımsal yöntem yok'; 'PLUM' = 'yalnız ana etkiler; /SCALE yok'; 'COXREG' = 'ENTER ve gösterge karşıtlığı; zamana bağlı ortak değişken yok';
     'SURVIVAL' = 'tek birinci derece faktör; Gehan testi gerçek sürelerle'; 'WLS' = '/APPLY yok'; '2SLS' = 'ANOVA ikinci aşama regresyonundan; /APPLY yok';
     'PROXIMITIES' = '/MATRIX yok; aralık, sayım ve yaygın ikili ölçüler';
+    'PROBIT' = '/NATRES yok'; 'ACF' = '/SEASONAL ve /APPLY yok'; 'PACF' = '/SEASONAL ve /APPLY yok'; 'CCF' = '/SEASONAL ve /APPLY yok';
+    'POWER MEANS INDEPENDENT' = 'iki SD verilirse Welch yaklaşımı'; 'POWER ONEWAY ANOVA' = 'karşıtlık testleri yok'; 'CODEBOOK' = 'ayrılmış öznitelikler yok';
 }
 function Group-Of($n) {
     switch -Regex ($n) {
