@@ -1,0 +1,4 @@
+* text=auto eol=crlf
+*.sav binary
+*.xlsx binary
+*.png binary

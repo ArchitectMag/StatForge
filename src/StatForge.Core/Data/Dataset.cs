@@ -113,6 +113,7 @@ public sealed class Dataset
             VariableType.Dot => d.ToString("N" + v.Decimals, new CultureInfo("de-DE")),
             VariableType.ScientificNotation => d.ToString("0." + new string('0', Math.Max(1, v.Decimals)) + "E+00", ci),
             VariableType.Dollar => "$" + d.ToString("N" + v.Decimals, ci),
+            VariableType.Date => SpssDate.Format(d),
             _ => d.ToString("F" + v.Decimals, ci),
         };
     }

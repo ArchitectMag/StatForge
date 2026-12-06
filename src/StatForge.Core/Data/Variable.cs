@@ -64,6 +64,33 @@ public sealed class Variable
         return v;
     }
 
+    /// <summary>
+    /// Turns arbitrary text (e.g. a CSV header) into a valid variable name that is not in <paramref name="taken"/>.
+    /// </summary>
+    public static string MakeValidName(string? text, ISet<string> taken)
+    {
+        var sb = new StringBuilder();
+        foreach (char c in (text ?? "").Trim())
+        {
+            if (char.IsLetterOrDigit(c) || c is '_' or '.' or '@' or '#' or '$') sb.Append(c);
+            else if (char.IsWhiteSpace(c) || c is '-' or '/') sb.Append('_');
+        }
+        string name = sb.ToString().TrimEnd('.');
+        if (name.Length == 0 || !(char.IsLetter(name[0]) || name[0] == '@')) name = "V" + name;
+        while (Encoding.UTF8.GetByteCount(name) > MaxNameBytes) name = name[..^1];
+        if (Reserved.Contains(name)) name += "_";
+        string candidate = name;
+        for (int i = 1; taken.Contains(candidate) || !IsValidName(candidate, out _); i++)
+        {
+            string suffix = "_" + i;
+            string b = name;
+            while (Encoding.UTF8.GetByteCount(b + suffix) > MaxNameBytes) b = b[..^1];
+            candidate = b + suffix;
+        }
+        taken.Add(candidate);
+        return candidate;
+    }
+
     /// <summary>Validates a variable name using SPSS naming rules.</summary>
     public static bool IsValidName(string name, out string error)
     {
