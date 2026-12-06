@@ -23,7 +23,7 @@ public static class Cmd
         DataSortCases = "data.sortcases", DataSortVariables = "data.sortvars", DataTranspose = "data.transpose",
         DataMergeAddCases = "data.merge.cases", DataMergeAddVariables = "data.merge.vars", DataAggregate = "data.aggregate",
         DataSplitFile = "data.splitfile", DataSelectCases = "data.selectcases", DataWeightCases = "data.weight",
-        DataIdentifyDuplicates = "data.duplicates";
+        DataIdentifyDuplicates = "data.duplicates", DataRestructure = "data.restructure";
 
     public const string TransformCompute = "transform.compute", TransformCount = "transform.count",
         TransformRecodeSame = "transform.recode.same", TransformRecodeDifferent = "transform.recode.diff",
@@ -39,7 +39,8 @@ public static class Cmd
         AnalyzeNparChiSquare = "analyze.npar.chisq", AnalyzeNparBinomial = "analyze.npar.binomial",
         AnalyzeNparKS = "analyze.npar.ks", AnalyzeNpar2Ind = "analyze.npar.2ind", AnalyzeNparKInd = "analyze.npar.kind",
         AnalyzeNpar2Rel = "analyze.npar.2rel", AnalyzeNparKRel = "analyze.npar.krel", AnalyzeReliability = "analyze.reliability",
-        AnalyzeUnivariate = "analyze.glm.univariate", AnalyzeFactor = "analyze.factor";
+        AnalyzeUnivariate = "analyze.glm.univariate", AnalyzeFactor = "analyze.factor",
+        AnalyzeCaseSummaries = "analyze.reports.summaries", AnalyzeMultResponseFreq = "analyze.mr.freq", AnalyzeMultResponseCrosstabs = "analyze.mr.crosstabs";
 
     public const string GraphsChartBuilder = "graphs.builder", GraphsBar = "graphs.bar", GraphsLine = "graphs.line",
         GraphsPie = "graphs.pie", GraphsBoxplot = "graphs.boxplot", GraphsScatter = "graphs.scatter", GraphsHistogram = "graphs.histogram";
@@ -184,7 +185,7 @@ public static class MenuModel
             M("Merge _Files", "Dosyaları _Birleştir",
                 I("Add _Cases...", "_Vakalar Ekle...", Cmd.DataMergeAddCases),
                 I("Add _Variables...", "_Değişken Ekle...", Cmd.DataMergeAddVariables)),
-            I("_Restructure...", "_Yeniden Yapı..."),
+            I("_Restructure...", "_Yeniden Yapı...", Cmd.DataRestructure),
             I("Rake Weights...", "Ağırlıkları Tırmıkla..."),
             I("Propensity Score Matching...", "Eğilim Puanı Eşleştirme..."),
             I("Case Control Matching...", "Vaka Kontrol Eşleştirme..."),
@@ -222,7 +223,12 @@ public static class MenuModel
             I("Run Pending Transforms", "Bekleyen Dönüşümleri Çalıştır", Cmd.TransformRunPending)),
 
         M("_Analyze", "Çö_zümle",
-            M("Re_ports", "_Raporlar"),
+            M("Re_ports", "_Raporlar",
+                I("_Codebook...", "_Kod Kitabı..."),
+                I("_OLAP Cubes...", "_OLAP Küpleri..."),
+                I("Case _Summaries...", "Vaka _Özetleri...", Cmd.AnalyzeCaseSummaries),
+                I("Report Summaries in _Rows...", "Satırlarda Rapor Özetleri..."),
+                I("Report Summaries in _Columns...", "Sütunlarda Rapor Özetleri...")),
             M("D_escriptive Statistics", "_Tanımlayıcı İstatistikler",
                 I("_Frequencies...", "_Frekanslar...", Cmd.AnalyzeFrequencies),
                 I("_Descriptives...", "_Tanımlayıcılar...", Cmd.AnalyzeDescriptives),
@@ -300,7 +306,10 @@ public static class MenuModel
                 M("Multivariate Time Series", "Çok Değişkenli Zaman Serileri",
                     I("Vector Autoregressive Models...", "Vektör Otoregresif Modeller..."))),
             M("_Survival", "_Sağkalım"),
-            M("M_ultiple Response", "Çoklu _Yanıt"),
+            M("M_ultiple Response", "Çoklu _Yanıt",
+                I("_Define Variable Sets...", "Değişken Kümelerini _Tanımla..."),
+                I("_Frequencies...", "_Frekanslar...", Cmd.AnalyzeMultResponseFreq),
+                I("_Crosstabs...", "Ç_apraz Tablolar...", Cmd.AnalyzeMultResponseCrosstabs)),
             I("Missing _Value Analysis...", "Eksik _Değer Analizi..."),
             M("Multiple Imputation", "Çoklu Atama"),
             M("Comp_lex Samples", "_Karmaşık Örnekler"),

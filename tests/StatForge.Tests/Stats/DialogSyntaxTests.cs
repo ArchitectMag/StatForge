@@ -7,8 +7,17 @@ namespace StatForge.Tests.Stats;
 /// Every dialog's pasted syntax must run without errors or "not supported" warnings:
 /// OK runs exactly what Paste writes, so this guarantees dialogs and syntax agree.
 /// </summary>
+[Collection("FileLoader")]
 public class DialogSyntaxTests : StatsTestBase
 {
+    /// <summary>A copy of the sample data on disk, for the Merge Files dialogs.</summary>
+    private static readonly Lazy<string> SampleSav = new(() =>
+    {
+        string path = Path.Combine(Path.GetTempPath(), $"statforge_merge_{Environment.ProcessId}.sav");
+        StatForge.IO.Sav.SavWriter.Write(Sample(), path, compress: true);
+        return path;
+    });
+
     public static IEnumerable<object[]> Dialogs() => DialogDefinitions.All().Select(d => new object[] { d.Command });
 
     private static readonly Dictionary<string, string[]> VarsById = new()
@@ -45,6 +54,15 @@ public class DialogSyntaxTests : StatsTestBase
                 (Cmd.DataSortCases, "vars") => ["grp", "s1"],
                 (Cmd.DataWeightCases, "var") => ["cat"],
                 (Cmd.AnalyzeMeans, "dep") => ["s1"],
+                (Cmd.DataAggregate, "break") => ["grp"],
+                (Cmd.DataAggregate, "summ") => ["s1", "s2"],
+                (Cmd.TransformRank, "by") => ["grp"],
+                (Cmd.DataTranspose, "names") => ["id"],
+                (Cmd.DataMergeAddVariables, "key") => ["id"],
+                (Cmd.DataRestructure, "vars") => ["s1", "s2", "s3"],
+                (Cmd.DataRestructure, "keyvars") => ["id"],
+                (Cmd.DataRestructure, "idx") => [],
+                (Cmd.AnalyzeMultResponseFreq or Cmd.AnalyzeMultResponseCrosstabs, "vars") => ["g3", "cat"],
                 _ => VarsById.TryGetValue(box.Id, out var x) ? x : ["s1"],
             };
             v.VarLists[box.Id] = [.. (box.Multi ? vars : vars.Take(1))];
@@ -52,6 +70,11 @@ public class DialogSyntaxTests : StatsTestBase
         foreach (var f in All(def.Items).OfType<Field>())
             if (FieldValues.TryGetValue(f.Id, out var val) && (f.Required || val != "" && v.S(f.Id) == "")) v.Set(f.Id, val);
         if (def.Command == Cmd.AnalyzeNparKInd) { v.Set("g1", "1"); v.Set("g2", "3"); }
+        if (All(def.Items).OfType<Field>().Any(f => f.Id == "file"))
+        {
+            v.Set("file", SampleSav.Value);
+            StatForge.Stats.Session.FileLoader = StatForge.IO.Sav.SavReader.Read;
+        }
         if (allChecks) foreach (var c in All(def.Items).OfType<Check>()) v.Set(c.Id, true);
     }
 
@@ -85,6 +108,16 @@ public class DialogSyntaxTests : StatsTestBase
                 Assert.True(problems.Count == 0, syntax + "\n" + string.Join("\n", problems));
             }
         }
+    }
+
+    /// <summary>The dialog window lays out variable boxes only at the top level; nested ones would never be shown.</summary>
+    [Fact]
+    public void VariableBoxesAreTopLevel()
+    {
+        var nested = DialogDefinitions.All()
+            .SelectMany(d => d.Items.Where(i => i is Group or Sub).SelectMany(i => All([i])).OfType<VarBox>().Select(b => $"{d.Command}:{b.Id}"))
+            .ToList();
+        Assert.True(nested.Count == 0, string.Join(", ", nested));
     }
 
     [Fact]

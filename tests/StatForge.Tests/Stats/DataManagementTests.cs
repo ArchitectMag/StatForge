@@ -4,6 +4,7 @@ using StatForge.Stats;
 
 namespace StatForge.Tests.Stats;
 
+[Collection("FileLoader")]
 public class DataManagementTests : StatsTestBase
 {
     private static readonly double NaN = double.NaN;

@@ -753,6 +753,258 @@ public static class DialogDefinitions
             new Field("name", "New Name", "Yeni Ad", "", Required: true, Width: 160),
             new Radio("order", "Recode Starting from", "Yeniden Kodlamaya Başla", [new("A", "Lowest value", "En küçük değer"), new("D", "Highest value", "En büyük değer")], "A"),
         ], v => Join($"AUTORECODE VARIABLES={v.Var("var")}", Sub($"INTO {v.S("name").Trim()}"), If(v.S("order") == "D", Sub("DESCENDING")), Sub("PRINT")));
+
+        foreach (var d in DataManagementDialogs()) yield return d;
+    }
+
+    /// <summary>Data menu file operations, Rank Cases, Case Summaries and Multiple Response.</summary>
+    private static IEnumerable<DialogDef> DataManagementDialogs()
+    {
+        // ================= Data > Aggregate =================
+        yield return new DialogDef(Cmd.DataAggregate, "Aggregate Data", "Verileri Topla",
+        [
+            new VarBox("break", "Break Variable(s)", "Kesme Değişken(ler)i"),
+            new VarBox("summ", "Summaries of Variable(s)", "Değişken Özetleri", NumericOnly: true),
+            new Radio("func", "Function", "İşlev",
+            [
+                new("MEAN", "Mean", "Ortalama"), new("SUM", "Sum", "Toplam"), new("MEDIAN", "Median", "Ortanca"), new("SD", "Standard deviation", "Standart sapma"),
+                new("MIN", "Minimum", "En küçük"), new("MAX", "Maximum", "En büyük"), new("FIRST", "First", "İlk"), new("LAST", "Last", "Son"),
+            ], "MEAN"),
+            new Check("count", "Number of cases", "Vaka sayısı"),
+            new Field("countname", "Name", "Ad", "N_BREAK", Width: 140),
+            new Radio("dest", "Save", "Kaydet",
+            [
+                new("ADD", "Add aggregated variables to active dataset", "Toplanmış değişkenleri etkin veri kümesine ekle"),
+                new("REPLACE", "Replace active dataset with aggregated variables only", "Etkin veri kümesini yalnızca toplanmış değişkenlerle değiştir"),
+            ], "ADD"),
+            new Check("overwrite", "Replace existing variables with the same name", "Aynı adlı mevcut değişkenlerin yerine yaz"),
+        ], v =>
+        {
+            string f = v.S("func");
+            var lines = new List<string?>
+            {
+                "AGGREGATE",
+                Sub("OUTFILE=*" + (v.S("dest") == "ADD" ? " MODE=ADDVARIABLES" + (v.B("overwrite") ? " OVERWRITE=YES" : "") : "")),
+                Sub("BREAK=" + v.VarText("break")),
+            };
+            lines.AddRange(v.Vars("summ").Select(n => Sub($"{n}_{f.ToLowerInvariant()}={f}({n})")));
+            if (v.B("count")) lines.Add(Sub($"{(v.S("countname").Trim() is { Length: > 0 } cn ? cn : "N_BREAK")}=N"));
+            return Join([.. lines]);
+        })
+        {
+            Width = 760,
+            Validate = v => v.Vars("summ").Count == 0 && !v.B("count")
+                ? Loc.T("Select variables to summarize or choose Number of cases.", "Özetlenecek değişkenleri seçin veya Vaka sayısı'nı işaretleyin.") : null,
+        };
+
+        // ================= Data > Merge Files =================
+        yield return new DialogDef(Cmd.DataMergeAddCases, "Add Cases", "Vakalar Ekle",
+        [
+            new Field("file", "Data file to add (.sav, .csv, .xlsx)", "Eklenecek veri dosyası (.sav, .csv, .xlsx)", "", Required: true, Width: 380),
+            new Field("source", "Indicate case source as variable (optional)", "Vaka kaynağını değişken olarak göster (isteğe bağlı)", "", Width: 160),
+        ], v => Join("ADD FILES /FILE=*" + (v.S("source").Trim() is { Length: > 0 } src ? $" /IN={src}" : ""), Sub($"FILE={Quote(v.S("file").Trim())}.\nEXECUTE")));
+
+        yield return new DialogDef(Cmd.DataMergeAddVariables, "Add Variables", "Değişken Ekle",
+        [
+            new Field("file", "Data file to add (.sav, .csv, .xlsx)", "Eklenecek veri dosyası (.sav, .csv, .xlsx)", "", Required: true, Width: 380),
+            new VarBox("key", "Key Variables", "Anahtar Değişkenler"),
+            new Radio("keytype", "Matching", "Eşleştirme",
+            [
+                new("FILE", "One-to-one merge based on key values", "Anahtar değerlere göre bire bir birleştirme"),
+                new("TABLE", "Look up the other file (keyed table)", "Diğer dosyada ara (anahtarlı tablo)"),
+            ], "FILE"),
+        ], v =>
+        {
+            string file = Quote(v.S("file").Trim());
+            if (v.Vars("key").Count == 0) return $"MATCH FILES /FILE=*\n  /FILE={file}.\nEXECUTE.";
+            string keys = v.VarText("key");
+            return $"SORT CASES BY {keys}.\nMATCH FILES /FILE=*\n  /{v.S("keytype")}={file}\n  /BY {keys}.\nEXECUTE.";
+        })
+        {
+            Validate = v => v.S("keytype") == "TABLE" && v.Vars("key").Count == 0
+                ? Loc.T("A keyed table needs key variables.", "Anahtarlı tablo için anahtar değişkenler gerekir.") : null,
+        };
+
+        // ================= Data > Transpose / Sort Variables / Restructure =================
+        yield return new DialogDef(Cmd.DataTranspose, "Transpose", "Devrik",
+        [
+            new VarBox("vars", "Variable(s)", "Değişken(ler)", NumericOnly: true, Min: 1),
+            new VarBox("names", "Name Variable", "Ad Değişkeni", Multi: false),
+        ], v => Join("FLIP VARIABLES=" + v.VarText("vars"), If(v.Var("names") != null, Sub($"NEWNAMES={v.Var("names")}"))));
+
+        yield return new DialogDef(Cmd.DataSortVariables, "Sort Variables", "Değişkenleri Sırala",
+        [
+            new Radio("by", "Variable View Column", "Değişken Görünümü Sütunu",
+            [
+                new("NAME", "Name", "Ad"), new("TYPE", "Type", "Tür"), new("FORMAT", "Width / Decimals", "Genişlik / Ondalık"), new("LABEL", "Label", "Etiket"),
+                new("COLUMNS", "Columns", "Sütunlar"), new("ALIGNMENT", "Align", "Hizala"), new("MEASURE", "Measure", "Ölçü"), new("ROLE", "Role", "Rol"),
+            ], "NAME"),
+            new Radio("order", "Sort Order", "Sıralama Düzeni", [new("A", "Ascending", "Artan"), new("D", "Descending", "Azalan")], "A"),
+        ], v => $"SORT VARIABLES BY {v.S("by")} ({v.S("order")}).");
+
+        yield return new DialogDef(Cmd.DataRestructure, "Restructure Data", "Verileri Yeniden Yapılandır",
+        [
+            new Radio("mode", "What do you want to do?", "Ne yapmak istiyorsunuz?",
+            [
+                new("VTC", "Restructure selected variables into cases", "Seçili değişkenleri vakalara dönüştür"),
+                new("CTV", "Restructure selected cases into variables", "Seçili vakaları değişkenlere dönüştür"),
+            ], "VTC"),
+            // Variable boxes are laid out at the top level; the groups hold each mode's other options.
+            new VarBox("vars", "Variables to Transpose", "Devrilecek Değişkenler"),
+            new VarBox("keyvars", "Identifier Variable(s)", "Tanımlayıcı Değişken(ler)"),
+            new VarBox("idx", "Index Variable (optional)", "Dizin Değişkeni (isteğe bağlı)", Multi: false),
+            new Note("Variables to Transpose is used when restructuring variables into cases; Identifier and Index when restructuring cases into variables.", "Devrilecek Değişkenler değişkenlerden vakalara, Tanımlayıcı ve Dizin vakalardan değişkenlere dönüştürürken kullanılır."),
+            new Group("Variables to Cases", "Değişkenlerden Vakalara",
+            [
+                new Field("target", "Target Variable", "Hedef Değişken", "trans1", Width: 140),
+                new Field("index", "Index Variable", "Dizin Değişkeni", "Index1", Width: 140),
+                new Check("keepnull", "Keep cases with missing values in all transposed variables", "Tüm devrik değişkenleri eksik olan vakaları koru"),
+            ]),
+            new Group("Cases to Variables", "Vakalardan Değişkenlere",
+            [
+                new Radio("groupby", "Order of New Variables", "Yeni Değişkenlerin Sırası",
+                    [new("VARIABLE", "Group by original variable", "Özgün değişkene göre grupla"), new("INDEX", "Group by index", "Dizine göre grupla")], "VARIABLE"),
+            ]),
+        ], v =>
+        {
+            if (v.S("mode") == "VTC")
+            {
+                string target = v.S("target").Trim() is { Length: > 0 } t ? t : "trans1";
+                string index = v.S("index").Trim() is { Length: > 0 } ix ? ix : "Index1";
+                return Join($"VARSTOCASES", Sub($"MAKE {target} FROM {v.VarText("vars")}"), Sub($"INDEX={index}({v.Vars("vars").Count})"),
+                    Sub("NULL=" + (v.B("keepnull") ? "KEEP" : "DROP")));
+            }
+            string keys = v.VarText("keyvars");
+            string sortBy = v.Var("idx") is { } i2 ? keys + " " + i2 : keys;
+            return $"SORT CASES BY {sortBy}.\n" + Join("CASESTOVARS", Sub($"ID={keys}"), If(v.Var("idx") != null, Sub($"INDEX={v.Var("idx")}")), Sub($"GROUPBY={v.S("groupby")}"));
+        })
+        {
+            Width = 760,
+            Validate = v => v.S("mode") == "VTC"
+                ? v.Vars("vars").Count < 2 ? Loc.T("Select at least two variables to transpose.", "Devrilecek en az iki değişken seçin.") : null
+                : v.Vars("keyvars").Count == 0 ? Loc.T("Select at least one identifier variable.", "En az bir tanımlayıcı değişken seçin.") : null,
+        };
+
+        // ================= Transform > Rank Cases =================
+        yield return new DialogDef(Cmd.TransformRank, "Rank Cases", "Vakaları Sırala",
+        [
+            new VarBox("vars", "Variable(s)", "Değişken(ler)", NumericOnly: true, Min: 1),
+            new VarBox("by", "By", "Şuna Göre"),
+            new Radio("order", "Assign Rank 1 to", "Sıra 1'i Ata", [new("A", "Smallest value", "En küçük değer"), new("D", "Largest value", "En büyük değer")], "A"),
+            new Check("print", "Display summary tables", "Özet tabloları görüntüle", true),
+            new Sub("Rank Types...", "Sıra Türleri...",
+            [
+                new Check("rank", "Rank", "Sıra", true),
+                new Check("ntiles", "Ntiles", "N-dilimler"),
+                new Field("k", "Number of groups", "Grup sayısı", "4", Width: 60),
+                new Check("rfraction", "Fractional rank", "Kesirli sıra"),
+                new Check("percent", "Fractional rank as %", "% olarak kesirli sıra"),
+                new Check("sumw", "Sum of case weights", "Vaka ağırlıkları toplamı"),
+                new Check("proportion", "Proportion estimates", "Oran tahminleri"),
+                new Check("normal", "Normal scores", "Normal puanlar"),
+                new Check("savage", "Savage score", "Savage puanı"),
+                new Radio("fraction", "Proportion Estimation Formula", "Oran Tahmin Formülü",
+                    [new("BLOM", "Blom", "Blom"), new("TUKEY", "Tukey", "Tukey"), new("RANKIT", "Rankit", "Rankit"), new("VW", "Van der Waerden", "Van der Waerden")], "BLOM"),
+            ]),
+            new Sub("Ties...", "Bağlar...",
+            [
+                new Radio("ties", "Rank Assigned to Ties", "Bağlara Atanan Sıra",
+                    [new("MEAN", "Mean", "Ortalama"), new("LOW", "Low", "Düşük"), new("HIGH", "High", "Yüksek"), new("CONDENSE", "Sequential ranks to unique values", "Benzersiz değerlere ardışık sıralar")], "MEAN"),
+            ]),
+        ], v =>
+        {
+            var funcs = new List<string>();
+            if (v.B("rank")) funcs.Add("RANK");
+            if (v.B("ntiles")) funcs.Add($"NTILES({(int.TryParse(v.S("k").Trim(), out int k) && k >= 2 ? k : 4)})");
+            if (v.B("rfraction")) funcs.Add("RFRACTION");
+            if (v.B("percent")) funcs.Add("PERCENT");
+            if (v.B("sumw")) funcs.Add("N");
+            if (v.B("proportion")) funcs.Add("PROPORTION");
+            if (v.B("normal")) funcs.Add("NORMAL");
+            if (v.B("savage")) funcs.Add("SAVAGE");
+            if (funcs.Count == 0) funcs.Add("RANK");
+            string by = v.Vars("by").Count > 0 ? " BY " + v.VarText("by") : "";
+            bool needsFraction = v.B("proportion") || v.B("normal");
+            return Join($"RANK VARIABLES={v.VarText("vars")} ({v.S("order")}){by}", Sub(string.Join(" /", funcs) + " /PRINT=" + (v.B("print") ? "YES" : "NO")),
+                If(needsFraction, Sub($"FRACTION={v.S("fraction")}")), Sub($"TIES={v.S("ties")}"));
+        });
+
+        // ================= Analyze > Reports > Case Summaries =================
+        var cellIds = new (string Id, string Kw, string En, string Tr)[]
+        {
+            ("cCount", "COUNT", "Number of Cases", "Vaka Sayısı"), ("cMean", "MEAN", "Mean", "Ortalama"), ("cMedian", "MEDIAN", "Median", "Ortanca"),
+            ("cSum", "SUM", "Sum", "Toplam"), ("cMin", "MIN", "Minimum", "En Küçük"), ("cMax", "MAX", "Maximum", "En Büyük"), ("cRange", "RANGE", "Range", "Aralık"),
+            ("cSd", "STDDEV", "Standard Deviation", "Standart Sapma"), ("cVar", "VARIANCE", "Variance", "Varyans"), ("cSe", "SEMEAN", "Standard Error of Mean", "Ortalamanın Standart Hatası"),
+            ("cFirst", "FIRST", "First", "İlk"), ("cLast", "LAST", "Last", "Son"), ("cNpct", "NPCT", "Percent of Total N", "Toplam N Yüzdesi"),
+        };
+        yield return new DialogDef(Cmd.AnalyzeCaseSummaries, "Summarize Cases", "Vakaları Özetle",
+        [
+            new VarBox("vars", "Variables", "Değişkenler", Min: 1),
+            new VarBox("group", "Grouping Variable(s)", "Gruplama Değişken(ler)i"),
+            new Check("display", "Display cases", "Vakaları görüntüle", true),
+            new Field("limit", "Limit cases to first", "İlk şu kadar vakayla sınırla", "100", Width: 60),
+            new Check("validonly", "Show only valid cases", "Yalnızca geçerli vakaları göster", true),
+            new Check("casenum", "Show case numbers", "Vaka numaralarını göster"),
+            new Sub("Statistics...", "İstatistikler...", [.. cellIds.Select(c => (Ctl)new Check(c.Id, c.En, c.Tr, c.Id == "cCount"))]),
+        ], v =>
+        {
+            string fmt = (v.B("display") ? (v.B("validonly") ? "VALIDLIST" : "LIST") : "NOLIST") + " " + (v.B("casenum") ? "CASENUM" : "NOCASENUM") + " TOTAL";
+            if (v.B("display") && int.TryParse(v.S("limit").Trim(), out int lim) && lim > 0) fmt += $" LIMIT={lim}";
+            var cells = cellIds.Where(c => v.B(c.Id)).Select(c => c.Kw).ToList();
+            string by = v.Vars("group").Count > 0 ? " BY " + v.VarText("group") : "";
+            return Join("SUMMARIZE", Sub($"TABLES={v.VarText("vars")}{by}"), Sub($"FORMAT={fmt}"), Sub("TITLE='Case Summaries'"), Sub("MISSING=VARIABLE"),
+                Sub("CELLS=" + (cells.Count > 0 ? string.Join(" ", cells) : "NONE")));
+        });
+
+        // ================= Analyze > Multiple Response =================
+        Ctl[] SetControls() =>
+        [
+            new VarBox("vars", "Variables in Set", "Kümedeki Değişkenler", NumericOnly: true, Min: 2),
+            new Radio("coding", "Variables Are Coded As", "Değişkenlerin Kodlanması",
+                [new("D", "Dichotomies", "İkili"), new("C", "Categories", "Kategoriler")], "D"),
+            new Field("counted", "Counted value", "Sayılan değer", "1", Width: 60),
+            new Field("range", "Category range (min max)", "Kategori aralığı (en küçük en büyük)", "1 5", Width: 90),
+            new Field("setname", "Set name", "Küme adı", "set1", Width: 120),
+            new Field("setlabel", "Set label", "Küme etiketi", "", Width: 200),
+        ];
+        static string SetName(Values v) => "$" + (v.S("setname").Trim().TrimStart('$') is { Length: > 0 } n ? n : "set1");
+        static (string Lo, string Hi) Range(string text, string lo, string hi)
+        {
+            var parts = text.Replace(",", " ").Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            return (parts.Length > 0 ? Num(parts[0], lo) : lo, parts.Length > 1 ? Num(parts[1], hi) : hi);
+        }
+        static string Groups(Values v)
+        {
+            string spec = v.S("coding") == "D"
+                ? Num(v.S("counted").Trim(), "1")
+                : Range(v.S("range"), "1", "5") is var (lo, hi) ? $"{lo},{hi}" : "";
+            string label = v.S("setlabel").Trim() is { Length: > 0 } l ? " " + Quote(l) : "";
+            return $"MULT RESPONSE GROUPS={SetName(v)}{label} ({v.VarText("vars")} ({spec}))";
+        }
+
+        yield return new DialogDef(Cmd.AnalyzeMultResponseFreq, "Multiple Response Frequencies", "Çoklu Yanıt Frekansları",
+            SetControls(), v => Join(Groups(v), Sub($"FREQUENCIES={SetName(v)}")));
+
+        yield return new DialogDef(Cmd.AnalyzeMultResponseCrosstabs, "Multiple Response Crosstabs", "Çoklu Yanıt Çapraz Tabloları",
+        [
+            .. SetControls(),
+            new VarBox("cols", "Column Variable", "Sütun Değişkeni", Multi: false, NumericOnly: true, Min: 1),
+            new Field("colrange", "Column range (min max)", "Sütun aralığı (en küçük en büyük)", "1 2", Width: 90),
+            new Sub("Options...", "Seçenekler...",
+            [
+                new Group("Cell Percentages", "Hücre Yüzdeleri", [new Check("pRow", "Row", "Satır"), new Check("pCol", "Column", "Sütun"), new Check("pTot", "Total", "Toplam")], Horizontal: true),
+                new Radio("base", "Percentages Based on", "Yüzdelerin Temeli", [new("CASES", "Cases", "Vakalar"), new("RESPONSES", "Responses", "Yanıtlar")], "CASES"),
+            ]),
+        ], v =>
+        {
+            var (lo, hi) = Range(v.S("colrange"), "1", "2");
+            var cells = new List<string> { "COUNT" };
+            if (v.B("pRow")) cells.Add("ROW");
+            if (v.B("pCol")) cells.Add("COLUMN");
+            if (v.B("pTot")) cells.Add("TOTAL");
+            return Join(Groups(v), Sub($"VARIABLES={v.Var("cols")}({lo},{hi})"), Sub($"TABLES={SetName(v)} BY {v.Var("cols")}"),
+                If(cells.Count > 1, Sub("CELLS=" + string.Join(" ", cells))), If(v.S("base") == "RESPONSES", Sub("BASE=RESPONSES")));
+        });
     }
 
     private static string? PairError(Values v) =>
