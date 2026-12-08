@@ -59,7 +59,7 @@ public static class Cmd
         AnalyzeNpOneSample = "analyze.np.onesample", AnalyzeNpIndependent = "analyze.np.independent", AnalyzeNpRelated = "analyze.np.related",
         AnalyzeVarcomp = "analyze.glm.varcomp", AnalyzeMultivariate = "analyze.glm.multivariate", AnalyzeNonlinear = "analyze.reg.nonlinear", AnalyzeMixedLinear = "analyze.mixed.linear",
         FileExportCsv = "file.export.csv", FileExportExcel = "file.export.excel", FileRenameDataset = "file.renamedataset",
-        DataCopyProperties = "data.copyproperties", DataCompareDatasets = "data.compare";
+        DataCopyProperties = "data.copyproperties", DataCompareDatasets = "data.compare", AnalyzeCustomTables = "analyze.tables.custom";
 
     public const string GraphsChartBuilder = "graphs.builder", GraphsBar = "graphs.bar", GraphsLine = "graphs.line",
         GraphsPie = "graphs.pie", GraphsBoxplot = "graphs.boxplot", GraphsScatter = "graphs.scatter", GraphsHistogram = "graphs.histogram";
@@ -274,7 +274,8 @@ public static class MenuModel
                 I("_P-P Plots...", "_P-P Çizimleri...", Cmd.AnalyzePPlot),
                 I("_Q-Q Plots...", "_Q-Q Çizimleri...", Cmd.AnalyzeQQPlot)),
             M("Ba_yesian Statistics", "Ba_yesci İstatistikler"),
-            M("Ta_bles", "_Tablolar"),
+            M("Ta_bles", "_Tablolar",
+                I("_Custom Tables...", "Ö_zel Tablolar...", Cmd.AnalyzeCustomTables)),
             M("Co_mpare Means and Proportions", "_Ortalamaları ve Oranları Karşılaştır",
                 I("_Means...", "_Ortalamalar...", Cmd.AnalyzeMeans),
                 I("_One-Sample T Test...", "_Bir-Örnek T Testi...", Cmd.AnalyzeOneSampleT),

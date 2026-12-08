@@ -2,7 +2,7 @@
 
 IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründeki 328 komut adı) ile StatForge'un söz dizimi işlemcisinin karşılaştırması. Yalnızca komut adları karşılaştırıldı; bir komutun "var" olması tüm alt komutlarının desteklendiği anlamına gelmez, desteklenmeyen seçenekler çıktıda uyarı verir.
 
-**Toplam:** 172 / 328 komut (52%). Bu belge `tools/coverage` betiğiyle yeniden üretilir.
+**Toplam:** 173 / 328 komut (53%). Bu belge `tools/coverage` betiğiyle yeniden üretilir.
 
 ## Bayes ve güç analizi (11 / 19)
 
@@ -99,7 +99,7 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `VGRAPH` | — yok |  |
 | `XGRAPH` | — yok |  |
 
-## İstatistik prosedürleri (51 / 73)
+## İstatistik prosedürleri (52 / 73)
 
 | Komut | Durum | Not |
 |---|---|---|
@@ -113,6 +113,7 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `CORRESPONDENCE` | 🟡 kısmi | yalnız CHISQ ölçüsü ve vaka verisi; TABLE=ALL, /SUPPLEMENTARY, /EQUAL ve /OUTFILE yok |
 | `COXREG` | 🟡 kısmi | ENTER ve gösterge karşıtlığı; zamana bağlı ortak değişken yok |
 | `CROSSTABS` | ✅ var |  |
+| `CTABLES` | 🟡 kısmi | çoklu yanıt kümeleri, parantezli ifadeler, /SIGTEST, /COMPARETEST, /PCOMPUTE ve alt toplamlar yok |
 | `CURVEFIT` | 🟡 kısmi | 11 model; /SAVE yok |
 | `DERIVATIVES` | 🟡 kısmi | okunur ama kullanılmaz (türevler sayısal) |
 | `DESCRIPTIVES` | ✅ var |  |
@@ -161,7 +162,6 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `CATREG` | — yok |  |
 | `CONJOINT` | — yok |  |
 | `CREATE` | — yok |  |
-| `CTABLES` | — yok |  |
 | `HOMALS` | — yok |  |
 | `LOGLINEAR` | — yok |  |
 | `MULTIPLE CORRESPONDENCE` | — yok |  |
