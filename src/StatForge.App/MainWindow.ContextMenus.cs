@@ -128,7 +128,7 @@ public partial class MainWindow
         cm.Items.Add(Item("Copy with Variable _Names", "Değişken _Adlarıyla Kopyala", null, () => CopyCells(CopyHeader.Names), any));
         cm.Items.Add(Item("Copy with Variable _Labels", "Değişken _Etiketleriyle Kopyala", null, () => CopyCells(CopyHeader.Labels), any));
         if (_dataHit == DataHit.ColumnHeader)
-            cm.Items.Add(Item("Edit Variable Na_me", "Değişken Adını _Düzenle", null, () => EditVariableName(cols.FirstOrDefault(_hitCol)), hasVars));
+            cm.Items.Add(Item("Edit Variable Na_me", "Değişken Adını _Düzenle", null, () => EditVariableName(_hitCol), _hitCol >= 0));
         cm.Items.Add(Item("_Paste", "_Yapıştır", "Ctrl+V", () => PasteCells(), canPaste));
         if (_dataHit != DataHit.ColumnHeader)
             cm.Items.Add(Item("Paste with Variable Names", "Değişken Adlarıyla Yapıştır", null, () => PasteCells(withNames: true), canPaste));
@@ -231,21 +231,48 @@ public partial class MainWindow
     }
 
     /// <summary>Opens Variable View on the variable's Name cell in edit mode.</summary>
+    /// <summary>
+    /// Renames the variable of a Data View column in place. On an empty "var" column the variables up to it are
+    /// created first (as typing a value there would), and the new one gets the name typed.
+    /// </summary>
     private void EditVariableName(int col)
     {
-        if (col < 0 || col >= State.Dataset.VariableCount) return;
-        Tabs.SelectedItem = VariableTab;
-        Dispatcher.BeginInvoke(() =>
+        if (col < 0) return;
+        CommitEdits();
+        var ds = State.Dataset;
+        bool exists = col < ds.VariableCount;
+        string current = exists ? ds.Variables[col].Name : ds.NextDefaultName();
+        string? name = PromptVariableName(current);
+        if (name == null || exists && name == current) return;
+        if (!Variable.IsValidName(name, out var error)) throw new ArgumentException(error);
+        if (ds.Find(name) is { } clash && (!exists || clash != ds.Variables[col]))
+            throw new ArgumentException(Loc.T($"A variable named '{name}' already exists.", $"'{name}' adlı bir değişken zaten var."));
+        while (ds.VariableCount <= col) State.Editor.InsertVariable(ds.VariableCount);
+        State.Editor.Rename(ds.Variables[col], name);
+    }
+
+    /// <summary>A small dialog asking for a variable name; null when cancelled.</summary>
+    private string? PromptVariableName(string current)
+    {
+        var w = new Window
         {
-            if (col >= _varRows.Count) return;
-            var row = _varRows[col];
-            VariableGridView.ScrollIntoView(row);
-            VariableGridView.SelectedCells.Clear();
-            VariableGridView.CurrentCell = new DataGridCellInfo(row, VariableGridView.Columns[0]);
-            VariableGridView.SelectedCells.Add(VariableGridView.CurrentCell);
-            VariableGridView.Focus();
-            VariableGridView.BeginEdit();
-        }, System.Windows.Threading.DispatcherPriority.Background);
+            Owner = this, Title = Loc.T("Edit Variable Name", "Değişken Adını Düzenle"), Width = 340, SizeToContent = SizeToContent.Height,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner, ShowInTaskbar = false, ResizeMode = ResizeMode.NoResize,
+        };
+        var box = new TextBox { Text = current, Margin = new Thickness(0, 4, 0, 12) };
+        var ok = new Button { Content = Loc.T("OK", "Tamam"), IsDefault = true, MinWidth = 80, Margin = new Thickness(0, 0, 6, 0) };
+        var cancel = new Button { Content = Loc.T("Cancel", "İptal"), IsCancel = true, MinWidth = 80 };
+        ok.Click += (_, _) => w.DialogResult = true;
+        var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
+        buttons.Children.Add(ok);
+        buttons.Children.Add(cancel);
+        var panel = new StackPanel { Margin = new Thickness(14) };
+        panel.Children.Add(new TextBlock { Text = Loc.T("Variable name:", "Değişken adı:") });
+        panel.Children.Add(box);
+        panel.Children.Add(buttons);
+        w.Content = panel;
+        w.Loaded += (_, _) => { box.Focus(); box.SelectAll(); };
+        return w.ShowDialog() == true ? box.Text.Trim() : null;
     }
 
     /// <summary>View > Fonts / Grid Font: font family and size of the Data Editor grids.</summary>
