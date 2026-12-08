@@ -122,6 +122,10 @@ public class DialogSyntaxTests : StatsTestBase
                 (Cmd.AnalyzeArima or Cmd.AnalyzeAreg, "dep") => ["s1"],
                 (Cmd.AnalyzeArima, "indep") => [],
                 (Cmd.AnalyzeAreg, "indep") => ["s2"],
+                (Cmd.AnalyzeTree, "dep") => ["cat"],
+                (Cmd.AnalyzeTree, "indep") => ["s1", "g3"],
+                (Cmd.AnalyzeTwoStep, "cats") => ["g3"],
+                (Cmd.AnalyzeTwoStep, "conts") => ["s1", "s2"],
                 _ => VarsById.TryGetValue(box.Id, out var x) ? x : ["s1"],
             };
             v.VarLists[box.Id] = [.. (box.Multi ? vars : vars.Take(1))];

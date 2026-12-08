@@ -60,7 +60,8 @@ public static class Cmd
         AnalyzeVarcomp = "analyze.glm.varcomp", AnalyzeMultivariate = "analyze.glm.multivariate", AnalyzeNonlinear = "analyze.reg.nonlinear", AnalyzeMixedLinear = "analyze.mixed.linear",
         FileExportCsv = "file.export.csv", FileExportExcel = "file.export.excel", FileRenameDataset = "file.renamedataset",
         DataCopyProperties = "data.copyproperties", DataCompareDatasets = "data.compare", AnalyzeCustomTables = "analyze.tables.custom",
-        AnalyzeExsmooth = "analyze.forecast.exsmooth", AnalyzeArima = "analyze.forecast.arima", AnalyzeAreg = "analyze.forecast.areg";
+        AnalyzeExsmooth = "analyze.forecast.exsmooth", AnalyzeArima = "analyze.forecast.arima", AnalyzeAreg = "analyze.forecast.areg",
+        AnalyzeTwoStep = "analyze.classify.twostep", AnalyzeTree = "analyze.classify.tree", TransformCreateTs = "transform.createts";
 
     public const string GraphsChartBuilder = "graphs.builder", GraphsBar = "graphs.bar", GraphsLine = "graphs.line",
         GraphsPie = "graphs.pie", GraphsBoxplot = "graphs.boxplot", GraphsScatter = "graphs.scatter", GraphsHistogram = "graphs.histogram";
@@ -235,7 +236,7 @@ public static class MenuModel
             I("Ran_k Cases...", "Vakaları S_ırala...", Cmd.TransformRank),
             Sep,
             I("_Date and Time Wizard...", "_Tarih ve Saat Sihirbazı..."),
-            I("Create Time Series...", "Zaman Serisi Oluştur..."),
+            I("Create Time Series...", "Zaman Serisi Oluştur...", Cmd.TransformCreateTs),
             I("Replace Missing _Values...", "Eksik _Değerleri Değiştir...", Cmd.TransformReplaceMissing),
             I("Random Number _Generators...", "Rasgele Sayı _Üreticileri..."),
             I("Genomic Analysis...", "Genomik Analiz..."),
@@ -325,11 +326,11 @@ public static class MenuModel
                 I("_Model Selection...", "_Model Seçimi...", Cmd.AnalyzeLoglinModelSelection)),
             M("Neural Net_works", "Sinir _Ağları"),
             M("Classi_fy", "_Sınıflandır",
-                I("_TwoStep Cluster...", "_İki Aşamalı Kümeleme..."),
+                I("_TwoStep Cluster...", "_İki Aşamalı Kümeleme...", Cmd.AnalyzeTwoStep),
                 I("_K-Means Cluster...", "_K-Ortalamalar Kümeleme...", Cmd.AnalyzeKMeans),
                 I("_Hierarchical Cluster...", "_Hiyerarşik Kümeleme...", Cmd.AnalyzeHierarchical),
                 I("Cluster _Silhouettes...", "Küme _Siluetleri..."),
-                I("_Tree...", "_Ağaç..."),
+                I("_Tree...", "_Ağaç...", Cmd.AnalyzeTree),
                 I("_Discriminant...", "_Diskriminant...", Cmd.AnalyzeDiscriminant),
                 I("_Nearest Neighbor...", "En Yakın _Komşu..."),
                 I("_ROC Curve...", "_ROC Eğrisi...", Cmd.AnalyzeRoc),

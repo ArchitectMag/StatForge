@@ -2,7 +2,7 @@
 
 IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründeki 328 komut adı) ile StatForge'un söz dizimi işlemcisinin karşılaştırması. Yalnızca komut adları karşılaştırıldı; bir komutun "var" olması tüm alt komutlarının desteklendiği anlamına gelmez, desteklenmeyen seçenekler çıktıda uyarı verir.
 
-**Toplam:** 178 / 328 komut (54%). Bu belge `tools/coverage` betiğiyle yeniden üretilir.
+**Toplam:** 181 / 328 komut (55%). Bu belge `tools/coverage` betiğiyle yeniden üretilir.
 
 ## Bayes ve güç analizi (11 / 19)
 
@@ -99,7 +99,7 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `VGRAPH` | — yok |  |
 | `XGRAPH` | — yok |  |
 
-## İstatistik prosedürleri (52 / 73)
+## İstatistik prosedürleri (53 / 73)
 
 | Komut | Durum | Not |
 |---|---|---|
@@ -112,6 +112,7 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `CORRELATIONS` | ✅ var |  |
 | `CORRESPONDENCE` | 🟡 kısmi | yalnız CHISQ ölçüsü ve vaka verisi; TABLE=ALL, /SUPPLEMENTARY, /EQUAL ve /OUTFILE yok |
 | `COXREG` | 🟡 kısmi | ENTER ve gösterge karşıtlığı; zamana bağlı ortak değişken yok |
+| `CREATE` | ✅ var |  |
 | `CROSSTABS` | ✅ var |  |
 | `CTABLES` | 🟡 kısmi | çoklu yanıt kümeleri, parantezli ifadeler, /SIGTEST, /COMPARETEST, /PCOMPUTE ve alt toplamlar yok |
 | `CURVEFIT` | 🟡 kısmi | 11 model; /SAVE yok |
@@ -161,7 +162,6 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `CATPCA` | — yok |  |
 | `CATREG` | — yok |  |
 | `CONJOINT` | — yok |  |
-| `CREATE` | — yok |  |
 | `HOMALS` | — yok |  |
 | `LOGLINEAR` | — yok |  |
 | `MULTIPLE CORRESPONDENCE` | — yok |  |
@@ -254,11 +254,13 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `SCRIPT` | — yok |  |
 | `TDISPLAY` | — yok |  |
 
-## Veri madenciliği, sinir ağları, modeller (1 / 34)
+## Veri madenciliği, sinir ağları, modeller (3 / 34)
 
 | Komut | Durum | Not |
 |---|---|---|
 | `MODEL PROGRAM` | 🟡 kısmi | yalnız COMPUTE ve IF |
+| `TREE` | ✅ var |  |
+| `TWOSTEP CLUSTER` | ✅ var |  |
 | `ADP` | — yok |  |
 | `AIM` | — yok |  |
 | `DETECTANOMALY` | — yok |  |
@@ -290,8 +292,6 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `TMS END` | — yok |  |
 | `TMS IMPORT` | — yok |  |
 | `TMS MERGE` | — yok |  |
-| `TREE` | — yok |  |
-| `TWOSTEP CLUSTER` | — yok |  |
 
 ## Veri yönetimi ve dönüştürme (54 / 56)
 
