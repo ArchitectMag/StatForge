@@ -124,6 +124,8 @@ public class DialogSyntaxTests : StatsTestBase
             if (FieldValues.TryGetValue(f.Id, out var val) && (f.Required || val != "" && v.S(f.Id) == "")) v.Set(f.Id, val);
         if (def.Command == Cmd.AnalyzeNparKInd) { v.Set("g1", "1"); v.Set("g2", "3"); }
         if (def.Command == Cmd.AnalyzeNonlinear) { v.Set("params", "a=1 b=0.5"); v.Set("expr", "a + b*s1"); }
+        if (All(def.Items).OfType<Field>().Any(f => f.Id == "outfile")) v.Set("outfile", Path.Combine(Path.GetTempPath(), "sf_dialog_export" + (def.Command == Cmd.FileExportExcel ? ".xlsx" : ".csv")));
+        if (def.Command == Cmd.DataCompareDatasets) { v.VarLists["ids"] = ["id"]; v.VarLists["vars"] = []; }
         if (All(def.Items).OfType<Field>().Any(f => f.Id == "file"))
         {
             v.Set("file", SampleSav.Value);

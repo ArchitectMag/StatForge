@@ -763,6 +763,7 @@ public static partial class DialogDefinitions
         foreach (var d in ProportionsAndMvaDialogs()) yield return d;
         foreach (var d in LoglinearAndCubesDialogs()) yield return d;
         foreach (var d in NptestsAndVarcompDialogs()) yield return d;
+        foreach (var d in FileUtilityDialogs()) yield return d;
     }
 
     /// <summary>Data menu file operations, Rank Cases, Case Summaries and Multiple Response.</summary>

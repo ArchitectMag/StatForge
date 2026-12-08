@@ -29,6 +29,7 @@ $partial = @{
     'NPTESTS' = 'WALD_WOLFOWITZ, MOSES, HODGES_LEHMAN, MARGINAL_HOMOGENEITY, POISSON testleri ve güven aralıkları yok'; 'VARCOMP' = '/REGWGT, /OUTFILE, iç içe terimler yok; en çok 3000 vaka';
     'MANOVA' = 'tekrarlı ölçümler (WSFACTORS), /CONTRAST, /DISCRIM, /PCOMPS ve iç içe terimler yok'; 'NLR' = 'türevler sayısal; /LOSS, /BOOTSTRAP ve /OUTFILE yok'; 'CNLR' = 'yalnız tek parametreli sınırlar; CONSTRAINED FUNCTIONS, /LOSS ve /BOOTSTRAP yok'; 'MODEL PROGRAM' = 'yalnız COMPUTE ve IF'; 'DERIVATIVES' = 'okunur ama kullanılmaz (türevler sayısal)';
     'MIXED' = 'COVTYPE VC, ID, DIAG, CS, UN; /REPEATED, /EMMEANS, /TEST, iç içe terimler ve Kenward-Roger yok (Satterthwaite)';
+    'SAVE TRANSLATE' = 'CSV, TAB, XLSX ve SAV; eski .xls, SAS/Stata ve veritabanları yok'; 'PRINT' = 'biçim belirtimleri yok sayılır, değişkenin kendi biçimi kullanılır'; 'WRITE' = 'biçim belirtimleri yok sayılır'; 'DATASET ACTIVATE' = 'tek veri penceresi: etkin veri kümesi değiştirilir'; 'COMPARE DATASETS' = '/SAVE yok'; 'UPDATE' = '/IN, /RENAME ve /MAP yok';
 }
 function Group-Of($n) {
     switch -Regex ($n) {
