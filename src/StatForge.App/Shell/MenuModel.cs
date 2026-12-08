@@ -63,7 +63,7 @@ public static class Cmd
         AnalyzeExsmooth = "analyze.forecast.exsmooth", AnalyzeArima = "analyze.forecast.arima", AnalyzeAreg = "analyze.forecast.areg",
         AnalyzeTwoStep = "analyze.classify.twostep", AnalyzeTree = "analyze.classify.tree", TransformCreateTs = "transform.createts",
         AnalyzeRocAnalysis = "analyze.classify.rocanalysis", AnalyzeBayesOneSample = "analyze.bayes.onesample", AnalyzeBayesBinomial = "analyze.bayes.binomial", AnalyzeBayesRelated = "analyze.bayes.related",
-        AnalyzeBayesIndependent = "analyze.bayes.independent", AnalyzeBayesCorrelation = "analyze.bayes.correlation", AnalyzeBayesRegression = "analyze.bayes.regression", AnalyzeBayesAnova = "analyze.bayes.anova";
+        AnalyzeBayesIndependent = "analyze.bayes.independent", AnalyzeBayesCorrelation = "analyze.bayes.correlation", AnalyzeBayesRegression = "analyze.bayes.regression", AnalyzeBayesAnova = "analyze.bayes.anova", AnalyzeKnn = "analyze.knn", AnalyzeAutoLinear = "analyze.autolinear", AnalyzeMiPatterns = "analyze.mi.patterns", AnalyzeMiImpute = "analyze.mi.impute";
 
     public const string GraphsChartBuilder = "graphs.builder", GraphsBar = "graphs.bar", GraphsLine = "graphs.line",
         GraphsPie = "graphs.pie", GraphsBoxplot = "graphs.boxplot", GraphsScatter = "graphs.scatter", GraphsHistogram = "graphs.histogram";
@@ -313,7 +313,7 @@ public static class MenuModel
                 I("_Distances...", "_Uzaklıklar...", Cmd.AnalyzeDistances),
                 I("Canonical Correlation", "Kanonik Korelasyon")),
             M("_Regression", "_Regresyon",
-                I("_Automatic Linear Modeling...", "_Otomatik Doğrusal Modelleme..."),
+                I("_Automatic Linear Modeling...", "_Otomatik Doğrusal Modelleme...", Cmd.AnalyzeAutoLinear),
                 I("_Linear...", "_Doğrusal...", Cmd.AnalyzeLinear),
                 I("_Curve Estimation...", "_Eğri Tahmini...", Cmd.AnalyzeCurveEstimation),
                 I("Partial Le_ast Squares...", "Kısmi En Az _Kareler..."),
@@ -341,7 +341,7 @@ public static class MenuModel
                 I("Cluster _Silhouettes...", "Küme _Siluetleri..."),
                 I("_Tree...", "_Ağaç...", Cmd.AnalyzeTree),
                 I("_Discriminant...", "_Diskriminant...", Cmd.AnalyzeDiscriminant),
-                I("_Nearest Neighbor...", "En Yakın _Komşu..."),
+                I("_Nearest Neighbor...", "En Yakın _Komşu...", Cmd.AnalyzeKnn),
                 I("_ROC Curve...", "_ROC Eğrisi...", Cmd.AnalyzeRoc),
                 I("ROC _Analysis...", "ROC _Analizi...", Cmd.AnalyzeRocAnalysis)),
             M("_Dimension Reduction", "_Boyut Azaltma",
@@ -385,7 +385,9 @@ public static class MenuModel
                 I("_Frequencies...", "_Frekanslar...", Cmd.AnalyzeMultResponseFreq),
                 I("_Crosstabs...", "Ç_apraz Tablolar...", Cmd.AnalyzeMultResponseCrosstabs)),
             I("Missing _Value Analysis...", "Eksik _Değer Analizi...", Cmd.AnalyzeMva),
-            M("Multiple Imputation", "Çoklu Atama"),
+            M("Multiple Imputation", "Çoklu Atama",
+                I("Analyze _Patterns...", "_Örüntüleri Çözümle...", Cmd.AnalyzeMiPatterns),
+                I("_Impute Missing Data Values...", "Eksik Veri Değerlerini _Ata...", Cmd.AnalyzeMiImpute)),
             M("Comp_lex Samples", "_Karmaşık Örnekler"),
             I("Simulation...", "Simülasyon..."),
             M("_Quality Control", "_Kalite Kontrol"),

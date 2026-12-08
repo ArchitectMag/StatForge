@@ -2,7 +2,7 @@
 
 IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründeki 328 komut adı) ile StatForge'un söz dizimi işlemcisinin karşılaştırması. Yalnızca komut adları karşılaştırıldı; bir komutun "var" olması tüm alt komutlarının desteklendiği anlamına gelmez, desteklenmeyen seçenekler çıktıda uyarı verir.
 
-**Toplam:** 188 / 328 komut (57%). Bu belge `tools/coverage` betiğiyle yeniden üretilir.
+**Toplam:** 191 / 328 komut (58%). Bu belge `tools/coverage` betiğiyle yeniden üretilir.
 
 ## Bayes ve güç analizi (17 / 19)
 
@@ -254,10 +254,12 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `SCRIPT` | — yok |  |
 | `TDISPLAY` | — yok |  |
 
-## Veri madenciliği, sinir ağları, modeller (3 / 34)
+## Veri madenciliği, sinir ağları, modeller (5 / 34)
 
 | Komut | Durum | Not |
 |---|---|---|
+| `KNN` | ✅ var |  |
+| `LINEAR` | ✅ var |  |
 | `MODEL PROGRAM` | 🟡 kısmi | yalnız COMPUTE ve IF |
 | `TREE` | ✅ var |  |
 | `TWOSTEP CLUSTER` | ✅ var |  |
@@ -270,8 +272,6 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `DMTABLES` | — yok |  |
 | `DMTREE` | — yok |  |
 | `GENLINMIXED` | — yok |  |
-| `KNN` | — yok |  |
-| `LINEAR` | — yok |  |
 | `MLP` | — yok |  |
 | `MODEL CLOSE` | — yok |  |
 | `MODEL HANDLE` | — yok |  |
@@ -293,7 +293,7 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `TMS IMPORT` | — yok |  |
 | `TMS MERGE` | — yok |  |
 
-## Veri yönetimi ve dönüştürme (54 / 56)
+## Veri yönetimi ve dönüştürme (55 / 56)
 
 | Komut | Durum | Not |
 |---|---|---|
@@ -325,6 +325,7 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `MATCH FILES` | 🟡 kısmi | tek veri kümesi modeli: /FILE=* ve dosyalar |
 | `MISSING VALUES` | ✅ var |  |
 | `MRSETS` | ✅ var |  |
+| `MULTIPLE IMPUTATION` | ✅ var |  |
 | `MVA` | 🟡 kısmi | /CROSSTAB, /DPATTERN, /MPATTERN, /REGRESSION ve EM OUTFILE yok; EM yalnız normal dağılım |
 | `RANK` | ✅ var |  |
 | `RECODE` | ✅ var |  |
@@ -351,7 +352,6 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `VECTOR` | ✅ var |  |
 | `WEIGHT` | ✅ var |  |
 | `WEIGHTED KAPPA` | ✅ var |  |
-| `MULTIPLE IMPUTATION` | — yok |  |
 | `VALIDATEDATA` | — yok |  |
 
 ## Zaman serileri ve tahmin (14 / 23)

@@ -137,6 +137,12 @@ public class DialogSyntaxTests : StatsTestBase
                 (Cmd.AnalyzeRocAnalysis, "tests") => ["s1", "s2"],
                 (Cmd.AnalyzeRocAnalysis, "state") => ["y"],
                 (Cmd.AnalyzeRocAnalysis, "group") => [],
+                (Cmd.AnalyzeKnn, "target") => ["g3"],
+                (Cmd.AnalyzeKnn, "factors") => ["grp"],
+                (Cmd.AnalyzeKnn, "covs") => ["s1", "s2"],
+                (Cmd.AnalyzeAutoLinear, "target") => ["s3"],
+                (Cmd.AnalyzeAutoLinear, "inputs") => ["s1", "s2", "g3"],
+                (Cmd.AnalyzeMiPatterns or Cmd.AnalyzeMiImpute, "vars") => ["s1", "s2", "s3", "g3"],
                 _ => VarsById.TryGetValue(box.Id, out var x) ? x : ["s1"],
             };
             v.VarLists[box.Id] = [.. (box.Multi ? vars : vars.Take(1))];
