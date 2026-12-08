@@ -28,6 +28,7 @@ $partial = @{
     'CORRESPONDENCE' = 'yalnız CHISQ ölçüsü ve vaka verisi; TABLE=ALL, /SUPPLEMENTARY, /EQUAL ve /OUTFILE yok'; 'OLAP CUBES' = '/CREATE yok'; 'MVA' = '/CROSSTAB, /DPATTERN, /MPATTERN, /REGRESSION ve EM OUTFILE yok; EM yalnız normal dağılım';
     'NPTESTS' = 'WALD_WOLFOWITZ, MOSES, HODGES_LEHMAN, MARGINAL_HOMOGENEITY, POISSON testleri ve güven aralıkları yok'; 'VARCOMP' = '/REGWGT, /OUTFILE, iç içe terimler yok; en çok 3000 vaka';
     'MANOVA' = 'tekrarlı ölçümler (WSFACTORS), /CONTRAST, /DISCRIM, /PCOMPS ve iç içe terimler yok'; 'NLR' = 'türevler sayısal; /LOSS, /BOOTSTRAP ve /OUTFILE yok'; 'CNLR' = 'yalnız tek parametreli sınırlar; CONSTRAINED FUNCTIONS, /LOSS ve /BOOTSTRAP yok'; 'MODEL PROGRAM' = 'yalnız COMPUTE ve IF'; 'DERIVATIVES' = 'okunur ama kullanılmaz (türevler sayısal)';
+    'MIXED' = 'COVTYPE VC, ID, DIAG, CS, UN; /REPEATED, /EMMEANS, /TEST, iç içe terimler ve Kenward-Roger yok (Satterthwaite)';
 }
 function Group-Of($n) {
     switch -Regex ($n) {

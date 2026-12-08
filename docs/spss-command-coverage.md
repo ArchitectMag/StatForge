@@ -2,7 +2,7 @@
 
 IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründeki 328 komut adı) ile StatForge'un söz dizimi işlemcisinin karşılaştırması. Yalnızca komut adları karşılaştırıldı; bir komutun "var" olması tüm alt komutlarının desteklendiği anlamına gelmez, desteklenmeyen seçenekler çıktıda uyarı verir.
 
-**Toplam:** 156 / 328 komut (48%). Bu belge `tools/coverage` betiğiyle yeniden üretilir.
+**Toplam:** 157 / 328 komut (48%). Bu belge `tools/coverage` betiğiyle yeniden üretilir.
 
 ## Bayes ve güç analizi (11 / 19)
 
@@ -99,7 +99,7 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `VGRAPH` | — yok |  |
 | `XGRAPH` | — yok |  |
 
-## İstatistik prosedürleri (50 / 73)
+## İstatistik prosedürleri (51 / 73)
 
 | Komut | Durum | Not |
 |---|---|---|
@@ -129,6 +129,7 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `LOGISTIC REGRESSION` | ✅ var |  |
 | `MANOVA` | 🟡 kısmi | tekrarlı ölçümler (WSFACTORS), /CONTRAST, /DISCRIM, /PCOMPS ve iç içe terimler yok |
 | `MEANS` | ✅ var |  |
+| `MIXED` | 🟡 kısmi | COVTYPE VC, ID, DIAG, CS, UN; /REPEATED, /EMMEANS, /TEST, iç içe terimler ve Kenward-Roger yok (Satterthwaite) |
 | `MULT RESPONSE` | ✅ var |  |
 | `NLR` | 🟡 kısmi | türevler sayısal; /LOSS, /BOOTSTRAP ve /OUTFILE yok |
 | `NOMREG` | 🟡 kısmi | yalnız ana etkiler; adımsal yöntem yok |
@@ -163,7 +164,6 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `CTABLES` | — yok |  |
 | `HOMALS` | — yok |  |
 | `LOGLINEAR` | — yok |  |
-| `MIXED` | — yok |  |
 | `MULTIPLE CORRESPONDENCE` | — yok |  |
 | `ORTHOPLAN` | — yok |  |
 | `OVERALS` | — yok |  |

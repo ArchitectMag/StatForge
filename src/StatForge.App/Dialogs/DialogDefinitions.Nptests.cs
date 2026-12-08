@@ -203,5 +203,73 @@ public static partial class DialogDefinitions
             Validate = v => System.Text.RegularExpressions.Regex.IsMatch(v.S("params"), @"^\s*([A-Za-z_@#$][\w.@#$]*\s*=\s*[-+]?[\d.]+(E[-+]?\d+)?\s*,?\s*)+$", System.Text.RegularExpressions.RegexOptions.IgnoreCase)
                 ? null : Loc.T("Write each parameter as name=starting value, e.g. a=1 b=0.1.", "Her parametreyi ad=başlangıç değeri olarak yazın, ör. a=1 b=0.1."),
         };
+        // ================= Analyze > Mixed Models > Linear (MIXED) =================
+        yield return new DialogDef(Cmd.AnalyzeMixedLinear, "Linear Mixed Models", "Doğrusal Karma Modeller",
+        [
+            new VarBox("dep", "Dependent Variable", "Bağımlı Değişken", Multi: false, NumericOnly: true, Min: 1),
+            new VarBox("factors", "Factor(s)", "Faktör(ler)"),
+            new VarBox("covs", "Covariate(s)", "Ortak Değişken(ler)", NumericOnly: true),
+            new VarBox("subject", "Subjects", "Denekler"),
+            new VarBox("rcovs", "Random slopes (covariates)", "Rastgele eğimler (ortak değişkenler)", NumericOnly: true),
+            new Sub("Fixed...", "Sabit...",
+            [
+                new Radio("model", "Fixed Effects", "Sabit Etkiler",
+                    [new("FULL", "Full factorial of the factors, plus covariates", "Faktörlerin tam faktöriyeli ve ortak değişkenler"), new("MAIN", "Main effects only", "Yalnızca ana etkiler")], "FULL"),
+                new Check("int", "Include intercept", "Sabiti dahil et", true),
+            ]),
+            new Sub("Random...", "Rastgele...",
+            [
+                new Check("rint", "Include random intercept", "Rastgele sabiti dahil et", true),
+                new Radio("covtype", "Covariance Type", "Kovaryans Türü",
+                [
+                    new("VC", "Variance Components", "Varyans Bileşenleri"), new("ID", "Identity", "Birim"), new("DIAG", "Diagonal", "Köşegen"),
+                    new("CS", "Compound Symmetry", "Bileşik Simetri"), new("UN", "Unstructured", "Yapısız"),
+                ], "VC"),
+            ]),
+            new Sub("Estimation...", "Kestirim...",
+            [
+                new Radio("method", "Method", "Yöntem", [new("REML", "Restricted Maximum Likelihood (REML)", "Kısıtlı En Çok Olabilirlik (REML)"), new("ML", "Maximum Likelihood (ML)", "En Çok Olabilirlik (ML)")], "REML"),
+                new Field("iter", "Maximum iterations", "En fazla yineleme", "100", Width: 60),
+            ]),
+            new Sub("Statistics...", "İstatistikler...",
+            [
+                new Check("solution", "Parameter estimates for fixed effects", "Sabit etkiler için parametre kestirimleri", true),
+                new Check("testcov", "Tests for covariance parameters", "Kovaryans parametreleri için testler"),
+                new Check("g", "Covariances of random effects", "Rastgele etkilerin kovaryansları"),
+                new Field("cin", "Confidence interval (%)", "Güven aralığı (%)", "95", Width: 60),
+            ]),
+            new Sub("Save...", "Kaydet...",
+                [new Check("fixpred", "Fixed predicted values", "Sabit kestirilen değerler"), new Check("pred", "Predicted values", "Kestirilen değerler"), new Check("resid", "Residuals", "Artıklar")]),
+        ], v =>
+        {
+            var factors = v.Vars("factors");
+            var covs = v.Vars("covs");
+            var rcovs = v.Vars("rcovs");
+            var fixedTerms = new List<string>();
+            if (v.S("model") == "MAIN") fixedTerms.AddRange(factors);
+            else
+                for (int size = 1; size <= factors.Count; size++)
+                    foreach (int mask in Enumerable.Range(1, (1 << factors.Count) - 1).Where(m => System.Numerics.BitOperations.PopCount((uint)m) == size))
+                        fixedTerms.Add(string.Join("*", factors.Where((_, i) => (mask & (1 << i)) != 0)));
+            fixedTerms.AddRange(covs);
+            var withVars = covs.Concat(rcovs.Where(r => !covs.Contains(r))).ToList();
+            string randomEffects = string.Join(" ", (v.B("rint") ? new[] { "INTERCEPT" } : []).Concat(rcovs));
+            string print = Words(v, ("solution", "SOLUTION"), ("testcov", "TESTCOV"), ("g", "G"));
+            string save = Words(v, ("fixpred", "FIXPRED"), ("pred", "PRED"), ("resid", "RESID"));
+            return Join($"MIXED {v.Var("dep")}" + (factors.Count > 0 ? $" BY {string.Join(" ", factors)}" : "") + (withVars.Count > 0 ? $" WITH {string.Join(" ", withVars)}" : ""),
+                Sub($"CRITERIA=CIN({Num(v.S("cin"), "95")}) MXITER({Num(v.S("iter"), "100")})"),
+                Sub($"FIXED={string.Join(" ", fixedTerms)} | " + (v.B("int") ? "SSTYPE(3)" : "NOINT SSTYPE(3)")),
+                Sub($"METHOD={v.S("method")}"),
+                If(print != "", Sub($"PRINT={print}")),
+                Sub($"RANDOM={randomEffects}" + (v.Vars("subject").Count > 0 ? $" | SUBJECT({string.Join("*", v.Vars("subject"))})" : " |") + $" COVTYPE({v.S("covtype")})"),
+                If(save != "", Sub($"SAVE={save}")));
+        })
+        {
+            Validate = v => !v.B("rint") && v.Vars("rcovs").Count == 0
+                ? Loc.T("Include a random intercept or random slopes.", "Rastgele sabit veya rastgele eğim ekleyin.")
+                : !v.B("int") && v.Vars("factors").Count + v.Vars("covs").Count == 0
+                    ? Loc.T("The model has no fixed effects.", "Modelde sabit etki yok.") : null,
+        };
+
     }
 }

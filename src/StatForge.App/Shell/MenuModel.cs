@@ -57,7 +57,7 @@ public static class Cmd
         AnalyzeMva = "analyze.mva", AnalyzeLoglinGeneral = "analyze.loglinear.general", AnalyzeLoglinModelSelection = "analyze.loglinear.hiloglinear",
         AnalyzeCorrespondence = "analyze.dimred.correspondence", AnalyzeOlap = "analyze.reports.olap",
         AnalyzeNpOneSample = "analyze.np.onesample", AnalyzeNpIndependent = "analyze.np.independent", AnalyzeNpRelated = "analyze.np.related",
-        AnalyzeVarcomp = "analyze.glm.varcomp", AnalyzeMultivariate = "analyze.glm.multivariate", AnalyzeNonlinear = "analyze.reg.nonlinear";
+        AnalyzeVarcomp = "analyze.glm.varcomp", AnalyzeMultivariate = "analyze.glm.multivariate", AnalyzeNonlinear = "analyze.reg.nonlinear", AnalyzeMixedLinear = "analyze.mixed.linear";
 
     public const string GraphsChartBuilder = "graphs.builder", GraphsBar = "graphs.bar", GraphsLine = "graphs.line",
         GraphsPie = "graphs.pie", GraphsBoxplot = "graphs.boxplot", GraphsScatter = "graphs.scatter", GraphsHistogram = "graphs.histogram";
@@ -291,7 +291,8 @@ public static class MenuModel
                 I("_Variance Components...", "_Varyans Bileşenleri...", Cmd.AnalyzeVarcomp)),
             M("Generali_zed Linear Models", "Genelleştirilmiş Doğrusal _Modeller",
                 I("_Generalized Linear Models...", "_Genelleştirilmiş Doğrusal Modeller...", Cmd.AnalyzeGenlin)),
-            M("Mi_xed Models", "_Karma Modeller"),
+            M("Mi_xed Models", "_Karma Modeller",
+                I("_Linear...", "_Doğrusal...", Cmd.AnalyzeMixedLinear)),
             M("_Correlate", "_Korelasyon",
                 I("_Bivariate...", "İki _Değişkenli...", Cmd.AnalyzeBivariate),
                 I("Pa_rtial...", "_Kısmi...", Cmd.AnalyzePartialCorr),

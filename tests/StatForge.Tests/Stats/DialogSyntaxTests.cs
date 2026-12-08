@@ -111,6 +111,11 @@ public class DialogSyntaxTests : StatsTestBase
                 (Cmd.AnalyzeMultivariate, "fixed") => ["g3"],
                 (Cmd.AnalyzeMultivariate, "cov") => [],
                 (Cmd.AnalyzeNonlinear, "dep") => ["s2"],
+                (Cmd.AnalyzeMixedLinear, "dep") => ["s1"],
+                (Cmd.AnalyzeMixedLinear, "factors") => ["grp"],
+                (Cmd.AnalyzeMixedLinear, "covs") => ["s2"],
+                (Cmd.AnalyzeMixedLinear, "subject") => ["g3"],
+                (Cmd.AnalyzeMixedLinear, "rcovs") => [],
                 _ => VarsById.TryGetValue(box.Id, out var x) ? x : ["s1"],
             };
             v.VarLists[box.Id] = [.. (box.Multi ? vars : vars.Take(1))];
