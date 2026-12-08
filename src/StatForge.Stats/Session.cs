@@ -125,7 +125,7 @@ public sealed class Session(DataEditor editor, OutputDocument output)
         Commands.PowerProcedures.RegisterAll();
         Commands.TimeSeriesProcedures.RegisterAll();
         Commands.ProbitProcedure.RegisterAll();
-        Commands.CodebookProcedure.RegisterAll(); Commands.QuantileRegression.RegisterAll(); Commands.RatioStatistics.RegisterAll(); Commands.SeasonProcedure.RegisterAll(); Commands.GenlinProcedure.RegisterAll(); Commands.TimeSeriesUtilities.RegisterAll(); Commands.ProportionsProcedure.RegisterAll(); Commands.AnovaProcedure.RegisterAll(); Commands.MvaProcedure.RegisterAll(); Commands.LoglinearProcedures.RegisterAll(); Commands.CorrespondenceOlap.RegisterAll(); Commands.NptestsProcedure.RegisterAll(); Commands.VarcompProcedure.RegisterAll(); Commands.NlrProcedure.RegisterAll(); Commands.MixedProcedure.RegisterAll(); Commands.FileUtilities.RegisterAll();
+        Commands.CodebookProcedure.RegisterAll(); Commands.QuantileRegression.RegisterAll(); Commands.RatioStatistics.RegisterAll(); Commands.SeasonProcedure.RegisterAll(); Commands.GenlinProcedure.RegisterAll(); Commands.TimeSeriesUtilities.RegisterAll(); Commands.ProportionsProcedure.RegisterAll(); Commands.AnovaProcedure.RegisterAll(); Commands.MvaProcedure.RegisterAll(); Commands.LoglinearProcedures.RegisterAll(); Commands.CorrespondenceOlap.RegisterAll(); Commands.NptestsProcedure.RegisterAll(); Commands.VarcompProcedure.RegisterAll(); Commands.NlrProcedure.RegisterAll(); Commands.MixedProcedure.RegisterAll(); Commands.FileUtilities.RegisterAll(); Commands.CtablesProcedure.RegisterAll();
     }
 
     public void ReplaceDataset(Dataset ds)
