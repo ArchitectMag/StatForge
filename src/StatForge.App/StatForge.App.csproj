@@ -20,7 +20,7 @@
     <ApplicationIcon>Assets\statforge.ico</ApplicationIcon>
     <AssemblyName>StatForge</AssemblyName>
     <RootNamespace>StatForge.App</RootNamespace>
-    <Version>0.9.0</Version>
+    <Version>0.10.0</Version>
     <SatelliteResourceLanguages>en;tr</SatelliteResourceLanguages>
     <Product>StatForge</Product>
     <Company>MAGDEV</Company>
