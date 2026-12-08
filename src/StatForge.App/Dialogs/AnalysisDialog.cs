@@ -193,7 +193,7 @@ public sealed class AnalysisDialog : Window
                 var sp = new DockPanel { Margin = new Thickness(0, 3, 12, 3) };
                 var lbl = new TextBlock { Text = Loc.T(f.En, f.Tr) + ":", VerticalAlignment = f.MultiLine ? VerticalAlignment.Top : VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) };
                 var tb = new TextBox { MinWidth = f.MultiLine ? 0 : 60, AcceptsReturn = f.MultiLine, TextWrapping = f.MultiLine ? TextWrapping.Wrap : TextWrapping.NoWrap };
-                if (f.MultiLine) { tb.Height = 80; tb.FontFamily = new FontFamily("Consolas"); DockPanel.SetDock(lbl, Dock.Top); }
+                if (f.MultiLine) { tb.Height = f.Formula || !f.AcceptsVars ? 80 : 44; tb.FontFamily = new FontFamily("Consolas"); DockPanel.SetDock(lbl, Dock.Top); }
                 else tb.Width = f.Width;
                 tb.TextChanged += (_, _) => Changed();
                 if (f.AcceptsVars) { _varField ??= tb; tb.GotFocus += (_, _) => _varField = tb; }
@@ -202,7 +202,12 @@ public sealed class AnalysisDialog : Window
                 sp.Children.Add(lbl);
                 if (!f.MultiLine) { tb.HorizontalAlignment = HorizontalAlignment.Left; }
                 sp.Children.Add(tb);
-                return sp;
+                if (!f.Formula) return sp;
+                var withPad = new StackPanel { Margin = new Thickness(0, 0, 12, 0) };
+                sp.Margin = new Thickness(0, 3, 0, 3);
+                withPad.Children.Add(sp);
+                withPad.Children.Add(FormulaPad.Build(tb));
+                return withPad;
             }
             case Group g:
             {

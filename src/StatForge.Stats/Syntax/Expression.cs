@@ -266,6 +266,26 @@ public sealed class ExpressionCompiler
 
     // ---- functions ------------------------------------------------------------------------------
 
+    private sealed record Format(Func<int, XValue> Arg, int Width, int Decimals, bool Comma, bool Dollar);
+
+    /// <summary>"(expr, Fw.d)" for NUMBER and STRING; null (position restored) when the second argument is not a format.</summary>
+    private Format? FormatArg()
+    {
+        int save = _p;
+        _p++;
+        var arg = Or();
+        if (!Peek.IsPunct(",") || _p + 1 >= _t.Count || _t[_p + 1].Kind != TokenKind.Identifier) { _p = save; return null; }
+        var m = System.Text.RegularExpressions.Regex.Match(_t[_p + 1].Text, @"^(F|N|COMMA|DOLLAR|DOT|E|A|PCT)(\d+)(?:\.(\d+))?$", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        if (!m.Success || _ds.Find(_t[_p + 1].Text) != null) { _p = save; return null; }
+        _p += 2;
+        int dec = m.Groups[3].Success ? int.Parse(m.Groups[3].Value) : 0;
+        // A decimal part lexed as a separate number (F8 .2).
+        if (!m.Groups[3].Success && Peek.Kind == TokenKind.Number && Peek.Text.StartsWith('.')) { dec = (int)System.Math.Round(Peek.Number * System.Math.Pow(10, Peek.Text.Length - 1)); _p++; }
+        Expect(")");
+        string kind = m.Groups[1].Value.ToUpperInvariant();
+        return new Format(arg, int.Parse(m.Groups[2].Value), dec, kind is "COMMA" or "DOLLAR", kind == "DOLLAR");
+    }
+
     private List<Func<int, XValue>> Args()
     {
         Expect("(");
@@ -321,6 +341,32 @@ public sealed class ExpressionCompiler
                 };
             }
             _p = save;
+        }
+
+        // NUMBER(string, format) and STRING(number, format): the second argument is a format such as F8.2.
+        if (name is "NUMBER" or "STRING" && Peek.IsPunct("(") && FormatArg() is { } fmt)
+        {
+            var arg = fmt.Arg;
+            int w = fmt.Width, d = fmt.Decimals;
+            if (name == "NUMBER")
+                return row =>
+                {
+                    string text = S(arg(row));
+                    if (w > 0 && text.Length > w) text = text[..w];
+                    text = text.Trim().Replace(",", fmt.Comma ? "" : ",").Replace("$", "");
+                    if (!double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var v)) return XValue.Num(double.NaN);
+                    if (d > 0 && !text.Contains('.') && !text.Contains('e', StringComparison.OrdinalIgnoreCase)) v /= System.Math.Pow(10, d);
+                    return XValue.Num(v);
+                };
+            return row =>
+            {
+                var x = arg(row);
+                if (x.IsMissing) return XValue.Str(w > 0 ? new string(' ', w - 1) + "." : "");
+                string t = fmt.Comma ? x.N.ToString("#,0." + new string('0', d), CultureInfo.InvariantCulture).TrimEnd('.') : x.N.ToString("F" + d, CultureInfo.InvariantCulture);
+                if (fmt.Dollar) t = "$" + t;
+                if (w > 0 && t.Length > w) t = new string('*', w);
+                return XValue.Str(w > 0 ? t.PadLeft(w) : t);
+            };
         }
 
         var a = Args();

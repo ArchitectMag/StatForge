@@ -668,7 +668,7 @@ public static partial class DialogDefinitions
         yield return new DialogDef(Cmd.DataSelectCases, "Select Cases", "Vakaları Seç",
         [
             new Radio("mode", "Select", "Seç", [new("ALL", "All cases", "Tüm vakalar"), new("IF", "If condition is satisfied", "Koşul sağlanıyorsa")], "ALL"),
-            new Field("cond", "Condition", "Koşul", "", MultiLine: true, AcceptsVars: true),
+            new Field("cond", "Condition", "Koşul", "", MultiLine: true, AcceptsVars: true, Formula: true),
             new Radio("output", "Output", "Çıktı", [new("FILTER", "Filter out unselected cases", "Seçilmeyen vakaları filtrele"), new("DELETE", "Delete unselected cases", "Seçilmeyen vakaları sil")], "FILTER"),
         ], v =>
         {
@@ -684,7 +684,7 @@ public static partial class DialogDefinitions
                 "FILTER BY filter_$.",
                 "EXECUTE.");
         })
-        { Width = 560 };
+        { Width = 860 };
 
         yield return new DialogDef(Cmd.DataWeightCases, "Weight Cases", "Vakaları Ağırlıklandır",
         [
@@ -697,8 +697,8 @@ public static partial class DialogDefinitions
         [
             new Field("target", "Target Variable", "Hedef Değişken", "", Required: true, Width: 160),
             new Field("label", "Label", "Etiket", "", Width: 220),
-            new Field("expr", "Numeric Expression", "Sayısal İfade", "", Required: true, MultiLine: true, AcceptsVars: true),
-            new Field("cond", "If (optional case selection condition)", "Eğer (isteğe bağlı vaka seçim koşulu)", "", AcceptsVars: true, Width: 300),
+            new Field("expr", "Numeric Expression", "Sayısal İfade", "", Required: true, MultiLine: true, AcceptsVars: true, Formula: true),
+            new Field("cond", "If (optional case selection condition)", "Eğer (isteğe bağlı vaka seçim koşulu)", "", MultiLine: true, AcceptsVars: true),
             new Note("Double-click a variable to insert it into the expression.", "Bir değişkeni ifadeye eklemek için çift tıklayın."),
         ], v =>
         {
@@ -710,7 +710,7 @@ public static partial class DialogDefinitions
                 "EXECUTE.",
             }.Where(x => x != null));
         })
-        { Width = 640 };
+        { Width = 860 };
 
         yield return new DialogDef(Cmd.TransformRecodeSame, "Recode into Same Variables", "Aynı Değişkenlere Yeniden Kodla",
         [

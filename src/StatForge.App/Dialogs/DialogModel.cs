@@ -15,8 +15,9 @@ public sealed record Opt(string Value, string En, string Tr);
 
 public sealed record Radio(string Id, string En, string Tr, Opt[] Options, string Default) : Ctl;
 
-/// <summary>A text field. <paramref name="AcceptsVars"/>: double-clicking a variable inserts its name (Compute, Select If).</summary>
-public sealed record Field(string Id, string En, string Tr, string Default = "", bool Required = false, bool MultiLine = false, bool AcceptsVars = false, double Width = 200) : Ctl;
+/// <summary>A text field. <paramref name="AcceptsVars"/>: double-clicking a variable inserts its name (Compute, Select If);
+/// <paramref name="Formula"/>: the calculator keypad and function list are shown under it.</summary>
+public sealed record Field(string Id, string En, string Tr, string Default = "", bool Required = false, bool MultiLine = false, bool AcceptsVars = false, double Width = 200, bool Formula = false) : Ctl;
 
 /// <summary>A titled group of controls (GroupBox). <paramref name="Horizontal"/> lays the items in a row.</summary>
 public sealed record Group(string En, string Tr, Ctl[] Items, bool Horizontal = false) : Ctl;

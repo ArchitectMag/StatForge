@@ -13,7 +13,7 @@ namespace StatForge.App.Shell;
 /// <summary>
 /// Checks GitHub Releases for a newer StatForge, and for an installed copy downloads the setup, verifies it
 /// against the release's SHA256SUMS.txt and runs it silently (Inno Setup upgrades in place and starts the
-/// program again). Automatic checks run at most once a day and can be turned off.
+/// program again). Automatic checks run at startup and every half hour while the program is open, and can be turned off.
 /// </summary>
 public static partial class Updater
 {
@@ -112,22 +112,47 @@ public static partial class Updater
         return http;
     }
 
+    /// <summary>How often a running StatForge looks for a new release.</summary>
+    public static readonly TimeSpan PollInterval = TimeSpan.FromMinutes(30);
+
+    private static System.Windows.Threading.DispatcherTimer? _timer;
+    private static bool _prompting;
+    /// <summary>Versions already offered in this session (after "Later" they are not offered again until restart).</summary>
+    private static readonly HashSet<Version> Offered = [];
+
     /// <summary>
-    /// Called once after the main window opens: checks on every start and shows the update window when a newer
-    /// release exists (unless automatic checks are off or the user skipped that version). Offline it stays silent.
+    /// Called once after the main window opens: checks right away and then every <see cref="PollInterval"/> while the
+    /// program runs, so a release published during a session is announced without a restart. Silent when offline,
+    /// when automatic checks are off, or for a skipped version.
     /// </summary>
     public static async void StartupCheck(Window owner)
     {
+        if (_timer == null)
+        {
+            _timer = new System.Windows.Threading.DispatcherTimer { Interval = PollInterval };
+            _timer.Tick += (_, _) => AutomaticCheck(owner);
+            owner.Closed += (_, _) => _timer?.Stop();
+            _timer.Start();
+        }
+        await Task.Delay(TimeSpan.FromSeconds(1));   // let the main window finish drawing first
+        AutomaticCheck(owner);
+    }
+
+    private static async void AutomaticCheck(Window owner)
+    {
+        if (_prompting || !AutoCheck) return;
         try
         {
-            if (!AutoCheck) return;
-            await Task.Delay(TimeSpan.FromSeconds(1));   // let the main window finish drawing first
             var release = await CheckAsync();
             var d = Load();
             d["last"] = DateTime.UtcNow.ToString("o");
             Save(d);
-            if (release == null || d.TryGetValue("skip", out var skip) && skip == release.Version.ToString()) return;
-            if (owner.IsLoaded) Prompt(owner, release);
+            if (release == null || Offered.Contains(release.Version) || d.TryGetValue("skip", out var skip) && skip == release.Version.ToString()) return;
+            if (!owner.IsLoaded || _prompting) return;
+            // Do not interrupt a dialog the user is working in; try again on the next tick.
+            if (owner.OwnedWindows.Cast<Window>().Any(w => w.IsVisible)) return;
+            Offered.Add(release.Version);
+            Prompt(owner, release);
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException or IOException or KeyNotFoundException or InvalidOperationException)
         {
@@ -150,8 +175,8 @@ public static partial class Updater
         if (release == null)
         {
             var r = MessageBox.Show(owner,
-                Loc.T($"You are using the latest version of StatForge ({Current}).\n\nCheck for updates automatically at startup?",
-                      $"StatForge'un en güncel sürümünü kullanıyorsunuz ({Current}).\n\nBaşlangıçta güncellemeler otomatik denetlensin mi?"),
+                Loc.T($"You are using the latest version of StatForge ({Current}).\n\nCheck for updates automatically?",
+                      $"StatForge'un en güncel sürümünü kullanıyorsunuz ({Current}).\n\nGüncellemeler otomatik denetlensin mi?"),
                 Loc.T("Check for Updates", "Güncellemeleri Denetle"), MessageBoxButton.YesNo, MessageBoxImage.Information,
                 AutoCheck ? MessageBoxResult.Yes : MessageBoxResult.No);
             AutoCheck = r == MessageBoxResult.Yes;
@@ -163,6 +188,13 @@ public static partial class Updater
     // ---- prompt, download, install ------------------------------------------------------------------
 
     private static void Prompt(Window owner, Release release)
+    {
+        _prompting = true;
+        try { PromptCore(owner, release); }
+        finally { _prompting = false; }
+    }
+
+    private static void PromptCore(Window owner, Release release)
     {
         bool canInstall = IsInstalled && release.SetupUrl != null;
         var w = new Window
@@ -195,7 +227,7 @@ public static partial class Updater
         var status = new TextBlock { Visibility = Visibility.Collapsed, Margin = new Thickness(0, 0, 0, 8) };
         panel.Children.Add(progress);
         panel.Children.Add(status);
-        var auto = new CheckBox { Content = Loc.T("Check for updates at startup", "Başlangıçta güncellemeleri denetle"), IsChecked = AutoCheck, Margin = new Thickness(0, 4, 0, 12) };
+        var auto = new CheckBox { Content = Loc.T("Check for updates automatically", "Güncellemeleri otomatik denetle"), IsChecked = AutoCheck, Margin = new Thickness(0, 4, 0, 12) };
         auto.Click += (_, _) => AutoCheck = auto.IsChecked == true;
         panel.Children.Add(auto);
 
