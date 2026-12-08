@@ -126,6 +126,17 @@ public class DialogSyntaxTests : StatsTestBase
                 (Cmd.AnalyzeTree, "indep") => ["s1", "g3"],
                 (Cmd.AnalyzeTwoStep, "cats") => ["g3"],
                 (Cmd.AnalyzeTwoStep, "conts") => ["s1", "s2"],
+                (Cmd.AnalyzeBayesRelated, "v1") => ["s1"],
+                (Cmd.AnalyzeBayesRelated, "v2") => ["s2"],
+                (Cmd.AnalyzeBayesBinomial, "vars") => ["sex"],
+                (Cmd.AnalyzeBayesIndependent or Cmd.AnalyzeBayesRegression or Cmd.AnalyzeBayesAnova, "dep" or "vars") => ["s1"],
+                (Cmd.AnalyzeBayesIndependent, "group") => ["grp"],
+                (Cmd.AnalyzeBayesRegression, "covs") => ["s2"],
+                (Cmd.AnalyzeBayesRegression, "factors") => [],
+                (Cmd.AnalyzeBayesAnova, "factor") => ["g3"],
+                (Cmd.AnalyzeRocAnalysis, "tests") => ["s1", "s2"],
+                (Cmd.AnalyzeRocAnalysis, "state") => ["y"],
+                (Cmd.AnalyzeRocAnalysis, "group") => [],
                 _ => VarsById.TryGetValue(box.Id, out var x) ? x : ["s1"],
             };
             v.VarLists[box.Id] = [.. (box.Multi ? vars : vars.Take(1))];

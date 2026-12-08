@@ -2,12 +2,18 @@
 
 IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründeki 328 komut adı) ile StatForge'un söz dizimi işlemcisinin karşılaştırması. Yalnızca komut adları karşılaştırıldı; bir komutun "var" olması tüm alt komutlarının desteklendiği anlamına gelmez, desteklenmeyen seçenekler çıktıda uyarı verir.
 
-**Toplam:** 181 / 328 komut (55%). Bu belge `tools/coverage` betiğiyle yeniden üretilir.
+**Toplam:** 188 / 328 komut (57%). Bu belge `tools/coverage` betiğiyle yeniden üretilir.
 
-## Bayes ve güç analizi (11 / 19)
+## Bayes ve güç analizi (17 / 19)
 
 | Komut | Durum | Not |
 |---|---|---|
+| `BAYES ANOVA` | ✅ var |  |
+| `BAYES CORRELATION` | ✅ var |  |
+| `BAYES INDEPENDENT` | ✅ var |  |
+| `BAYES ONESAMPLE` | ✅ var |  |
+| `BAYES REGRESSION` | ✅ var |  |
+| `BAYES RELATED` | ✅ var |  |
 | `POWER MEANS INDEPENDENT` | 🟡 kısmi | iki SD verilirse Welch yaklaşımı |
 | `POWER MEANS ONESAMPLE` | ✅ var |  |
 | `POWER MEANS RELATED` | ✅ var |  |
@@ -19,13 +25,7 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `POWER PROPORTIONS RELATED` | 🟡 kısmi | VALUES biçimi SPSS belgesinden doğrulanamadı |
 | `POWER SPEARMAN ONESAMPLE` | ✅ var |  |
 | `POWER UNIVARIATE LINEAR` | 🟡 kısmi | MODEL=RANDOM yok |
-| `BAYES ANOVA` | — yok |  |
-| `BAYES CORRELATION` | — yok |  |
-| `BAYES INDEPENDENT` | — yok |  |
 | `BAYES LOGLINEAR` | — yok |  |
-| `BAYES ONESAMPLE` | — yok |  |
-| `BAYES REGRESSION` | — yok |  |
-| `BAYES RELATED` | — yok |  |
 | `BAYES REPEATED` | — yok |  |
 
 ## Çıktı yönetimi (0 / 14)
@@ -85,16 +85,16 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `SAVETM1` | — yok |  |
 | `STAR JOIN` | — yok |  |
 
-## Grafikler (3 / 9)
+## Grafikler (4 / 9)
 
 | Komut | Durum | Not |
 |---|---|---|
 | `GRAPH` | 🟡 kısmi | çubuk, çizgi, pasta, histogram, saçılım |
 | `PPLOT` | 🟡 kısmi | NORMAL, EXPONENTIAL, UNIFORM, LOGISTIC, LAPLACE; dönüşüm yok |
 | `ROC` | 🟡 kısmi | parametrik olmayan (FREE) standart hata |
+| `ROC ANALYSIS` | ✅ var |  |
 | `GGRAPH` | — yok |  |
 | `IGRAPH` | — yok |  |
-| `ROC ANALYSIS` | — yok |  |
 | `SPCHART` | — yok |  |
 | `VGRAPH` | — yok |  |
 | `XGRAPH` | — yok |  |

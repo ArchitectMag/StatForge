@@ -61,7 +61,9 @@ public static class Cmd
         FileExportCsv = "file.export.csv", FileExportExcel = "file.export.excel", FileRenameDataset = "file.renamedataset",
         DataCopyProperties = "data.copyproperties", DataCompareDatasets = "data.compare", AnalyzeCustomTables = "analyze.tables.custom",
         AnalyzeExsmooth = "analyze.forecast.exsmooth", AnalyzeArima = "analyze.forecast.arima", AnalyzeAreg = "analyze.forecast.areg",
-        AnalyzeTwoStep = "analyze.classify.twostep", AnalyzeTree = "analyze.classify.tree", TransformCreateTs = "transform.createts";
+        AnalyzeTwoStep = "analyze.classify.twostep", AnalyzeTree = "analyze.classify.tree", TransformCreateTs = "transform.createts",
+        AnalyzeRocAnalysis = "analyze.classify.rocanalysis", AnalyzeBayesOneSample = "analyze.bayes.onesample", AnalyzeBayesBinomial = "analyze.bayes.binomial", AnalyzeBayesRelated = "analyze.bayes.related",
+        AnalyzeBayesIndependent = "analyze.bayes.independent", AnalyzeBayesCorrelation = "analyze.bayes.correlation", AnalyzeBayesRegression = "analyze.bayes.regression", AnalyzeBayesAnova = "analyze.bayes.anova";
 
     public const string GraphsChartBuilder = "graphs.builder", GraphsBar = "graphs.bar", GraphsLine = "graphs.line",
         GraphsPie = "graphs.pie", GraphsBoxplot = "graphs.boxplot", GraphsScatter = "graphs.scatter", GraphsHistogram = "graphs.histogram";
@@ -275,7 +277,14 @@ public static class MenuModel
                 I("_Ratio...", "_Oran...", Cmd.AnalyzeRatio),
                 I("_P-P Plots...", "_P-P Çizimleri...", Cmd.AnalyzePPlot),
                 I("_Q-Q Plots...", "_Q-Q Çizimleri...", Cmd.AnalyzeQQPlot)),
-            M("Ba_yesian Statistics", "Ba_yesci İstatistikler"),
+            M("Ba_yesian Statistics", "Ba_yesci İstatistikler",
+                I("_One Sample Normal...", "_Tek Örneklem Normal...", Cmd.AnalyzeBayesOneSample),
+                I("One Sample _Binomial...", "Tek Örneklem _Binom...", Cmd.AnalyzeBayesBinomial),
+                I("_Related Sample Normal...", "İ_lişkili Örneklem Normal...", Cmd.AnalyzeBayesRelated),
+                I("_Independent Sample Normal...", "_Bağımsız Örneklem Normal...", Cmd.AnalyzeBayesIndependent),
+                I("Pearson _Correlation...", "Pearson _Korelasyonu...", Cmd.AnalyzeBayesCorrelation),
+                I("_Linear Regression...", "_Doğrusal Regresyon...", Cmd.AnalyzeBayesRegression),
+                I("One-way _ANOVA...", "Tek Yönlü _ANOVA...", Cmd.AnalyzeBayesAnova)),
             M("Ta_bles", "_Tablolar",
                 I("_Custom Tables...", "Ö_zel Tablolar...", Cmd.AnalyzeCustomTables)),
             M("Co_mpare Means and Proportions", "_Ortalamaları ve Oranları Karşılaştır",
@@ -334,7 +343,7 @@ public static class MenuModel
                 I("_Discriminant...", "_Diskriminant...", Cmd.AnalyzeDiscriminant),
                 I("_Nearest Neighbor...", "En Yakın _Komşu..."),
                 I("_ROC Curve...", "_ROC Eğrisi...", Cmd.AnalyzeRoc),
-                I("ROC _Analysis...", "ROC _Analizi...")),
+                I("ROC _Analysis...", "ROC _Analizi...", Cmd.AnalyzeRocAnalysis)),
             M("_Dimension Reduction", "_Boyut Azaltma",
                 I("_Factor...", "_Faktör...", Cmd.AnalyzeFactor),
                 I("_Correspondence Analysis...", "_Uyum Analizi...", Cmd.AnalyzeCorrespondence),
