@@ -2,7 +2,7 @@
 
 IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründeki 328 komut adı) ile StatForge'un söz dizimi işlemcisinin karşılaştırması. Yalnızca komut adları karşılaştırıldı; bir komutun "var" olması tüm alt komutlarının desteklendiği anlamına gelmez, desteklenmeyen seçenekler çıktıda uyarı verir.
 
-**Toplam:** 157 / 328 komut (48%). Bu belge `tools/coverage` betiğiyle yeniden üretilir.
+**Toplam:** 172 / 328 komut (52%). Bu belge `tools/coverage` betiğiyle yeniden üretilir.
 
 ## Bayes ve güç analizi (11 / 19)
 
@@ -47,24 +47,27 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `OUTPUT SAVE` | — yok |  |
 | `PROCEDURE OUTPUT` | — yok |  |
 
-## Dosya ve veri kümeleri (8 / 33)
+## Dosya ve veri kümeleri (17 / 33)
 
 | Komut | Durum | Not |
 |---|---|---|
+| `APPLY DICTIONARY` | ✅ var |  |
+| `COMPARE DATASETS` | 🟡 kısmi | /SAVE yok |
 | `DATA LIST` | 🟡 kısmi | FIXED, FREE, LIST |
 | `DATAFILE ATTRIBUTE` | ✅ var |  |
-| `DATASET ACTIVATE` | 🟡 kısmi | tek veri kümesi |
-| `DATASET NAME` | 🟡 kısmi | tek veri kümesi |
+| `DATASET ACTIVATE` | 🟡 kısmi | tek veri penceresi: etkin veri kümesi değiştirilir |
+| `DATASET CLOSE` | ✅ var |  |
+| `DATASET COPY` | ✅ var |  |
+| `DATASET DECLARE` | ✅ var |  |
+| `DATASET DISPLAY` | ✅ var |  |
+| `DATASET NAME` | ✅ var |  |
 | `FILE LABEL` | ✅ var |  |
 | `GET` | ✅ var |  |
 | `GET DATA` | 🟡 kısmi | CSV ve Excel |
 | `SAVE` | ✅ var |  |
-| `APPLY DICTIONARY` | — yok |  |
-| `COMPARE DATASETS` | — yok |  |
-| `DATASET CLOSE` | — yok |  |
-| `DATASET COPY` | — yok |  |
-| `DATASET DECLARE` | — yok |  |
-| `DATASET DISPLAY` | — yok |  |
+| `SAVE TRANSLATE` | 🟡 kısmi | CSV, TAB, XLSX ve SAV; eski .xls, SAS/Stata ve veritabanları yok |
+| `SYSFILE INFO` | ✅ var |  |
+| `UPDATE` | 🟡 kısmi | /IN, /RENAME ve /MAP yok |
 | `EXPORT` | — yok |  |
 | `FILE HANDLE` | — yok |  |
 | `GET CAPTURE` | — yok |  |
@@ -79,11 +82,8 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `REPOSITORY COPY` | — yok |  |
 | `SAVE CODEPAGE` | — yok |  |
 | `SAVE DATA COLLECTION` | — yok |  |
-| `SAVE TRANSLATE` | — yok |  |
 | `SAVETM1` | — yok |  |
 | `STAR JOIN` | — yok |  |
-| `SYSFILE INFO` | — yok |  |
-| `UPDATE` | — yok |  |
 
 ## Grafikler (3 / 9)
 
@@ -192,7 +192,7 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `CSSELECT` | — yok |  |
 | `CSTABULATE` | — yok |  |
 
-## Program, oturum ve veri girişi (20 / 57)
+## Program, oturum ve veri girişi (26 / 57)
 
 | Komut | Durum | Not |
 |---|---|---|
@@ -202,6 +202,7 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `DOCUMENT` | ✅ var |  |
 | `DROP DOCUMENTS` | ✅ var |  |
 | `ECHO` | ✅ var |  |
+| `ERASE` | ✅ var |  |
 | `EXECUTE` | ✅ var |  |
 | `FINISH` | ✅ var |  |
 | `INCLUDE` | ✅ var |  |
@@ -210,12 +211,17 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `NEW FILE` | ✅ var |  |
 | `NUMERIC` | ✅ var |  |
 | `PRESERVE` | ✅ var |  |
+| `PRINT` | 🟡 kısmi | biçim belirtimleri yok sayılır, değişkenin kendi biçimi kullanılır |
+| `PRINT EJECT` | ✅ var |  |
 | `PRINT FORMATS` | ✅ var |  |
+| `PRINT SPACE` | ✅ var |  |
 | `RESTORE` | ✅ var |  |
 | `SET` | 🟡 kısmi | SEED ve MXLOOPS uygulanır, diğerleri saklanır |
 | `SHOW` | ✅ var |  |
 | `STRING` | ✅ var |  |
+| `WRITE` | 🟡 kısmi | biçim belirtimleri yok sayılır |
 | `WRITE FORMATS` | ✅ var |  |
+| `XSAVE` | ✅ var |  |
 | `BEGIN EXPR` | — yok |  |
 | `BEGIN GPL` | — yok |  |
 | `BEGIN GRAPHSRV` | — yok |  |
@@ -229,7 +235,6 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `END INPUT PROGRAM` | — yok |  |
 | `END MATRIX` | — yok |  |
 | `END PROGRAM` | — yok |  |
-| `ERASE` | — yok |  |
 | `EXTENSION` | — yok |  |
 | `FILE TYPE` | — yok |  |
 | `HOST` | — yok |  |
@@ -243,16 +248,11 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `MCONVERT` | — yok |  |
 | `PERMISSIONS` | — yok |  |
 | `POINT` | — yok |  |
-| `PRINT` | — yok |  |
-| `PRINT EJECT` | — yok |  |
-| `PRINT SPACE` | — yok |  |
 | `RECORD TYPE` | — yok |  |
 | `REPEATING DATA` | — yok |  |
 | `REREAD` | — yok |  |
 | `SCRIPT` | — yok |  |
 | `TDISPLAY` | — yok |  |
-| `WRITE` | — yok |  |
-| `XSAVE` | — yok |  |
 
 ## Veri madenciliği, sinir ağları, modeller (1 / 34)
 

@@ -11,7 +11,6 @@ $partial = @{
     'GLM' = 'tekrarlı ölçümler (WSFACTOR) yok; çok bağımlı değişkende /EMMEANS, /POSTHOC, /PLOT ve /SAVE yok'; 'GET DATA' = 'CSV ve Excel'; 'GRAPH' = 'çubuk, çizgi, pasta, histogram, saçılım';
     'DISPLAY' = 'DICTIONARY / VARIABLES'; 'FACTOR' = 'PC ve PAF; dik döndürmeler'; 'UNIANOVA' = 'Tip I/III KT';
     'MATCH FILES' = 'tek veri kümesi modeli: /FILE=* ve dosyalar'; 'ADD FILES' = 'tek veri kümesi modeli: /FILE=* ve dosyalar';
-    'DATASET NAME' = 'tek veri kümesi'; 'DATASET ACTIVATE' = 'tek veri kümesi';
     'CLUSTER' = 'SEUCLID, EUCLID, BLOCK, CHEBYCHEV, COSINE, CORRELATION; buz saçağı grafiği yok'; 'QUICK CLUSTER' = '/INITIAL ve /FILE yok';
     'DISCRIMINANT' = 'doğrudan giriş (adımsal seçim yok)'; 'KM' = '/STRATA ve /SAVE yok'; 'ROC' = 'parametrik olmayan (FREE) standart hata';
     'PPLOT' = 'NORMAL, EXPONENTIAL, UNIFORM, LOGISTIC, LAPLACE; dönüşüm yok'; 'CURVEFIT' = '11 model; /SAVE yok';
