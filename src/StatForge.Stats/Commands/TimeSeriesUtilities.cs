@@ -138,6 +138,7 @@ public static class TimeSeriesUtilities
         int period = units.Count > 1 ? units[^1].Period : 0;
         s.Settings[DatePeriodKey] = period.ToString();
         s.Settings["DATE.SPEC"] = string.Join(" ", units.Select(u => u.Key));
+        s.Settings["DATE.RAW"] = string.Join(" ", tokens.Select(t => t.Text));
     }
 
     // ---- TSET / TSHOW -------------------------------------------------------------------------------
@@ -166,7 +167,7 @@ public static class TimeSeriesUtilities
             if (main[i].Kind != TokenKind.Identifier) continue;
             var args = new List<Token>();
             int j = i + 1;
-            for (; j < main.Count && !(main[j].Kind == TokenKind.Identifier && (j + 1 >= main.Count || main[j + 1].IsPunct("=") || TsetKeys.Contains(main[j].Text.ToUpperInvariant()) || main[j].Is("DEFAULT"))); j++) args.Add(main[j]);
+            for (; j < main.Count && !(main[j].Kind == TokenKind.Identifier && !main[j - 1].IsPunct("=") && (j + 1 >= main.Count || main[j + 1].IsPunct("=") || TsetKeys.Contains(main[j].Text.ToUpperInvariant()) || main[j].Is("DEFAULT"))); j++) args.Add(main[j]);
             Set(main[i].Text, args);
             i = j - 1;
         }
