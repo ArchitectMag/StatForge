@@ -27,6 +27,7 @@ public sealed class ExpressionCompiler
     private static Random Rng => StatForge.Stats.Rand.Shared;
 
     private readonly IReadOnlyDictionary<string, List<string>>? _vectors;
+    private Func<string, Func<int, XValue>?>? _resolve;
 
     private ExpressionCompiler(Dataset ds, List<Token> tokens, IReadOnlyDictionary<string, List<string>>? vectors)
     {
@@ -39,6 +40,15 @@ public sealed class ExpressionCompiler
     public static Func<int, XValue> Compile(Dataset ds, List<Token> tokens, IReadOnlyDictionary<string, List<string>>? vectors = null)
     {
         var c = new ExpressionCompiler(ds, tokens, vectors);
+        var f = c.Or();
+        if (c._p < tokens.Count) throw new SyntaxException($"Unexpected '{tokens[c._p]}' in expression.");
+        return f;
+    }
+
+    /// <summary>Compiles an expression in which <paramref name="resolve"/> may supply names that are not variables (model parameters, temporary values).</summary>
+    public static Func<int, XValue> Compile(Dataset ds, List<Token> tokens, Func<string, Func<int, XValue>?> resolve)
+    {
+        var c = new ExpressionCompiler(ds, tokens, null) { _resolve = resolve };
         var f = c.Or();
         if (c._p < tokens.Count) throw new SyntaxException($"Unexpected '{tokens[c._p]}' in expression.");
         return f;
@@ -214,6 +224,7 @@ public sealed class ExpressionCompiler
                 if (t.Is("$SYSMIS")) return _ => XValue.Missing;
                 if (Peek.IsPunct("(") && _vectors != null && _vectors.TryGetValue(t.Text, out var elems)) return VectorElement(t.Text, elems);
                 if (Peek.IsPunct("(")) return Function(t.Text);
+                if (_resolve?.Invoke(t.Text) is { } named) return named;
                 var v = _ds.Find(t.Text) ?? throw new SyntaxException($"Variable {t.Text} does not exist.");
                 return VariableRef(v, userMissingAsMissing: true);
             default:

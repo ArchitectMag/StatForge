@@ -122,7 +122,7 @@ public sealed class Session(DataEditor editor, OutputDocument output)
         Commands.PowerProcedures.RegisterAll();
         Commands.TimeSeriesProcedures.RegisterAll();
         Commands.ProbitProcedure.RegisterAll();
-        Commands.CodebookProcedure.RegisterAll(); Commands.QuantileRegression.RegisterAll(); Commands.RatioStatistics.RegisterAll(); Commands.SeasonProcedure.RegisterAll(); Commands.GenlinProcedure.RegisterAll(); Commands.TimeSeriesUtilities.RegisterAll(); Commands.ProportionsProcedure.RegisterAll(); Commands.AnovaProcedure.RegisterAll(); Commands.MvaProcedure.RegisterAll(); Commands.LoglinearProcedures.RegisterAll(); Commands.CorrespondenceOlap.RegisterAll(); Commands.NptestsProcedure.RegisterAll(); Commands.VarcompProcedure.RegisterAll();
+        Commands.CodebookProcedure.RegisterAll(); Commands.QuantileRegression.RegisterAll(); Commands.RatioStatistics.RegisterAll(); Commands.SeasonProcedure.RegisterAll(); Commands.GenlinProcedure.RegisterAll(); Commands.TimeSeriesUtilities.RegisterAll(); Commands.ProportionsProcedure.RegisterAll(); Commands.AnovaProcedure.RegisterAll(); Commands.MvaProcedure.RegisterAll(); Commands.LoglinearProcedures.RegisterAll(); Commands.CorrespondenceOlap.RegisterAll(); Commands.NptestsProcedure.RegisterAll(); Commands.VarcompProcedure.RegisterAll(); Commands.NlrProcedure.RegisterAll();
     }
 
     public void ReplaceDataset(Dataset ds)
@@ -167,6 +167,8 @@ public sealed class Session(DataEditor editor, OutputDocument output)
                 RunBlock(commands.Skip(i).Take(end - i + 1).ToList());
                 i = end;
             }
+            else if (head == "MODEL" && Command.Parse(commands[i]).Name == "MODEL PROGRAM")
+                i = CollectModelProgram(commands, i);
             else if (BlockInterpreter.IsEnd(head) || head is "ELSE" or "ELSE IF" or "BREAK")
                 Fail(head, commands[i], $"{head} is not inside a matching DO IF / LOOP / DO REPEAT structure.");
             else if (head is "COMPUTE" or "IF" && Vectors.Count > 0 && BlockInterpreter.HasVectorTarget(commands[i], Vectors))
@@ -174,6 +176,36 @@ public sealed class Session(DataEditor editor, OutputDocument output)
             else
                 RunCommand(commands[i]);
         }
+    }
+
+    /// <summary>The MODEL PROGRAM block for the next NLR / CNLR command.</summary>
+    public Commands.ModelProgram? ModelProgram { get; set; }
+
+    /// <summary>Collects MODEL PROGRAM, its statements and optional DERIVATIVES / CONSTRAINED FUNCTIONS blocks up to NLR or CNLR; returns the index before that command.</summary>
+    private int CollectModelProgram(IReadOnlyList<string> commands, int start)
+    {
+        List<(string, double)> pars;
+        try { pars = Commands.NlrProcedure.ParseParameters(Command.Parse(commands[start])); }
+        catch (SyntaxException ex) { Fail("MODEL PROGRAM", commands[start], ex.Message); return start; }
+        var statements = new List<string>();
+        bool derivatives = false, constraints = false, inModel = true;
+        int i = start + 1;
+        for (; i < commands.Count; i++)
+        {
+            var cmd = Command.Parse(commands[i]);
+            if (cmd.Name is "NLR" or "CNLR") break;
+            if (cmd.Name == "DERIVATIVES") { derivatives = true; inModel = false; continue; }
+            if (cmd.Name == "CONSTRAINED FUNCTIONS") { constraints = true; inModel = false; continue; }
+            if (cmd.Name is not ("COMPUTE" or "IF")) break;
+            if (inModel) statements.Add(commands[i]);
+        }
+        if (i >= commands.Count || Command.Parse(commands[i]).Name is not ("NLR" or "CNLR"))
+        {
+            Fail("MODEL PROGRAM", commands[start], "MODEL PROGRAM must be followed by COMPUTE statements and an NLR or CNLR command.");
+            return i - 1;
+        }
+        ModelProgram = new Commands.ModelProgram(pars.Select(p => (p.Item1, p.Item2)).ToList(), statements, derivatives, constraints);
+        return i - 1;
     }
 
     private void RunBlock(List<string> block)

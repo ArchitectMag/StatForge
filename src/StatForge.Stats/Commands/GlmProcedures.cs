@@ -14,12 +14,13 @@ namespace StatForge.Stats.Commands;
 /// covariates, Type I / III sums of squares, descriptives, Levene's test, partial eta squared, parameter
 /// estimates, estimated marginal means, post hoc tests and profile plots.
 /// </summary>
-public static class GlmProcedures
+public static partial class GlmProcedures
 {
     public static void RegisterAll()
     {
         Session.Register("UNIANOVA", "Univariate Analysis of Variance", Unianova);
-        Session.Register("GLM", "Univariate Analysis of Variance", Glm);
+        Session.Register("GLM", "General Linear Model", Glm);
+        Session.Register("MANOVA", "Multivariate Analysis of Variance", Manova);
     }
 
     /// <summary>A model term: one variable (main effect) or several (interaction).</summary>
@@ -93,8 +94,7 @@ public static class GlmProcedures
     private static void Glm(Session s, Command c, OutputProcedure p)
     {
         var (deps, _, _) = VarList.SplitAt(s.Dataset, c.Main.Tokens, "BY");
-        if (deps.Count > 1)
-            throw new SyntaxException("GLM: more than one dependent variable (multivariate GLM) is not supported yet. Use one dependent variable.");
+        if (deps.Count > 1) { GlmMultivariate(s, c, p); return; }
         Unianova(s, c, p);
     }
 
