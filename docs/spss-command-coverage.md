@@ -2,7 +2,7 @@
 
 IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründeki 328 komut adı) ile StatForge'un söz dizimi işlemcisinin karşılaştırması. Yalnızca komut adları karşılaştırıldı; bir komutun "var" olması tüm alt komutlarının desteklendiği anlamına gelmez, desteklenmeyen seçenekler çıktıda uyarı verir.
 
-**Toplam:** 145 / 328 komut (44%). Bu belge `tools/coverage` betiğiyle yeniden üretilir.
+**Toplam:** 149 / 328 komut (45%). Bu belge `tools/coverage` betiğiyle yeniden üretilir.
 
 ## Bayes ve güç analizi (11 / 19)
 
@@ -99,7 +99,7 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `VGRAPH` | — yok |  |
 | `XGRAPH` | — yok |  |
 
-## İstatistik prosedürleri (40 / 73)
+## İstatistik prosedürleri (44 / 73)
 
 | Komut | Durum | Not |
 |---|---|---|
@@ -109,6 +109,7 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `CLEAR TRANSFORMATIONS` | ✅ var |  |
 | `CLUSTER` | 🟡 kısmi | SEUCLID, EUCLID, BLOCK, CHEBYCHEV, COSINE, CORRELATION; buz saçağı grafiği yok |
 | `CORRELATIONS` | ✅ var |  |
+| `CORRESPONDENCE` | 🟡 kısmi | yalnız CHISQ ölçüsü ve vaka verisi; TABLE=ALL, /SUPPLEMENTARY, /EQUAL ve /OUTFILE yok |
 | `COXREG` | 🟡 kısmi | ENTER ve gösterge karşıtlığı; zamana bağlı ortak değişken yok |
 | `CROSSTABS` | ✅ var |  |
 | `CURVEFIT` | 🟡 kısmi | 11 model; /SAVE yok |
@@ -119,7 +120,9 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `FLEISS MULTIRATER KAPPA` | ✅ var |  |
 | `FREQUENCIES` | ✅ var |  |
 | `GENLIN` | 🟡 kısmi | yalnız ana etkiler; /REPEATED (GEE), /EMMEANS, MULTINOMIAL ve TWEEDIE yok |
+| `GENLOG` | 🟡 kısmi | /CSTRUCTURE, /GRESID, /GLOR, /PLOT ve /SAVE yok |
 | `GLM` | 🟡 kısmi | yalnız tek bağımlı değişken (UNIANOVA ile aynı) |
+| `HILOGLINEAR` | 🟡 kısmi | /CWEIGHT (yapısal sıfırlar) ve /PLOT yok |
 | `KM` | 🟡 kısmi | /STRATA ve /SAVE yok |
 | `LOGISTIC REGRESSION` | ✅ var |  |
 | `MEANS` | ✅ var |  |
@@ -127,6 +130,7 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `NOMREG` | 🟡 kısmi | yalnız ana etkiler; adımsal yöntem yok |
 | `NONPAR CORR` | ✅ var |  |
 | `NPAR TESTS` | ✅ var |  |
+| `OLAP CUBES` | 🟡 kısmi | /CREATE yok |
 | `ONEWAY` | ✅ var |  |
 | `PARTIAL CORR` | ✅ var |  |
 | `PLUM` | 🟡 kısmi | yalnız ana etkiler; /SCALE yok |
@@ -150,12 +154,9 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `CATREG` | — yok |  |
 | `CNLR` | — yok |  |
 | `CONJOINT` | — yok |  |
-| `CORRESPONDENCE` | — yok |  |
 | `CREATE` | — yok |  |
 | `CTABLES` | — yok |  |
 | `DERIVATIVES` | — yok |  |
-| `GENLOG` | — yok |  |
-| `HILOGLINEAR` | — yok |  |
 | `HOMALS` | — yok |  |
 | `LOGLINEAR` | — yok |  |
 | `MANOVA` | — yok |  |
@@ -163,7 +164,6 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `MULTIPLE CORRESPONDENCE` | — yok |  |
 | `NLR` | — yok |  |
 | `NPTESTS` | — yok |  |
-| `OLAP CUBES` | — yok |  |
 | `ORTHOPLAN` | — yok |  |
 | `OVERALS` | — yok |  |
 | `PLANCARDS` | — yok |  |

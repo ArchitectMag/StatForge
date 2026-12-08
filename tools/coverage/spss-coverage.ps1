@@ -23,7 +23,9 @@ $partial = @{
     'POWER MEANS INDEPENDENT' = 'iki SD verilirse Welch yaklaşımı'; 'POWER ONEWAY ANOVA' = 'karşıtlık testleri yok'; 'CODEBOOK' = 'ayrılmış öznitelikler yok';
     'POWER UNIVARIATE LINEAR' = 'MODEL=RANDOM yok'; 'POWER PROPORTIONS RELATED' = 'VALUES biçimi SPSS belgesinden doğrulanamadı'; 'QUANTILE REGRESSION' = 'yalnız ana etkiler, REGWGT ve tahmin tabloları yok'; 'RATIO STATISTICS' = '/OUTFILE yok, ağırlıklar yok sayılır'; 'SEASON' = '/APPLY yok, STC uç noktaları yaklaşık';
     'GENLIN' = 'yalnız ana etkiler; /REPEATED (GEE), /EMMEANS, MULTINOMIAL ve TWEEDIE yok'; 'DATE' = 'MONTH DAY için takvim günleri yok'; 'TSPLOT' = '/APPLY ve /MARK yok'; 'CASEPLOT' = '/APPLY ve /MARK yok';
-    'ANOVA' = 'tek dizayn belirtimi; MCA ana etkiler modelinden'; 'MVA' = '/CROSSTAB, /DPATTERN, /MPATTERN, /REGRESSION ve EM OUTFILE yok; EM yalnız normal dağılım';
+    'ANOVA' = 'tek dizayn belirtimi; MCA ana etkiler modelinden';
+    'HILOGLINEAR' = '/CWEIGHT (yapısal sıfırlar) ve /PLOT yok'; 'GENLOG' = '/CSTRUCTURE, /GRESID, /GLOR, /PLOT ve /SAVE yok';
+    'CORRESPONDENCE' = 'yalnız CHISQ ölçüsü ve vaka verisi; TABLE=ALL, /SUPPLEMENTARY, /EQUAL ve /OUTFILE yok'; 'OLAP CUBES' = '/CREATE yok'; 'MVA' = '/CROSSTAB, /DPATTERN, /MPATTERN, /REGRESSION ve EM OUTFILE yok; EM yalnız normal dağılım';
 }
 function Group-Of($n) {
     switch -Regex ($n) {

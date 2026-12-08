@@ -54,7 +54,8 @@ public static class Cmd
         AnalyzeRatio = "analyze.desc.ratio", AnalyzeQuantile = "analyze.reg.quantile", AnalyzeSeason = "analyze.forecast.season",
         AnalyzeGenlin = "analyze.genlin", DataDefineDates = "data.dates", AnalyzeSequenceCharts = "analyze.forecast.tsplot",
         AnalyzePropOneSample = "analyze.prop.onesample", AnalyzePropIndependent = "analyze.prop.independent", AnalyzePropPaired = "analyze.prop.paired",
-        AnalyzeMva = "analyze.mva";
+        AnalyzeMva = "analyze.mva", AnalyzeLoglinGeneral = "analyze.loglinear.general", AnalyzeLoglinModelSelection = "analyze.loglinear.hiloglinear",
+        AnalyzeCorrespondence = "analyze.dimred.correspondence", AnalyzeOlap = "analyze.reports.olap";
 
     public const string GraphsChartBuilder = "graphs.builder", GraphsBar = "graphs.bar", GraphsLine = "graphs.line",
         GraphsPie = "graphs.pie", GraphsBoxplot = "graphs.boxplot", GraphsScatter = "graphs.scatter", GraphsHistogram = "graphs.histogram";
@@ -255,7 +256,7 @@ public static class MenuModel
                     I("_Univariate Linear...", "_Tek Değişkenli Doğrusal...", Cmd.PowerLinear))),
             M("Re_ports", "_Raporlar",
                 I("_Codebook...", "_Kod Kitabı...", Cmd.AnalyzeCodebook),
-                I("_OLAP Cubes...", "_OLAP Küpleri..."),
+                I("_OLAP Cubes...", "_OLAP Küpleri...", Cmd.AnalyzeOlap),
                 I("Case _Summaries...", "Vaka _Özetleri...", Cmd.AnalyzeCaseSummaries),
                 I("Report Summaries in _Rows...", "Satırlarda Rapor Özetleri..."),
                 I("Report Summaries in _Columns...", "Sütunlarda Rapor Özetleri...")),
@@ -311,7 +312,10 @@ public static class MenuModel
                 I("_Quantile...", "_Kantil...", Cmd.AnalyzeQuantile),
                 M("_Optimal Scaling (CATREG)...", "_En İyi Ölçekleme (CATREG)...")),
             I("Mediation Analysis...", "Aracılık Analizi..."),
-            M("L_oglinear", "_Loglineer"),
+            M("L_oglinear", "_Loglineer",
+                I("_General...", "_Genel...", Cmd.AnalyzeLoglinGeneral),
+                I("_Logit...", "_Logit..."),
+                I("_Model Selection...", "_Model Seçimi...", Cmd.AnalyzeLoglinModelSelection)),
             M("Neural Net_works", "Sinir _Ağları"),
             M("Classi_fy", "_Sınıflandır",
                 I("_TwoStep Cluster...", "_İki Aşamalı Kümeleme..."),
@@ -325,7 +329,7 @@ public static class MenuModel
                 I("ROC _Analysis...", "ROC _Analizi...")),
             M("_Dimension Reduction", "_Boyut Azaltma",
                 I("_Factor...", "_Faktör...", Cmd.AnalyzeFactor),
-                I("_Correspondence Analysis...", "_Uyum Analizi..."),
+                I("_Correspondence Analysis...", "_Uyum Analizi...", Cmd.AnalyzeCorrespondence),
                 I("_Optimal Scaling...", "_En İyi Ölçekleme...")),
             M("Sc_ale", "Ö_lçek",
                 I("_Reliability Analysis...", "_Güvenilirlik Analizi...", Cmd.AnalyzeReliability),
