@@ -8,7 +8,7 @@ $registered = Get-ChildItem (Join-Path $Repo 'src') -Recurse -Filter *.cs | Wher
 $alias = @{ 'GET' = 'GET FILE'; 'SAVE' = 'SAVE OUTFILE'; 'DELETE VARIABLES' = 'DELETE'; 'RENAME VARIABLES' = 'RENAME' }
 $structural = @('BEGIN DATA', 'COMMENT', 'DO IF', 'ELSE', 'ELSE IF', 'END IF', 'LOOP', 'END LOOP', 'BREAK', 'DO REPEAT', 'END REPEAT')
 $partial = @{
-    'GLM' = 'yalnız tek bağımlı değişken (UNIANOVA ile aynı)'; 'GET DATA' = 'CSV ve Excel'; 'GRAPH' = 'çubuk, çizgi, pasta, histogram, saçılım';
+    'GLM' = 'tekrarlı ölçümler (WSFACTOR) yok; çok bağımlı değişkende /EMMEANS, /POSTHOC, /PLOT ve /SAVE yok'; 'GET DATA' = 'CSV ve Excel'; 'GRAPH' = 'çubuk, çizgi, pasta, histogram, saçılım';
     'DISPLAY' = 'DICTIONARY / VARIABLES'; 'FACTOR' = 'PC ve PAF; dik döndürmeler'; 'UNIANOVA' = 'Tip I/III KT';
     'MATCH FILES' = 'tek veri kümesi modeli: /FILE=* ve dosyalar'; 'ADD FILES' = 'tek veri kümesi modeli: /FILE=* ve dosyalar';
     'DATASET NAME' = 'tek veri kümesi'; 'DATASET ACTIVATE' = 'tek veri kümesi';
@@ -27,6 +27,7 @@ $partial = @{
     'HILOGLINEAR' = '/CWEIGHT (yapısal sıfırlar) ve /PLOT yok'; 'GENLOG' = '/CSTRUCTURE, /GRESID, /GLOR, /PLOT ve /SAVE yok';
     'CORRESPONDENCE' = 'yalnız CHISQ ölçüsü ve vaka verisi; TABLE=ALL, /SUPPLEMENTARY, /EQUAL ve /OUTFILE yok'; 'OLAP CUBES' = '/CREATE yok'; 'MVA' = '/CROSSTAB, /DPATTERN, /MPATTERN, /REGRESSION ve EM OUTFILE yok; EM yalnız normal dağılım';
     'NPTESTS' = 'WALD_WOLFOWITZ, MOSES, HODGES_LEHMAN, MARGINAL_HOMOGENEITY, POISSON testleri ve güven aralıkları yok'; 'VARCOMP' = '/REGWGT, /OUTFILE, iç içe terimler yok; en çok 3000 vaka';
+    'MANOVA' = 'tekrarlı ölçümler (WSFACTORS), /CONTRAST, /DISCRIM, /PCOMPS ve iç içe terimler yok'; 'NLR' = 'türevler sayısal; /LOSS, /BOOTSTRAP ve /OUTFILE yok'; 'CNLR' = 'yalnız tek parametreli sınırlar; CONSTRAINED FUNCTIONS, /LOSS ve /BOOTSTRAP yok'; 'MODEL PROGRAM' = 'yalnız COMPUTE ve IF'; 'DERIVATIVES' = 'okunur ama kullanılmaz (türevler sayısal)';
 }
 function Group-Of($n) {
     switch -Regex ($n) {

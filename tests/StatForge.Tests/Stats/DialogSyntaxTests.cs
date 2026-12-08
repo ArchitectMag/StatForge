@@ -107,6 +107,10 @@ public class DialogSyntaxTests : StatsTestBase
                 (Cmd.AnalyzeVarcomp, "fixed") => ["grp"],
                 (Cmd.AnalyzeVarcomp, "random") => ["g3"],
                 (Cmd.AnalyzeVarcomp, "covs") => [],
+                (Cmd.AnalyzeMultivariate, "dep") => ["s1", "s2"],
+                (Cmd.AnalyzeMultivariate, "fixed") => ["g3"],
+                (Cmd.AnalyzeMultivariate, "cov") => [],
+                (Cmd.AnalyzeNonlinear, "dep") => ["s2"],
                 _ => VarsById.TryGetValue(box.Id, out var x) ? x : ["s1"],
             };
             v.VarLists[box.Id] = [.. (box.Multi ? vars : vars.Take(1))];
@@ -114,6 +118,7 @@ public class DialogSyntaxTests : StatsTestBase
         foreach (var f in All(def.Items).OfType<Field>())
             if (FieldValues.TryGetValue(f.Id, out var val) && (f.Required || val != "" && v.S(f.Id) == "")) v.Set(f.Id, val);
         if (def.Command == Cmd.AnalyzeNparKInd) { v.Set("g1", "1"); v.Set("g2", "3"); }
+        if (def.Command == Cmd.AnalyzeNonlinear) { v.Set("params", "a=1 b=0.5"); v.Set("expr", "a + b*s1"); }
         if (All(def.Items).OfType<Field>().Any(f => f.Id == "file"))
         {
             v.Set("file", SampleSav.Value);

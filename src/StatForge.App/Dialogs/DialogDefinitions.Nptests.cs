@@ -5,7 +5,7 @@ namespace StatForge.App.Dialogs;
 
 public static partial class DialogDefinitions
 {
-    /// <summary>Nonparametric Tests > One Sample / Independent Samples / Related Samples (NPTESTS), General Linear Model > Variance Components.</summary>
+    /// <summary>Nonparametric Tests > One Sample / Independent / Related Samples (NPTESTS), General Linear Model > Variance Components and Multivariate, Regression > Nonlinear.</summary>
     private static IEnumerable<DialogDef> NptestsAndVarcompDialogs()
     {
         static string Tail(Values v) => string.Join("\n",
@@ -128,6 +128,80 @@ public static partial class DialogDefinitions
         {
             Validate = v => v.Vars("random").Intersect(v.Vars("fixed")).Any() || v.Vars("random").Contains(v.Var("dep") ?? "")
                 ? Loc.T("A variable can be in only one list.", "Bir değişken yalnızca bir listede olabilir.") : null,
+        };
+
+        // ================= Analyze > General Linear Model > Multivariate =================
+        yield return new DialogDef(Cmd.AnalyzeMultivariate, "Multivariate", "Çok Değişkenli",
+        [
+            new VarBox("dep", "Dependent Variables", "Bağımlı Değişkenler", NumericOnly: true, Min: 2),
+            new VarBox("fixed", "Fixed Factor(s)", "Sabit Faktör(ler)"),
+            new VarBox("cov", "Covariate(s)", "Ortak Değişken(ler)", NumericOnly: true),
+            new Sub("Model...", "Model...",
+            [
+                new Radio("model", "Specify Model", "Modeli Belirt",
+                    [new("FULL", "Full factorial", "Tam faktöriyel"), new("MAIN", "Main effects only", "Yalnızca ana etkiler")], "FULL"),
+                new Radio("ss", "Sum of squares", "Kareler toplamı", [new("3", "Type III", "Tip III"), new("1", "Type I", "Tip I")], "3"),
+            ]),
+            new Sub("Options...", "Seçenekler...",
+            [
+                new Group("Display", "Görüntüle",
+                [
+                    new Check("desc", "Descriptive statistics", "Tanımlayıcı istatistikler"), new Check("etasq", "Estimates of effect size", "Etki büyüklüğü tahminleri"),
+                    new Check("homog", "Homogeneity tests", "Homojenlik testleri"), new Check("rsscp", "Residual SSCP matrix", "Artık SSCP matrisi"),
+                ], true),
+                new Field("alpha", "Significance level", "Anlamlılık düzeyi", "0.05", Width: 60),
+            ]),
+        ], v =>
+        {
+            var factors = v.Vars("fixed");
+            var covs = v.Vars("cov");
+            var design = new List<string>(covs);
+            if (v.S("model") == "MAIN") design.AddRange(factors);
+            else
+                for (int size = 1; size <= factors.Count; size++)
+                    foreach (int mask in Enumerable.Range(1, (1 << factors.Count) - 1).Where(m => System.Numerics.BitOperations.PopCount((uint)m) == size))
+                        design.Add(string.Join("*", factors.Where((_, i) => (mask & (1 << i)) != 0)));
+            string print = Words(v, ("desc", "DESCRIPTIVE"), ("etasq", "ETASQ"), ("homog", "HOMOGENEITY"), ("rsscp", "RSSCP"));
+            return Join($"GLM {v.VarText("dep")}" + (factors.Count > 0 ? $" BY {string.Join(" ", factors)}" : "") + (covs.Count > 0 ? $" WITH {string.Join(" ", covs)}" : ""),
+                Sub($"METHOD=SSTYPE({v.S("ss")})"),
+                Sub("INTERCEPT=INCLUDE"),
+                If(print != "", Sub($"PRINT={print}")),
+                Sub($"CRITERIA=ALPHA({Num(v.S("alpha"), "0.05")})"),
+                Sub($"DESIGN={string.Join(" ", design)}"));
+        })
+        {
+            Validate = v => v.Vars("fixed").Count + v.Vars("cov").Count > 0 ? null
+                : Loc.T("Select at least one fixed factor or covariate.", "En az bir sabit faktör veya ortak değişken seçin."),
+        };
+
+        // ================= Analyze > Regression > Nonlinear (MODEL PROGRAM + NLR / CNLR) =================
+        yield return new DialogDef(Cmd.AnalyzeNonlinear, "Nonlinear Regression", "Doğrusal Olmayan Regresyon",
+        [
+            new VarBox("dep", "Dependent", "Bağımlı", Multi: false, NumericOnly: true, Min: 1),
+            new Field("expr", "Model Expression (e.g. a*EXP(b*x))", "Model İfadesi (ör. a*EXP(b*x))", "", Required: true, Width: 320),
+            new Field("params", "Parameters with starting values (e.g. a=1 b=0.1)", "Başlangıç değerli parametreler (ör. a=1 b=0.1)", "", Required: true, Width: 320),
+            new Field("bounds", "Constraints, optional (e.g. a >= 0; b <= 1)", "Kısıtlar, isteğe bağlı (ör. a >= 0; b <= 1)", "", Width: 320),
+            new Sub("Save...", "Kaydet...", [new Check("pred", "Predicted values", "Kestirilen değerler"), new Check("resid", "Residuals", "Artıklar"), new Check("deriv", "Derivatives", "Türevler")]),
+            new Sub("Options...", "Seçenekler...",
+            [
+                new Field("iter", "Maximum iterations", "En fazla yineleme", "100", Width: 60),
+                new Field("sscon", "Sum-of-squares convergence", "Kareler toplamı yakınsaması", "1E-8", Width: 80),
+                new Field("pcon", "Parameter convergence", "Parametre yakınsaması", "1E-8", Width: 80),
+            ]),
+        ], v =>
+        {
+            string bounds = v.S("bounds").Trim();
+            string proc = bounds == "" ? "NLR" : "CNLR";
+            string save = Words(v, ("pred", "PRED"), ("resid", "RESID"), ("deriv", "DERIVATIVES"));
+            return $"MODEL PROGRAM {v.S("params").Trim()}.\nCOMPUTE PRED_ = {v.S("expr").Trim()}.\n" + Join($"{proc} {v.Var("dep")}",
+                Sub("PRED PRED_"),
+                If(bounds != "", Sub($"BOUNDS {bounds}")),
+                If(save != "", Sub($"SAVE {save}")),
+                Sub($"CRITERIA ITER {Num(v.S("iter"), "100")} SSCON {Num(v.S("sscon"), "1E-8")} PCON {Num(v.S("pcon"), "1E-8")}"));
+        })
+        {
+            Validate = v => System.Text.RegularExpressions.Regex.IsMatch(v.S("params"), @"^\s*([A-Za-z_@#$][\w.@#$]*\s*=\s*[-+]?[\d.]+(E[-+]?\d+)?\s*,?\s*)+$", System.Text.RegularExpressions.RegexOptions.IgnoreCase)
+                ? null : Loc.T("Write each parameter as name=starting value, e.g. a=1 b=0.1.", "Her parametreyi ad=başlangıç değeri olarak yazın, ör. a=1 b=0.1."),
         };
     }
 }

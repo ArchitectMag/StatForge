@@ -57,7 +57,7 @@ public static class Cmd
         AnalyzeMva = "analyze.mva", AnalyzeLoglinGeneral = "analyze.loglinear.general", AnalyzeLoglinModelSelection = "analyze.loglinear.hiloglinear",
         AnalyzeCorrespondence = "analyze.dimred.correspondence", AnalyzeOlap = "analyze.reports.olap",
         AnalyzeNpOneSample = "analyze.np.onesample", AnalyzeNpIndependent = "analyze.np.independent", AnalyzeNpRelated = "analyze.np.related",
-        AnalyzeVarcomp = "analyze.glm.varcomp";
+        AnalyzeVarcomp = "analyze.glm.varcomp", AnalyzeMultivariate = "analyze.glm.multivariate", AnalyzeNonlinear = "analyze.reg.nonlinear";
 
     public const string GraphsChartBuilder = "graphs.builder", GraphsBar = "graphs.bar", GraphsLine = "graphs.line",
         GraphsPie = "graphs.pie", GraphsBoxplot = "graphs.boxplot", GraphsScatter = "graphs.scatter", GraphsHistogram = "graphs.histogram";
@@ -286,7 +286,7 @@ public static class MenuModel
                 I("Paired-Samples Proportions...", "Eşleştirilmiş-Örnekler Oranları...", Cmd.AnalyzePropPaired)),
             M("_General Linear Model", "_Genel Doğrusal Model",
                 I("_Univariate...", "_Tek Değişkenli...", Cmd.AnalyzeUnivariate),
-                I("_Multivariate...", "_Çok Değişkenli..."),
+                I("_Multivariate...", "_Çok Değişkenli...", Cmd.AnalyzeMultivariate),
                 I("_Repeated Measures...", "_Tekrarlı Ölçümler..."),
                 I("_Variance Components...", "_Varyans Bileşenleri...", Cmd.AnalyzeVarcomp)),
             M("Generali_zed Linear Models", "Genelleştirilmiş Doğrusal _Modeller",
@@ -308,7 +308,7 @@ public static class MenuModel
                 I("Or_dinal...", "_Sıralı...", Cmd.AnalyzeOrdinal),
                 I("_Probit...", "_Probit...", Cmd.AnalyzeProbit),
                 Sep,
-                I("_Nonlinear...", "_Doğrusal Olmayan..."),
+                I("_Nonlinear...", "_Doğrusal Olmayan...", Cmd.AnalyzeNonlinear),
                 I("_Weight Estimation...", "_Ağırlık Tahmini...", Cmd.AnalyzeWeightEstimation),
                 I("_2-Stage Least Squares...", "_2 Aşamalı En Az Kareler...", Cmd.Analyze2Sls),
                 I("_Quantile...", "_Kantil...", Cmd.AnalyzeQuantile),
