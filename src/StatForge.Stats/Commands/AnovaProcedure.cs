@@ -167,7 +167,7 @@ public static class AnovaProcedure
         if (c.Sub("MAXORDERS") is { } mo)
         {
             if (mo.Has("NONE")) maxOrder = 1;
-            else if (mo.Tokens.FirstOrDefault(t => t.Kind == TokenKind.Number) is { } mt) maxOrder = M.Max(1, (int)mt.Number);
+            else if (mo.Tokens.Any(t => t.Kind == TokenKind.Number)) maxOrder = M.Max(1, (int)mo.Tokens.First(t => t.Kind == TokenKind.Number).Number);
         }
         maxOrder = M.Min(maxOrder, factors.Count);
         var stats = c.Sub("STATISTICS");

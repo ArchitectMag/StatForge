@@ -97,6 +97,12 @@ public class DialogSyntaxTests : StatsTestBase
                 (Cmd.AnalyzeGenlin, "factors") => ["g3"],
                 (Cmd.AnalyzeGenlin, "covs") => ["s2"],
                 (Cmd.AnalyzeSequenceCharts, "id") => [],
+                (Cmd.AnalyzeLoglinModelSelection or Cmd.AnalyzeLoglinGeneral, "factors") => ["grp", "g3"],
+                (Cmd.AnalyzeLoglinGeneral, "covs") => [],
+                (Cmd.AnalyzeCorrespondence, "row") => ["g3"],
+                (Cmd.AnalyzeCorrespondence, "col") => ["cat"],
+                (Cmd.AnalyzeOlap, "vars") => ["s1"],
+                (Cmd.AnalyzeOlap, "groups") => ["grp", "g3"],
                 _ => VarsById.TryGetValue(box.Id, out var x) ? x : ["s1"],
             };
             v.VarLists[box.Id] = [.. (box.Multi ? vars : vars.Take(1))];
