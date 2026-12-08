@@ -33,8 +33,6 @@ public static class Transforms
         Session.Register("RENAME", "Rename Variables", RenameVariables, silent: true);
         Session.Register("AUTORECODE", "Autorecode", AutoRecode);
         Session.Register("EXECUTE", "Execute", (_, _, _) => { }, silent: true);
-        Session.Register("DATASET NAME", "Dataset Name", (s, c, _) => { if (c.Main.Tokens.Count > 0) s.Dataset.Name = c.Main.Tokens[0].Text; }, silent: true);
-        Session.Register("DATASET ACTIVATE", "Dataset Activate", (_, _, _) => { }, silent: true);
         Session.Register("NEW FILE", "New File", (s, _, _) => s.ReplaceDataset(new Dataset()), silent: true);
         Session.Register("DISPLAY DICTIONARY", "File Information", DisplayDictionary);
         Session.Register("DISPLAY", "File Information", DisplayDictionary);

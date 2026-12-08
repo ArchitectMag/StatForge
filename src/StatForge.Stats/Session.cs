@@ -61,6 +61,9 @@ public sealed class Session(DataEditor editor, OutputDocument output)
     /// <summary>SET MXLOOPS: the most iterations of a LOOP without an index clause.</summary>
     public int MaxLoops => Settings.TryGetValue("MXLOOPS", out var v) && int.TryParse(v, out int n) && n > 0 ? n : 40;
 
+    /// <summary>Open datasets other than the active one, by name (DATASET COPY / DECLARE / ACTIVATE).</summary>
+    public Dictionary<string, Dataset> NamedDatasets { get; } = new(StringComparer.OrdinalIgnoreCase);
+
     /// <summary>Multiple response sets defined with MRSETS, by name ($name).</summary>
     public Dictionary<string, Commands.MrSet> MultipleResponseSets { get; } = new(StringComparer.OrdinalIgnoreCase);
 
@@ -122,7 +125,7 @@ public sealed class Session(DataEditor editor, OutputDocument output)
         Commands.PowerProcedures.RegisterAll();
         Commands.TimeSeriesProcedures.RegisterAll();
         Commands.ProbitProcedure.RegisterAll();
-        Commands.CodebookProcedure.RegisterAll(); Commands.QuantileRegression.RegisterAll(); Commands.RatioStatistics.RegisterAll(); Commands.SeasonProcedure.RegisterAll(); Commands.GenlinProcedure.RegisterAll(); Commands.TimeSeriesUtilities.RegisterAll(); Commands.ProportionsProcedure.RegisterAll(); Commands.AnovaProcedure.RegisterAll(); Commands.MvaProcedure.RegisterAll(); Commands.LoglinearProcedures.RegisterAll(); Commands.CorrespondenceOlap.RegisterAll(); Commands.NptestsProcedure.RegisterAll(); Commands.VarcompProcedure.RegisterAll(); Commands.NlrProcedure.RegisterAll(); Commands.MixedProcedure.RegisterAll();
+        Commands.CodebookProcedure.RegisterAll(); Commands.QuantileRegression.RegisterAll(); Commands.RatioStatistics.RegisterAll(); Commands.SeasonProcedure.RegisterAll(); Commands.GenlinProcedure.RegisterAll(); Commands.TimeSeriesUtilities.RegisterAll(); Commands.ProportionsProcedure.RegisterAll(); Commands.AnovaProcedure.RegisterAll(); Commands.MvaProcedure.RegisterAll(); Commands.LoglinearProcedures.RegisterAll(); Commands.CorrespondenceOlap.RegisterAll(); Commands.NptestsProcedure.RegisterAll(); Commands.VarcompProcedure.RegisterAll(); Commands.NlrProcedure.RegisterAll(); Commands.MixedProcedure.RegisterAll(); Commands.FileUtilities.RegisterAll();
     }
 
     public void ReplaceDataset(Dataset ds)
