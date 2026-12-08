@@ -119,6 +119,9 @@ public class DialogSyntaxTests : StatsTestBase
                 (Cmd.AnalyzeMixedLinear, "covs") => ["s2"],
                 (Cmd.AnalyzeMixedLinear, "subject") => ["g3"],
                 (Cmd.AnalyzeMixedLinear, "rcovs") => [],
+                (Cmd.AnalyzeArima or Cmd.AnalyzeAreg, "dep") => ["s1"],
+                (Cmd.AnalyzeArima, "indep") => [],
+                (Cmd.AnalyzeAreg, "indep") => ["s2"],
                 _ => VarsById.TryGetValue(box.Id, out var x) ? x : ["s1"],
             };
             v.VarLists[box.Id] = [.. (box.Multi ? vars : vars.Take(1))];

@@ -2,7 +2,7 @@
 
 IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründeki 328 komut adı) ile StatForge'un söz dizimi işlemcisinin karşılaştırması. Yalnızca komut adları karşılaştırıldı; bir komutun "var" olması tüm alt komutlarının desteklendiği anlamına gelmez, desteklenmeyen seçenekler çıktıda uyarı verir.
 
-**Toplam:** 173 / 328 komut (53%). Bu belge `tools/coverage` betiğiyle yeniden üretilir.
+**Toplam:** 178 / 328 komut (54%). Bu belge `tools/coverage` betiğiyle yeniden üretilir.
 
 ## Bayes ve güç analizi (11 / 19)
 
@@ -354,25 +354,25 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `MULTIPLE IMPUTATION` | — yok |  |
 | `VALIDATEDATA` | — yok |  |
 
-## Zaman serileri ve tahmin (9 / 23)
+## Zaman serileri ve tahmin (14 / 23)
 
 | Komut | Durum | Not |
 |---|---|---|
 | `ACF` | 🟡 kısmi | /SEASONAL ve /APPLY yok |
+| `AREG` | ✅ var |  |
+| `ARIMA` | ✅ var |  |
 | `CASEPLOT` | 🟡 kısmi | /APPLY ve /MARK yok |
 | `CCF` | 🟡 kısmi | /SEASONAL ve /APPLY yok |
 | `DATE` | 🟡 kısmi | MONTH DAY için takvim günleri yok |
+| `EXSMOOTH` | ✅ var |  |
+| `FIT` | ✅ var |  |
 | `PACF` | 🟡 kısmi | /SEASONAL ve /APPLY yok |
+| `PREDICT` | ✅ var |  |
 | `SEASON` | 🟡 kısmi | /APPLY yok, STC uç noktaları yaklaşık |
 | `TSET` | ✅ var |  |
 | `TSHOW` | ✅ var |  |
 | `TSPLOT` | 🟡 kısmi | /APPLY ve /MARK yok |
-| `AREG` | — yok |  |
-| `ARIMA` | — yok |  |
 | `CLEAR TIME PROGRAM` | — yok |  |
-| `EXSMOOTH` | — yok |  |
-| `FIT` | — yok |  |
-| `PREDICT` | — yok |  |
 | `SPATIAL TEMPORAL PREDICTION` | — yok |  |
 | `SPECTRA` | — yok |  |
 | `TCM ANALYSIS` | — yok |  |

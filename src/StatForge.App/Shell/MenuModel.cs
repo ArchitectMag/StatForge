@@ -59,7 +59,8 @@ public static class Cmd
         AnalyzeNpOneSample = "analyze.np.onesample", AnalyzeNpIndependent = "analyze.np.independent", AnalyzeNpRelated = "analyze.np.related",
         AnalyzeVarcomp = "analyze.glm.varcomp", AnalyzeMultivariate = "analyze.glm.multivariate", AnalyzeNonlinear = "analyze.reg.nonlinear", AnalyzeMixedLinear = "analyze.mixed.linear",
         FileExportCsv = "file.export.csv", FileExportExcel = "file.export.excel", FileRenameDataset = "file.renamedataset",
-        DataCopyProperties = "data.copyproperties", DataCompareDatasets = "data.compare", AnalyzeCustomTables = "analyze.tables.custom";
+        DataCopyProperties = "data.copyproperties", DataCompareDatasets = "data.compare", AnalyzeCustomTables = "analyze.tables.custom",
+        AnalyzeExsmooth = "analyze.forecast.exsmooth", AnalyzeArima = "analyze.forecast.arima", AnalyzeAreg = "analyze.forecast.areg";
 
     public const string GraphsChartBuilder = "graphs.builder", GraphsBar = "graphs.bar", GraphsLine = "graphs.line",
         GraphsPie = "graphs.pie", GraphsBoxplot = "graphs.boxplot", GraphsScatter = "graphs.scatter", GraphsHistogram = "graphs.histogram";
@@ -355,6 +356,9 @@ public static class MenuModel
                     I("2 Re_lated Samples...", "2 İlgili Ö_rnekler...", Cmd.AnalyzeNpar2Rel),
                     I("K Rela_ted Samples...", "K İlgili Ör_nekler...", Cmd.AnalyzeNparKRel))),
             M("Forecas_ting", "_Tahmin",
+                I("_Exponential Smoothing...", "Üstel _Düzeltme...", Cmd.AnalyzeExsmooth),
+                I("A_RIMA...", "A_RIMA...", Cmd.AnalyzeArima),
+                I("Autoregre_ssion...", "Otoregre_syon...", Cmd.AnalyzeAreg),
                 I("_Autocorrelations...", "_Otokorelasyonlar...", Cmd.AnalyzeAutocorrelations),
                 I("Cross-_Correlations...", "Çapraz _Korelasyonlar...", Cmd.AnalyzeCrossCorrelations),
                 I("Seasonal _Decomposition...", "Mevsimsel _Ayrıştırma...", Cmd.AnalyzeSeason),
