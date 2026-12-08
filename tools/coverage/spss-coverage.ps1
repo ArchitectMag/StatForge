@@ -26,6 +26,7 @@ $partial = @{
     'ANOVA' = 'tek dizayn belirtimi; MCA ana etkiler modelinden';
     'HILOGLINEAR' = '/CWEIGHT (yapısal sıfırlar) ve /PLOT yok'; 'GENLOG' = '/CSTRUCTURE, /GRESID, /GLOR, /PLOT ve /SAVE yok';
     'CORRESPONDENCE' = 'yalnız CHISQ ölçüsü ve vaka verisi; TABLE=ALL, /SUPPLEMENTARY, /EQUAL ve /OUTFILE yok'; 'OLAP CUBES' = '/CREATE yok'; 'MVA' = '/CROSSTAB, /DPATTERN, /MPATTERN, /REGRESSION ve EM OUTFILE yok; EM yalnız normal dağılım';
+    'NPTESTS' = 'WALD_WOLFOWITZ, MOSES, HODGES_LEHMAN, MARGINAL_HOMOGENEITY, POISSON testleri ve güven aralıkları yok'; 'VARCOMP' = '/REGWGT, /OUTFILE, iç içe terimler yok; en çok 3000 vaka';
 }
 function Group-Of($n) {
     switch -Regex ($n) {

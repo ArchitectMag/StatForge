@@ -2,7 +2,7 @@
 
 IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründeki 328 komut adı) ile StatForge'un söz dizimi işlemcisinin karşılaştırması. Yalnızca komut adları karşılaştırıldı; bir komutun "var" olması tüm alt komutlarının desteklendiği anlamına gelmez, desteklenmeyen seçenekler çıktıda uyarı verir.
 
-**Toplam:** 149 / 328 komut (45%). Bu belge `tools/coverage` betiğiyle yeniden üretilir.
+**Toplam:** 151 / 328 komut (46%). Bu belge `tools/coverage` betiğiyle yeniden üretilir.
 
 ## Bayes ve güç analizi (11 / 19)
 
@@ -99,7 +99,7 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `VGRAPH` | — yok |  |
 | `XGRAPH` | — yok |  |
 
-## İstatistik prosedürleri (44 / 73)
+## İstatistik prosedürleri (46 / 73)
 
 | Komut | Durum | Not |
 |---|---|---|
@@ -130,6 +130,7 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `NOMREG` | 🟡 kısmi | yalnız ana etkiler; adımsal yöntem yok |
 | `NONPAR CORR` | ✅ var |  |
 | `NPAR TESTS` | ✅ var |  |
+| `NPTESTS` | 🟡 kısmi | WALD_WOLFOWITZ, MOSES, HODGES_LEHMAN, MARGINAL_HOMOGENEITY, POISSON testleri ve güven aralıkları yok |
 | `OLAP CUBES` | 🟡 kısmi | /CREATE yok |
 | `ONEWAY` | ✅ var |  |
 | `PARTIAL CORR` | ✅ var |  |
@@ -146,6 +147,7 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `SURVIVAL` | 🟡 kısmi | tek birinci derece faktör; Gehan testi gerçek sürelerle |
 | `T-TEST` | ✅ var |  |
 | `UNIANOVA` | 🟡 kısmi | Tip I/III KT |
+| `VARCOMP` | 🟡 kısmi | /REGWGT, /OUTFILE, iç içe terimler yok; en çok 3000 vaka |
 | `WLS` | 🟡 kısmi | /APPLY yok |
 | `ALSCAL` | — yok |  |
 | `ANACOR` | — yok |  |
@@ -163,7 +165,6 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `MIXED` | — yok |  |
 | `MULTIPLE CORRESPONDENCE` | — yok |  |
 | `NLR` | — yok |  |
-| `NPTESTS` | — yok |  |
 | `ORTHOPLAN` | — yok |  |
 | `OVERALS` | — yok |  |
 | `PLANCARDS` | — yok |  |
@@ -174,7 +175,6 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `REPORT` | — yok |  |
 | `RESPONSE RATE` | — yok |  |
 | `TABLES` | — yok |  |
-| `VARCOMP` | — yok |  |
 | `VERIFY` | — yok |  |
 
 ## Karmaşık örneklem (Complex Samples) (0 / 10)

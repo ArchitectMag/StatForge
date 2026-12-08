@@ -55,7 +55,9 @@ public static class Cmd
         AnalyzeGenlin = "analyze.genlin", DataDefineDates = "data.dates", AnalyzeSequenceCharts = "analyze.forecast.tsplot",
         AnalyzePropOneSample = "analyze.prop.onesample", AnalyzePropIndependent = "analyze.prop.independent", AnalyzePropPaired = "analyze.prop.paired",
         AnalyzeMva = "analyze.mva", AnalyzeLoglinGeneral = "analyze.loglinear.general", AnalyzeLoglinModelSelection = "analyze.loglinear.hiloglinear",
-        AnalyzeCorrespondence = "analyze.dimred.correspondence", AnalyzeOlap = "analyze.reports.olap";
+        AnalyzeCorrespondence = "analyze.dimred.correspondence", AnalyzeOlap = "analyze.reports.olap",
+        AnalyzeNpOneSample = "analyze.np.onesample", AnalyzeNpIndependent = "analyze.np.independent", AnalyzeNpRelated = "analyze.np.related",
+        AnalyzeVarcomp = "analyze.glm.varcomp";
 
     public const string GraphsChartBuilder = "graphs.builder", GraphsBar = "graphs.bar", GraphsLine = "graphs.line",
         GraphsPie = "graphs.pie", GraphsBoxplot = "graphs.boxplot", GraphsScatter = "graphs.scatter", GraphsHistogram = "graphs.histogram";
@@ -286,7 +288,7 @@ public static class MenuModel
                 I("_Univariate...", "_Tek Değişkenli...", Cmd.AnalyzeUnivariate),
                 I("_Multivariate...", "_Çok Değişkenli..."),
                 I("_Repeated Measures...", "_Tekrarlı Ölçümler..."),
-                I("_Variance Components...", "_Varyans Bileşenleri...")),
+                I("_Variance Components...", "_Varyans Bileşenleri...", Cmd.AnalyzeVarcomp)),
             M("Generali_zed Linear Models", "Genelleştirilmiş Doğrusal _Modeller",
                 I("_Generalized Linear Models...", "_Genelleştirilmiş Doğrusal Modeller...", Cmd.AnalyzeGenlin)),
             M("Mi_xed Models", "_Karma Modeller"),
@@ -336,9 +338,9 @@ public static class MenuModel
                 I("_Weighted Kappa...", "_Ağırlıklı Kappa...", Cmd.AnalyzeWeightedKappa),
                 I("_Fleiss Multiple Rater Kappa...", "_Fleiss Çok Değerlendiricili Kappa...", Cmd.AnalyzeFleissKappa)),
             M("_Nonparametric Tests", "_Parametrik Olmayan Testler",
-                I("_One Sample...", "_Bir Örnek..."),
-                I("_Independent Samples...", "_Bağımsız Örnekler..."),
-                I("_Related Samples...", "_İlgili Örnekler..."),
+                I("_One Sample...", "_Bir Örnek...", Cmd.AnalyzeNpOneSample),
+                I("_Independent Samples...", "_Bağımsız Örnekler...", Cmd.AnalyzeNpIndependent),
+                I("_Related Samples...", "_İlgili Örnekler...", Cmd.AnalyzeNpRelated),
                 M("_Legacy Dialogs", "_Eski İletişim Kutuları",
                     I("_Chi-square...", "_Ki-kare...", Cmd.AnalyzeNparChiSquare),
                     I("_Binomial...", "_Binom...", Cmd.AnalyzeNparBinomial),
