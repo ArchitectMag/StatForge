@@ -1,7 +1,7 @@
 # StatForge sürüm paketi: self-contained publish + Inno Setup kurulumu + taşınabilir zip.
-# Kullanım:  .\build\build-installer.ps1 [-Version 0.15.0]
+# Kullanım:  .\build\build-installer.ps1 [-Version 0.16.0]
 # Gereksinim: .NET 10 SDK ve Inno Setup 6 (winget install JRSoftware.InnoSetup)
-param([string]$Version = "0.15.0")
+param([string]$Version = "0.16.0")
 $ErrorActionPreference = "Stop"
 
 $root = Split-Path $PSScriptRoot -Parent
