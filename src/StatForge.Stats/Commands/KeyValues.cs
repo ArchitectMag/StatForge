@@ -7,7 +7,7 @@ namespace StatForge.Stats.Commands;
 /// Reads KEY=value specifications inside a subcommand, as used by the newer procedures (KNN, LINEAR, MULTIPLE IMPUTATION):
 /// the value runs from the "=" to the next KEY= at the same parenthesis depth.
 /// </summary>
-internal static class KeyValues
+public static class KeyValues
 {
     /// <summary>The tokens of KEY=…; null when the key is absent.</summary>
     public static List<Token>? Get(IReadOnlyList<Token>? t, string key)

@@ -76,7 +76,7 @@ public static class FileUtilities
         return null;
     }
 
-    private static List<Variable> KeepDrop(Session s, Command c, Dataset ds)
+    public static List<Variable> KeepDrop(Session s, Command c, Dataset ds)
     {
         var vars = ds.Variables.ToList();
         foreach (var sub in c.Subcommands)
@@ -97,7 +97,7 @@ public static class FileUtilities
     }
 
     /// <summary>A dataset holding only the given variables of <paramref name="ds"/> (all cases).</summary>
-    private static Dataset Subset(Dataset ds, List<Variable> vars)
+    public static Dataset Subset(Dataset ds, List<Variable> vars)
     {
         var d = Copy(ds);
         var keep = vars.Select(v => v.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -166,7 +166,7 @@ public static class FileUtilities
             ?? throw new SyntaxException($"{Proc}: OUTFILE='file' is required.");
         path = s.ResolvePath(path);
         string type = c.Sub("TYPE")?.Tokens.Where(t => t.Kind == TokenKind.Identifier).Select(t => t.Text.ToUpperInvariant()).FirstOrDefault()
-            ?? Path.GetExtension(path).ToLowerInvariant() switch { ".csv" => "CSV", ".txt" or ".dat" or ".tab" => "TAB", ".xlsx" => "XLSX", ".xls" => "XLS", ".sav" => "SAV", _ => "CSV" };
+            ?? Path.GetExtension(path).ToLowerInvariant() switch { ".csv" => "CSV", ".txt" or ".dat" or ".tab" => "TAB", ".xlsx" => "XLSX", ".xls" => "XLS", ".sav" => "SAV", ".dta" => "STATA", ".por" => "PORTABLE", _ => "CSV" };
         bool replace = c.HasSub("REPLACE");
         if (File.Exists(path) && !replace) throw new SyntaxException($"{Proc}: {path} already exists. Add /REPLACE to overwrite it.");
         var vars = KeepDrop(s, c, s.Dataset);
@@ -227,9 +227,13 @@ public static class FileUtilities
                 (Session.FileSaver ?? throw new SyntaxException("Writing data files from syntax is not available here."))(Subset(ds, vars), path);
                 break;
             default:
-                throw new SyntaxException($"{Proc}: /TYPE={type} is not supported yet; use CSV, TAB, XLSX or SAV.");
+                if (ExternalWriters.TryGetValue(type, out var writer)) { writer(Subset(ds, vars), path); break; }
+                throw new SyntaxException($"{Proc}: /TYPE={type} is not supported yet; use CSV, TAB, XLSX, SAV{string.Concat(ExternalWriters.Keys.Select(k => ", " + k))}.");
         }
     }
+
+    /// <summary>Further SAVE TRANSLATE /TYPE writers supplied by the application (STATA, PORTABLE), by type keyword.</summary>
+    public static Dictionary<string, Action<Dataset, string>> ExternalWriters { get; } = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>A minimal Office Open XML workbook with one sheet: header row (optional) and numeric / text cells.</summary>
     public static void WriteXlsx(string path, List<string>? header, int rows, List<Func<int, object?>> columns)

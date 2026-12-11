@@ -556,6 +556,10 @@ public partial class MainWindow : Window
             case Cmd.FileOpenSyntax: SyntaxWindow.OpenFile(this); break;
             case Cmd.FileImportCsv: ImportCsv(); break;
             case Cmd.FileImportExcel: ImportExcel(); break;
+            case Cmd.FileImportSas: ImportOther("SAS " + Loc.T("transport", "aktarım") + " (*.xpt)|*.xpt"); break;
+            case Cmd.FileImportStata: ImportOther("Stata (*.dta)|*.dta"); break;
+            case Cmd.FileImportDbase: ImportOther("dBASE (*.dbf)|*.dbf"); break;
+            case Cmd.FileImportPortable: ImportOther("SPSS " + Loc.T("portable", "taşınabilir") + " (*.por)|*.por"); break;
             case Cmd.FileClose: if (ConfirmDiscard()) State.ReplaceDataset(new Dataset()); break;
             case Cmd.FileSave: Save(false); break;
             case Cmd.FileSaveAs: Save(true); break;
@@ -678,7 +682,7 @@ public partial class MainWindow : Window
         if (!ConfirmDiscard()) return;
         var dlg = new OpenFileDialog
         {
-            Filter = SavFilter + "|Excel (*.xlsx, *.xls)|*.xlsx;*.xls|CSV (*.csv, *.txt, *.dat)|*.csv;*.txt;*.dat|" + Loc.T("All files", "Tüm dosyalar") + " (*.*)|*.*",
+            Filter = SavFilter + "|Excel (*.xlsx, *.xls)|*.xlsx;*.xls|CSV (*.csv, *.txt, *.dat)|*.csv;*.txt;*.dat|Stata (*.dta)|*.dta|SAS " + Loc.T("transport", "aktarım") + " (*.xpt)|*.xpt|SPSS " + Loc.T("portable", "taşınabilir") + " (*.por)|*.por|dBASE (*.dbf)|*.dbf|" + Loc.T("All files", "Tüm dosyalar") + " (*.*)|*.*",
             Title = Loc.T("Open Data", "Veri Aç"),
         };
         if (dlg.ShowDialog(this) != true) return;
@@ -688,17 +692,36 @@ public partial class MainWindow : Window
     public void LoadFile(string path)
     {
         string ext = Path.GetExtension(path).ToLowerInvariant();
-        Dataset ds = ext switch
+        Dataset ds;
+        try
         {
-            ".sav" or ".zsav" => SavReader.Read(path),
-            ".xlsx" or ".xls" => ExcelImporter.Import(path),
-            _ => CsvImporter.Import(path),
-        };
+            ds = ext switch
+            {
+                ".sav" or ".zsav" => SavReader.Read(path),
+                ".xlsx" or ".xls" => ExcelImporter.Import(path),
+                ".dta" => StatForge.IO.Foreign.StataFile.Read(path),
+                ".xpt" => StatForge.IO.Foreign.XportReader.Read(path).Data,
+                ".por" => StatForge.IO.Foreign.PortableFile.Read(path),
+                ".dbf" => StatForge.IO.Foreign.DbfReader.Read(path),
+                _ => CsvImporter.Import(path),
+            };
+        }
+        catch (InvalidDataException ex)
+        {
+            MessageBox.Show(this, ex.Message, "StatForge", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
         if (ext is not (".sav" or ".zsav")) ds.FilePath = null;
         State.ReplaceDataset(ds);
-        string syntax = ext is ".sav" or ".zsav"
-            ? $"GET\n  FILE='{path}'.\nDATASET NAME {ds.Name} WINDOW=FRONT."
-            : $"GET DATA /FILE='{path}'.";
+        string syntax = ext switch
+        {
+            ".sav" or ".zsav" => $"GET\n  FILE='{path}'.\nDATASET NAME {ds.Name} WINDOW=FRONT.",
+            ".dta" => $"GET STATA FILE='{path}'.",
+            ".xpt" => $"GET SAS DATA='{path}'.",
+            ".por" => $"IMPORT FILE='{path}'.",
+            ".dbf" => $"GET TRANSLATE FILE='{path}'\n  /TYPE=DBF.",
+            _ => $"GET DATA /FILE='{path}'.",
+        };
         SyntaxRunner.LogOnly(syntax);
     }
 
@@ -706,6 +729,13 @@ public partial class MainWindow : Window
     {
         if (!ConfirmDiscard()) return;
         var dlg = new OpenFileDialog { Filter = "CSV (*.csv, *.txt, *.dat)|*.csv;*.txt;*.dat|" + Loc.T("All files", "Tüm dosyalar") + " (*.*)|*.*" };
+        if (dlg.ShowDialog(this) == true) LoadFile(dlg.FileName);
+    }
+
+    private void ImportOther(string filter)
+    {
+        if (!ConfirmDiscard()) return;
+        var dlg = new OpenFileDialog { Filter = filter + "|" + Loc.T("All files", "Tüm dosyalar") + " (*.*)|*.*" };
         if (dlg.ShowDialog(this) == true) LoadFile(dlg.FileName);
     }
 
@@ -723,9 +753,17 @@ public partial class MainWindow : Window
         string? path = ds.FilePath;
         if (saveAs || path == null || !path.EndsWith(".sav", StringComparison.OrdinalIgnoreCase))
         {
-            var dlg = new SaveFileDialog { Filter = "SPSS Statistics (*.sav)|*.sav", FileName = ds.Name, Title = Loc.T("Save Data As", "Veriyi Farklı Kaydet") };
+            var dlg = new SaveFileDialog { Filter = "SPSS Statistics (*.sav)|*.sav|Stata 14+ (*.dta)|*.dta|SPSS " + Loc.T("portable", "taşınabilir") + " (*.por)|*.por", FileName = ds.Name, Title = Loc.T("Save Data As", "Veriyi Farklı Kaydet") };
             if (dlg.ShowDialog(this) != true) return false;
             path = dlg.FileName;
+            // Other formats are a copy: the editor keeps its .sav identity (as SPSS's Save As for other types).
+            string other = Path.GetExtension(path).ToLowerInvariant();
+            if (other is ".dta" or ".por")
+            {
+                if (other == ".dta") StatForge.IO.Foreign.StataFile.Write(ds, path); else StatForge.IO.Foreign.PortableFile.Write(ds, path);
+                SyntaxRunner.LogOnly(other == ".dta" ? $"SAVE TRANSLATE OUTFILE='{path}'\n  /TYPE=STATA /REPLACE." : $"EXPORT OUTFILE='{path}'.");
+                return true;
+            }
         }
         SavWriter.Write(ds, path);
         ds.FilePath = path;

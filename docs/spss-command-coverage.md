@@ -2,7 +2,7 @@
 
 IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründeki 328 komut adı) ile StatForge'un söz dizimi işlemcisinin karşılaştırması. Yalnızca komut adları karşılaştırıldı; bir komutun "var" olması tüm alt komutlarının desteklendiği anlamına gelmez, desteklenmeyen seçenekler çıktıda uyarı verir.
 
-**Toplam:** 204 / 328 komut (62%). Bu belge `tools/coverage` betiğiyle yeniden üretilir.
+**Toplam:** 210 / 328 komut (64%). Bu belge `tools/coverage` betiğiyle yeniden üretilir.
 
 ## Bayes ve güç analizi (17 / 19)
 
@@ -47,7 +47,7 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `OUTPUT OPEN` | — yok |  |
 | `PROCEDURE OUTPUT` | — yok |  |
 
-## Dosya ve veri kümeleri (18 / 33)
+## Dosya ve veri kümeleri (24 / 33)
 
 | Komut | Durum | Not |
 |---|---|---|
@@ -61,26 +61,26 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `DATASET DECLARE` | ✅ var |  |
 | `DATASET DISPLAY` | ✅ var |  |
 | `DATASET NAME` | ✅ var |  |
+| `EXPORT` | ✅ var |  |
 | `FILE HANDLE` | ✅ var |  |
 | `FILE LABEL` | ✅ var |  |
 | `GET` | ✅ var |  |
 | `GET DATA` | 🟡 kısmi | CSV ve Excel |
+| `GET SAS` | ✅ var |  |
+| `GET STATA` | ✅ var |  |
+| `GET TRANSLATE` | ✅ var |  |
+| `IMPORT` | ✅ var |  |
 | `SAVE` | ✅ var |  |
+| `SAVE CODEPAGE` | ✅ var |  |
 | `SAVE TRANSLATE` | 🟡 kısmi | CSV, TAB, XLSX ve SAV; eski .xls, SAS/Stata ve veritabanları yok |
 | `SYSFILE INFO` | ✅ var |  |
 | `UPDATE` | 🟡 kısmi | /IN, /RENAME ve /MAP yok |
-| `EXPORT` | — yok |  |
 | `GET CAPTURE` | — yok |  |
-| `GET SAS` | — yok |  |
-| `GET STATA` | — yok |  |
-| `GET TRANSLATE` | — yok |  |
 | `GETCOGNOS` | — yok |  |
 | `GETTM1` | — yok |  |
-| `IMPORT` | — yok |  |
 | `REPOSITORY ATTRIBUTES` | — yok |  |
 | `REPOSITORY CONNECT` | — yok |  |
 | `REPOSITORY COPY` | — yok |  |
-| `SAVE CODEPAGE` | — yok |  |
 | `SAVE DATA COLLECTION` | — yok |  |
 | `SAVETM1` | — yok |  |
 | `STAR JOIN` | — yok |  |

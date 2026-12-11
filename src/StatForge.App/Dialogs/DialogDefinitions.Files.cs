@@ -32,6 +32,16 @@ public static partial class DialogDefinitions
         });
         yield return Export(Cmd.FileExportCsv, "Export to CSV", "CSV Olarak Dışa Aktar", "CSV", ".csv");
         yield return Export(Cmd.FileExportExcel, "Export to Excel", "Excel Olarak Dışa Aktar", "XLSX", ".xlsx");
+        yield return new DialogDef(Cmd.FileExportStata, "Export to Stata", "Stata Olarak Dışa Aktar",
+        [
+            new VarBox("vars", "Variables to export (none: all)", "Dışa aktarılacak değişkenler (boş: tümü)"),
+            new Field("outfile", "Output file (.dta, Stata 14 and later)", "Çıktı dosyası (.dta, Stata 14 ve sonrası)", "", Required: true, Width: 380),
+        ], v => Join($"SAVE TRANSLATE OUTFILE={Q(v.S("outfile"))}", Sub("TYPE=STATA"), Sub("REPLACE"), If(v.Vars("vars").Count > 0, Sub($"KEEP={v.VarText("vars")}"))));
+        yield return new DialogDef(Cmd.FileExportPortable, "Export to Portable File", "Taşınabilir Dosya Olarak Dışa Aktar",
+        [
+            new VarBox("vars", "Variables to export (none: all)", "Dışa aktarılacak değişkenler (boş: tümü)"),
+            new Field("outfile", "Output file (.por)", "Çıktı dosyası (.por)", "", Required: true, Width: 380),
+        ], v => Join($"EXPORT OUTFILE={Q(v.S("outfile"))}", If(v.Vars("vars").Count > 0, Sub($"KEEP={v.VarText("vars")}"))));
 
         yield return new DialogDef(Cmd.FileRenameDataset, "Rename Dataset", "Veri Kümesini Yeniden Adlandır",
             [new Field("dsname", "Dataset name", "Veri kümesi adı", "DataSet1", Required: true, Width: 200)],

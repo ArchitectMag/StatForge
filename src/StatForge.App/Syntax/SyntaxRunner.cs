@@ -82,6 +82,7 @@ public static class SyntaxRunner
         };
         Session.FileSaver = (ds, path) => SavWriter.Write(ds, path, compress: true);
         StatForge.Stats.Commands.OutputCommands.HtmlRenderer = HtmlExporter.Export;
+        ForeignFileCommands.RegisterAll();
         Session.Register("GET FILE", "Get File", (s, c, p) =>
         {
             string path = PathArg(s, c);
