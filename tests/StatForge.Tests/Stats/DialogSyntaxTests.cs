@@ -143,6 +143,12 @@ public class DialogSyntaxTests : StatsTestBase
                 (Cmd.AnalyzeAutoLinear, "target") => ["s3"],
                 (Cmd.AnalyzeAutoLinear, "inputs") => ["s1", "s2", "g3"],
                 (Cmd.AnalyzeMiPatterns or Cmd.AnalyzeMiImpute, "vars") => ["s1", "s2", "s3", "g3"],
+                (Cmd.AnalyzeCatreg, "dep") => ["s3"],
+                (Cmd.AnalyzeCatreg, "indep") => ["g3", "grp"],
+                (Cmd.AnalyzeCatpca, "vars") => ["s1", "s2", "s3", "g3"],
+                (Cmd.AnalyzeNaiveBayes, "target") => ["cat"],
+                (Cmd.AnalyzeNaiveBayes, "factors") => ["grp"],
+                (Cmd.AnalyzeNaiveBayes, "covs") => ["s1", "s2"],
                 _ => VarsById.TryGetValue(box.Id, out var x) ? x : ["s1"],
             };
             v.VarLists[box.Id] = [.. (box.Multi ? vars : vars.Take(1))];

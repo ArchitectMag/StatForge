@@ -63,7 +63,7 @@ public static class Cmd
         AnalyzeExsmooth = "analyze.forecast.exsmooth", AnalyzeArima = "analyze.forecast.arima", AnalyzeAreg = "analyze.forecast.areg",
         AnalyzeTwoStep = "analyze.classify.twostep", AnalyzeTree = "analyze.classify.tree", TransformCreateTs = "transform.createts",
         AnalyzeRocAnalysis = "analyze.classify.rocanalysis", AnalyzeBayesOneSample = "analyze.bayes.onesample", AnalyzeBayesBinomial = "analyze.bayes.binomial", AnalyzeBayesRelated = "analyze.bayes.related",
-        AnalyzeBayesIndependent = "analyze.bayes.independent", AnalyzeBayesCorrelation = "analyze.bayes.correlation", AnalyzeBayesRegression = "analyze.bayes.regression", AnalyzeBayesAnova = "analyze.bayes.anova", AnalyzeKnn = "analyze.knn", AnalyzeAutoLinear = "analyze.autolinear", AnalyzeMiPatterns = "analyze.mi.patterns", AnalyzeMiImpute = "analyze.mi.impute";
+        AnalyzeBayesIndependent = "analyze.bayes.independent", AnalyzeBayesCorrelation = "analyze.bayes.correlation", AnalyzeBayesRegression = "analyze.bayes.regression", AnalyzeBayesAnova = "analyze.bayes.anova", AnalyzeKnn = "analyze.knn", AnalyzeAutoLinear = "analyze.autolinear", AnalyzeMiPatterns = "analyze.mi.patterns", AnalyzeMiImpute = "analyze.mi.impute", AnalyzeCatreg = "analyze.catreg", AnalyzeCatpca = "analyze.catpca", AnalyzeNaiveBayes = "analyze.naivebayes";
 
     public const string GraphsChartBuilder = "graphs.builder", GraphsBar = "graphs.bar", GraphsLine = "graphs.line",
         GraphsPie = "graphs.pie", GraphsBoxplot = "graphs.boxplot", GraphsScatter = "graphs.scatter", GraphsHistogram = "graphs.histogram";
@@ -327,7 +327,7 @@ public static class MenuModel
                 I("_Weight Estimation...", "_Ağırlık Tahmini...", Cmd.AnalyzeWeightEstimation),
                 I("_2-Stage Least Squares...", "_2 Aşamalı En Az Kareler...", Cmd.Analyze2Sls),
                 I("_Quantile...", "_Kantil...", Cmd.AnalyzeQuantile),
-                M("_Optimal Scaling (CATREG)...", "_En İyi Ölçekleme (CATREG)...")),
+                I("_Optimal Scaling (CATREG)...", "_En İyi Ölçekleme (CATREG)...", Cmd.AnalyzeCatreg)),
             I("Mediation Analysis...", "Aracılık Analizi..."),
             M("L_oglinear", "_Loglineer",
                 I("_General...", "_Genel...", Cmd.AnalyzeLoglinGeneral),
@@ -342,12 +342,13 @@ public static class MenuModel
                 I("_Tree...", "_Ağaç...", Cmd.AnalyzeTree),
                 I("_Discriminant...", "_Diskriminant...", Cmd.AnalyzeDiscriminant),
                 I("_Nearest Neighbor...", "En Yakın _Komşu...", Cmd.AnalyzeKnn),
+                I("Naive _Bayes...", "Naive _Bayes...", Cmd.AnalyzeNaiveBayes),
                 I("_ROC Curve...", "_ROC Eğrisi...", Cmd.AnalyzeRoc),
                 I("ROC _Analysis...", "ROC _Analizi...", Cmd.AnalyzeRocAnalysis)),
             M("_Dimension Reduction", "_Boyut Azaltma",
                 I("_Factor...", "_Faktör...", Cmd.AnalyzeFactor),
                 I("_Correspondence Analysis...", "_Uyum Analizi...", Cmd.AnalyzeCorrespondence),
-                I("_Optimal Scaling...", "_En İyi Ölçekleme...")),
+                I("_Optimal Scaling...", "_En İyi Ölçekleme...", Cmd.AnalyzeCatpca)),
             M("Sc_ale", "Ö_lçek",
                 I("_Reliability Analysis...", "_Güvenilirlik Analizi...", Cmd.AnalyzeReliability),
                 I("_Weighted Kappa...", "_Ağırlıklı Kappa...", Cmd.AnalyzeWeightedKappa),
