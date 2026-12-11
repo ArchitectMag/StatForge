@@ -768,6 +768,7 @@ public static partial class DialogDefinitions
         foreach (var d in TreeClusterDialogs()) yield return d;
         foreach (var d in BayesRocDialogs()) yield return d;
         foreach (var d in MlImputationDialogs()) yield return d;
+        foreach (var d in NeuralNetworkDialogs()) yield return d;
         foreach (var d in OptimalScalingDialogs()) yield return d;
     }
 

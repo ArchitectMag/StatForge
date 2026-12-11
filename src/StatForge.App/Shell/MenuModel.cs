@@ -63,7 +63,7 @@ public static class Cmd
         AnalyzeExsmooth = "analyze.forecast.exsmooth", AnalyzeArima = "analyze.forecast.arima", AnalyzeAreg = "analyze.forecast.areg",
         AnalyzeTwoStep = "analyze.classify.twostep", AnalyzeTree = "analyze.classify.tree", TransformCreateTs = "transform.createts",
         AnalyzeRocAnalysis = "analyze.classify.rocanalysis", AnalyzeBayesOneSample = "analyze.bayes.onesample", AnalyzeBayesBinomial = "analyze.bayes.binomial", AnalyzeBayesRelated = "analyze.bayes.related",
-        AnalyzeBayesIndependent = "analyze.bayes.independent", AnalyzeBayesCorrelation = "analyze.bayes.correlation", AnalyzeBayesRegression = "analyze.bayes.regression", AnalyzeBayesAnova = "analyze.bayes.anova", AnalyzeKnn = "analyze.knn", AnalyzeAutoLinear = "analyze.autolinear", AnalyzeMiPatterns = "analyze.mi.patterns", AnalyzeMiImpute = "analyze.mi.impute", AnalyzeCatreg = "analyze.catreg", AnalyzeCatpca = "analyze.catpca", AnalyzeNaiveBayes = "analyze.naivebayes";
+        AnalyzeBayesIndependent = "analyze.bayes.independent", AnalyzeBayesCorrelation = "analyze.bayes.correlation", AnalyzeBayesRegression = "analyze.bayes.regression", AnalyzeBayesAnova = "analyze.bayes.anova", AnalyzeKnn = "analyze.knn", AnalyzeAutoLinear = "analyze.autolinear", AnalyzeMiPatterns = "analyze.mi.patterns", AnalyzeMiImpute = "analyze.mi.impute", AnalyzeCatreg = "analyze.catreg", AnalyzeCatpca = "analyze.catpca", AnalyzeNaiveBayes = "analyze.naivebayes", AnalyzeMlp = "analyze.mlp", AnalyzeRbf = "analyze.rbf";
 
     public const string GraphsChartBuilder = "graphs.builder", GraphsBar = "graphs.bar", GraphsLine = "graphs.line",
         GraphsPie = "graphs.pie", GraphsBoxplot = "graphs.boxplot", GraphsScatter = "graphs.scatter", GraphsHistogram = "graphs.histogram";
@@ -337,7 +337,9 @@ public static class MenuModel
                 I("_General...", "_Genel...", Cmd.AnalyzeLoglinGeneral),
                 I("_Logit...", "_Logit..."),
                 I("_Model Selection...", "_Model Seçimi...", Cmd.AnalyzeLoglinModelSelection)),
-            M("Neural Net_works", "Sinir _Ağları"),
+            M("Neural Net_works", "Sinir _Ağları",
+                I("_Multilayer Perceptron...", "Çok Katmanlı _Algılayıcı...", Cmd.AnalyzeMlp),
+                I("_Radial Basis Function...", "_Radyal Tabanlı Fonksiyon...", Cmd.AnalyzeRbf)),
             M("Classi_fy", "_Sınıflandır",
                 I("_TwoStep Cluster...", "_İki Aşamalı Kümeleme...", Cmd.AnalyzeTwoStep),
                 I("_K-Means Cluster...", "_K-Ortalamalar Kümeleme...", Cmd.AnalyzeKMeans),

@@ -2,7 +2,7 @@
 
 IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründeki 328 komut adı) ile StatForge'un söz dizimi işlemcisinin karşılaştırması. Yalnızca komut adları karşılaştırıldı; bir komutun "var" olması tüm alt komutlarının desteklendiği anlamına gelmez, desteklenmeyen seçenekler çıktıda uyarı verir.
 
-**Toplam:** 221 / 328 komut (67%). Bu belge `tools/coverage` betiğiyle yeniden üretilir.
+**Toplam:** 223 / 328 komut (68%). Bu belge `tools/coverage` betiğiyle yeniden üretilir.
 
 ## Bayes ve güç analizi (17 / 19)
 
@@ -254,14 +254,16 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `SCRIPT` | — yok |  |
 | `TDISPLAY` | — yok |  |
 
-## Veri madenciliği, sinir ağları, modeller (6 / 34)
+## Veri madenciliği, sinir ağları, modeller (8 / 34)
 
 | Komut | Durum | Not |
 |---|---|---|
 | `KNN` | ✅ var |  |
 | `LINEAR` | ✅ var |  |
+| `MLP` | ✅ var |  |
 | `MODEL PROGRAM` | 🟡 kısmi | yalnız COMPUTE ve IF |
 | `NAIVEBAYES` | ✅ var |  |
+| `RBF` | ✅ var |  |
 | `TREE` | ✅ var |  |
 | `TWOSTEP CLUSTER` | ✅ var |  |
 | `ADP` | — yok |  |
@@ -273,13 +275,11 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `DMTABLES` | — yok |  |
 | `DMTREE` | — yok |  |
 | `GENLINMIXED` | — yok |  |
-| `MLP` | — yok |  |
 | `MODEL CLOSE` | — yok |  |
 | `MODEL HANDLE` | — yok |  |
 | `MODEL LIST` | — yok |  |
 | `MODEL NAME` | — yok |  |
 | `OPTIMAL BINNING` | — yok |  |
-| `RBF` | — yok |  |
 | `READ MODEL` | — yok |  |
 | `SAVE MODEL` | — yok |  |
 | `SELECTPRED` | — yok |  |
