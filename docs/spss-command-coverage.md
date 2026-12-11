@@ -2,7 +2,7 @@
 
 IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründeki 328 komut adı) ile StatForge'un söz dizimi işlemcisinin karşılaştırması. Yalnızca komut adları karşılaştırıldı; bir komutun "var" olması tüm alt komutlarının desteklendiği anlamına gelmez, desteklenmeyen seçenekler çıktıda uyarı verir.
 
-**Toplam:** 223 / 328 komut (68%). Bu belge `tools/coverage` betiğiyle yeniden üretilir.
+**Toplam:** 224 / 328 komut (68%). Bu belge `tools/coverage` betiğiyle yeniden üretilir.
 
 ## Bayes ve güç analizi (17 / 19)
 
@@ -254,10 +254,11 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `SCRIPT` | — yok |  |
 | `TDISPLAY` | — yok |  |
 
-## Veri madenciliği, sinir ağları, modeller (8 / 34)
+## Veri madenciliği, sinir ağları, modeller (9 / 34)
 
 | Komut | Durum | Not |
 |---|---|---|
+| `GENLINMIXED` | ✅ var |  |
 | `KNN` | ✅ var |  |
 | `LINEAR` | ✅ var |  |
 | `MLP` | ✅ var |  |
@@ -274,7 +275,6 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `DMROC` | — yok |  |
 | `DMTABLES` | — yok |  |
 | `DMTREE` | — yok |  |
-| `GENLINMIXED` | — yok |  |
 | `MODEL CLOSE` | — yok |  |
 | `MODEL HANDLE` | — yok |  |
 | `MODEL LIST` | — yok |  |

@@ -10,7 +10,7 @@ dayanıp dayanmadığına göre yapıldı. Her satır bir sürüm grubudur; grup
 | 2 | Veri içe/dışa aktarma | GET STATA, GET SAS, GET TRANSLATE, IMPORT, EXPORT, SAVE CODEPAGE | ✅ 0.17.0 |
 | 3 | Makro ve giriş programları | DEFINE–!ENDDEFINE, INPUT PROGRAM, END INPUT PROGRAM, END CASE, END FILE, LEAVE, REREAD, FILE TYPE, RECORD TYPE, END FILE TYPE, REPEATING DATA | ✅ 0.18.0 (LEAVE yalnızca INPUT PROGRAM içinde) |
 | 4 | Sinir ağları | MLP, RBF | ✅ 0.19.0 (tek bağımlı değişken; /PLOT ve OUTFILE yok) |
-| 5 | Genelleştirilmiş doğrusal karma modeller | GENLINMIXED | Analiz > Karma Modeller |
+| 5 | Genelleştirilmiş doğrusal karma modeller | GENLINMIXED | ✅ 0.20.0 (pseudo-likelihood; çok kategorili/sıralı hedef, negatif binom, tekrarlı ölçüm kovaryansı ve EMMEANS karşılaştırmaları yok) |
 | 6 | Karmaşık örneklem I | CSPLAN, CSSELECT, CSDESCRIPTIVES, CSTABULATE | Anket verisi |
 | 7 | Karmaşık örneklem II | CSGLM, CSLOGISTIC, CSORDINAL, CSCOXREG | Anket verisinde modeller |
 | 8 | Log-doğrusal ve uyum | LOGLINEAR, MULTIPLE CORRESPONDENCE, BOOTSTRAP | |
