@@ -2,7 +2,7 @@
 ; Derleme: build\build-installer.ps1 (önce self-contained publish alır, sonra bu betiği derler)
 
 #ifndef AppVersion
-  #define AppVersion "0.20.0"
+  #define AppVersion "0.21.0"
 #endif
 #ifndef PublishDir
   #define PublishDir "..\artifacts\publish\win-x64"
