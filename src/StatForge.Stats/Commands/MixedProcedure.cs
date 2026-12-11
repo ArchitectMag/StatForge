@@ -113,7 +113,7 @@ public static class MixedProcedure
         : -0.5 * (g.LogDetV + g.Quad + n * M.Log(2 * M.PI));
 
     /// <summary>Score and expected information of the covariance parameters.</summary>
-    private static (Vector<double> Score, Matrix<double> Info) ScoreInfo(IReadOnlyList<Block> blocks, Gls g, int K, bool reml)
+    internal static (Vector<double> Score, Matrix<double> Info) ScoreInfo(IReadOnlyList<Block> blocks, Gls g, int K, bool reml)
     {
         var score = Vector<double>.Build.Dense(K);
         var info = Matrix<double>.Build.Dense(K, K);
