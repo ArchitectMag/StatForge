@@ -2,7 +2,7 @@
 
 IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründeki 328 komut adı) ile StatForge'un söz dizimi işlemcisinin karşılaştırması. Yalnızca komut adları karşılaştırıldı; bir komutun "var" olması tüm alt komutlarının desteklendiği anlamına gelmez, desteklenmeyen seçenekler çıktıda uyarı verir.
 
-**Toplam:** 194 / 328 komut (59%). Bu belge `tools/coverage` betiğiyle yeniden üretilir.
+**Toplam:** 204 / 328 komut (62%). Bu belge `tools/coverage` betiğiyle yeniden üretilir.
 
 ## Bayes ve güç analizi (17 / 19)
 
@@ -28,26 +28,26 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `BAYES LOGLINEAR` | — yok |  |
 | `BAYES REPEATED` | — yok |  |
 
-## Çıktı yönetimi (0 / 14)
+## Çıktı yönetimi (7 / 14)
 
 | Komut | Durum | Not |
 |---|---|---|
+| `OUTPUT ACTIVATE` | ✅ var |  |
+| `OUTPUT CLOSE` | ✅ var |  |
+| `OUTPUT DISPLAY` | ✅ var |  |
+| `OUTPUT EXPORT` | ✅ var |  |
+| `OUTPUT NAME` | ✅ var |  |
+| `OUTPUT NEW` | ✅ var |  |
+| `OUTPUT SAVE` | ✅ var |  |
 | `OMS` | — yok |  |
 | `OMSEND` | — yok |  |
 | `OMSINFO` | — yok |  |
 | `OMSLOG` | — yok |  |
-| `OUTPUT ACTIVATE` | — yok |  |
-| `OUTPUT CLOSE` | — yok |  |
-| `OUTPUT DISPLAY` | — yok |  |
-| `OUTPUT EXPORT` | — yok |  |
 | `OUTPUT MODIFY` | — yok |  |
-| `OUTPUT NAME` | — yok |  |
-| `OUTPUT NEW` | — yok |  |
 | `OUTPUT OPEN` | — yok |  |
-| `OUTPUT SAVE` | — yok |  |
 | `PROCEDURE OUTPUT` | — yok |  |
 
-## Dosya ve veri kümeleri (17 / 33)
+## Dosya ve veri kümeleri (18 / 33)
 
 | Komut | Durum | Not |
 |---|---|---|
@@ -61,6 +61,7 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `DATASET DECLARE` | ✅ var |  |
 | `DATASET DISPLAY` | ✅ var |  |
 | `DATASET NAME` | ✅ var |  |
+| `FILE HANDLE` | ✅ var |  |
 | `FILE LABEL` | ✅ var |  |
 | `GET` | ✅ var |  |
 | `GET DATA` | 🟡 kısmi | CSV ve Excel |
@@ -69,7 +70,6 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `SYSFILE INFO` | ✅ var |  |
 | `UPDATE` | 🟡 kısmi | /IN, /RENAME ve /MAP yok |
 | `EXPORT` | — yok |  |
-| `FILE HANDLE` | — yok |  |
 | `GET CAPTURE` | — yok |  |
 | `GET SAS` | — yok |  |
 | `GET STATA` | — yok |  |
@@ -192,7 +192,7 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `CSSELECT` | — yok |  |
 | `CSTABULATE` | — yok |  |
 
-## Program, oturum ve veri girişi (26 / 57)
+## Program, oturum ve veri girişi (28 / 57)
 
 | Komut | Durum | Not |
 |---|---|---|
@@ -207,6 +207,8 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `FINISH` | ✅ var |  |
 | `INCLUDE` | ✅ var |  |
 | `INSERT` | 🟡 kısmi | ERROR=CONTINUE |
+| `INSERT EXEC` | ✅ var |  |
+| `INSERT HIDDEN` | ✅ var |  |
 | `N OF CASES` | ✅ var |  |
 | `NEW FILE` | ✅ var |  |
 | `NUMERIC` | ✅ var |  |
@@ -239,8 +241,6 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `FILE TYPE` | — yok |  |
 | `HOST` | — yok |  |
 | `INPUT PROGRAM` | — yok |  |
-| `INSERT EXEC` | — yok |  |
-| `INSERT HIDDEN` | — yok |  |
 | `KEYED DATA LIST` | — yok |  |
 | `LEAVE` | — yok |  |
 | `MATRIX` | — yok |  |

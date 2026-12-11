@@ -57,4 +57,23 @@ public sealed class OutputDocument
     }
 
     public void Clear() => Procedures.Clear();
+
+    /// <summary>Raised when the whole document changed (OUTPUT NEW / ACTIVATE / CLOSE / NAME): viewers redraw it.</summary>
+    public event EventHandler? Reset;
+
+    /// <summary>Replaces the name and contents (switching the active Viewer document).</summary>
+    public void Load(string name, IEnumerable<OutputProcedure> procedures)
+    {
+        var list = procedures.ToList();
+        Name = name;
+        Procedures.Clear();
+        Procedures.AddRange(list);
+        Reset?.Invoke(this, EventArgs.Empty);
+    }
+
+    public void Rename(string name)
+    {
+        Name = name;
+        Reset?.Invoke(this, EventArgs.Empty);
+    }
 }

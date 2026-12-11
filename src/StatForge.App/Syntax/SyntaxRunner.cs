@@ -81,22 +81,23 @@ public static class SyntaxRunner
             _ => SavReader.Read(path),
         };
         Session.FileSaver = (ds, path) => SavWriter.Write(ds, path, compress: true);
+        StatForge.Stats.Commands.OutputCommands.HtmlRenderer = HtmlExporter.Export;
         Session.Register("GET FILE", "Get File", (s, c, p) =>
         {
-            string path = PathArg(c);
+            string path = PathArg(s, c);
             var ds = SavReader.Read(path);
             s.ReplaceDataset(ds);
         }, silent: true);
         Session.Register("SAVE OUTFILE", "Save", (s, c, p) =>
         {
-            string path = PathArg(c);
+            string path = PathArg(s, c);
             SavWriter.Write(s.Dataset, path, compress: c.Raw.Any(t => t.Is("COMPRESSED") || t.Is("ZCOMPRESSED")) || !c.Raw.Any(t => t.Is("UNCOMPRESSED")));
             s.Dataset.FilePath = path;
             s.Dataset.IsDirty = false;
         }, silent: true);
         Session.Register("GET DATA", "Get Data", (s, c, p) =>
         {
-            string path = c.Raw.Where(t => t.Kind == TokenKind.String).Select(t => t.Text).FirstOrDefault() ?? throw new SyntaxException("GET DATA: /FILE is required.");
+            string path = s.ResolvePath(c.Raw.Where(t => t.Kind == TokenKind.String).Select(t => t.Text).FirstOrDefault() ?? throw new SyntaxException("GET DATA: /FILE is required."));
             string ext = Path.GetExtension(path).ToLowerInvariant();
             var ds = ext is ".xlsx" or ".xls" ? ExcelImporter.Import(path) : CsvImporter.Import(path);
             ds.FilePath = null;
@@ -104,10 +105,14 @@ public static class SyntaxRunner
         }, silent: true);
     }
 
-    private static string PathArg(Command c)
+    /// <summary>The quoted file name, or a FILE HANDLE name (FILE=handle), resolved against CD and the active file's folder.</summary>
+    private static string PathArg(Session s, Command c)
     {
-        string path = c.Raw.Where(t => t.Kind == TokenKind.String).Select(t => t.Text).FirstOrDefault() ?? throw new SyntaxException($"{c.Name}: a quoted file name is required.");
-        if (!Path.IsPathRooted(path) && State.Dataset.FilePath is { } cur) path = Path.Combine(Path.GetDirectoryName(cur)!, path);
-        return path;
+        string? path = c.Raw.Where(t => t.Kind == TokenKind.String).Select(t => t.Text).FirstOrDefault();
+        if (path == null)
+            for (int i = 0; i + 2 < c.Raw.Count; i++)
+                if ((c.Raw[i].Is("FILE") || c.Raw[i].Is("OUTFILE")) && c.Raw[i + 1].IsPunct("=") && s.FileHandles.ContainsKey(c.Raw[i + 2].Text)) { path = c.Raw[i + 2].Text; break; }
+        if (path == null && c.Main.Tokens.FirstOrDefault() is { Kind: TokenKind.Identifier } h && s.FileHandles.ContainsKey(h.Text)) path = h.Text;
+        return s.ResolvePath(path ?? throw new SyntaxException($"{c.Name}: a quoted file name is required."));
     }
 }

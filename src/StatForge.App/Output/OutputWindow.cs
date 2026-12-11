@@ -83,6 +83,17 @@ public sealed class OutputWindow : Window
             if (first != null) Dispatcher.BeginInvoke(() => first.BringIntoView(), System.Windows.Threading.DispatcherPriority.Loaded);
         });
 
+        State.Output.Reset += (_, _) => Dispatcher.Invoke(() =>
+        {
+            _content.Children.Clear();
+            _root.Items.Clear();
+            _elements.Clear();
+            _nodes.Clear();
+            _selected = null;
+            foreach (var p in State.Output.Procedures) Append(p);
+            ApplyLanguage();
+        });
+
         RegisterShortcuts();
         Closing += (_, e) => { e.Cancel = true; Hide(); }; // SPSS keeps the Viewer document; closing hides it.
     }

@@ -46,10 +46,27 @@ public sealed class Session(DataEditor editor, OutputDocument output)
     public static Action<Dataset, string>? FileSaver { get; set; }
 
     /// <summary>Base folder for relative file names in syntax (folder of the active file when known).</summary>
-    public string ResolvePath(string path) =>
+    public string ResolvePath(string path)
+    {
+        // FILE HANDLE names stand for a file, or for a folder when followed by a separator.
+        if (FileHandles.TryGetValue(path, out var whole)) path = whole;
+        else if (path.IndexOfAny(['/', '\\']) is int sep and > 0 && FileHandles.TryGetValue(path[..sep], out var folder)) path = Path.Combine(folder, path[(sep + 1)..]);
+        return ResolveRaw(path);
+    }
+
+    private string ResolveRaw(string path) =>
         Path.IsPathRooted(path) ? path
         : WorkingDirectory is { } wd ? Path.Combine(wd, path)
         : Dataset.FilePath is { } cur ? Path.Combine(Path.GetDirectoryName(cur)!, path) : path;
+
+    /// <summary>FILE HANDLE definitions: handle → file or folder.</summary>
+    public Dictionary<string, string> FileHandles { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Open Viewer documents other than the active one (<see cref="Output"/>), by name.</summary>
+    public Dictionary<string, OutputDocument> NamedOutputs { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Runs another registered command's handler (aliases such as INSERT HIDDEN).</summary>
+    public static void RunRegistered(string name, Session s, Command c, OutputProcedure p) => Procedures[name](s, c, p);
 
     /// <summary>Folder set with CD; relative file names in syntax resolve against it.</summary>
     public string? WorkingDirectory { get; set; }
@@ -125,7 +142,7 @@ public sealed class Session(DataEditor editor, OutputDocument output)
         Commands.PowerProcedures.RegisterAll();
         Commands.TimeSeriesProcedures.RegisterAll();
         Commands.ProbitProcedure.RegisterAll();
-        Commands.CodebookProcedure.RegisterAll(); Commands.QuantileRegression.RegisterAll(); Commands.RatioStatistics.RegisterAll(); Commands.SeasonProcedure.RegisterAll(); Commands.GenlinProcedure.RegisterAll(); Commands.TimeSeriesUtilities.RegisterAll(); Commands.ProportionsProcedure.RegisterAll(); Commands.AnovaProcedure.RegisterAll(); Commands.MvaProcedure.RegisterAll(); Commands.LoglinearProcedures.RegisterAll(); Commands.CorrespondenceOlap.RegisterAll(); Commands.NptestsProcedure.RegisterAll(); Commands.VarcompProcedure.RegisterAll(); Commands.NlrProcedure.RegisterAll(); Commands.MixedProcedure.RegisterAll(); Commands.FileUtilities.RegisterAll(); Commands.CtablesProcedure.RegisterAll(); Commands.ForecastSupport.RegisterAll(); Commands.ExsmoothProcedure.RegisterAll(); Commands.ArimaProcedure.RegisterAll(); Commands.TwoStepCluster.RegisterAll(); Commands.TreeProcedure.RegisterAll(); Commands.CreateCommand.RegisterAll(); Commands.RocAnalysis.RegisterAll(); Commands.BayesProcedures.RegisterAll(); Commands.KnnProcedure.RegisterAll(); Commands.LinearProcedure.RegisterAll(); Commands.MultipleImputation.RegisterAll(); Commands.NaiveBayesProcedure.RegisterAll(); Commands.OptimalScaling.RegisterAll();
+        Commands.CodebookProcedure.RegisterAll(); Commands.QuantileRegression.RegisterAll(); Commands.RatioStatistics.RegisterAll(); Commands.SeasonProcedure.RegisterAll(); Commands.GenlinProcedure.RegisterAll(); Commands.TimeSeriesUtilities.RegisterAll(); Commands.ProportionsProcedure.RegisterAll(); Commands.AnovaProcedure.RegisterAll(); Commands.MvaProcedure.RegisterAll(); Commands.LoglinearProcedures.RegisterAll(); Commands.CorrespondenceOlap.RegisterAll(); Commands.NptestsProcedure.RegisterAll(); Commands.VarcompProcedure.RegisterAll(); Commands.NlrProcedure.RegisterAll(); Commands.MixedProcedure.RegisterAll(); Commands.FileUtilities.RegisterAll(); Commands.CtablesProcedure.RegisterAll(); Commands.ForecastSupport.RegisterAll(); Commands.ExsmoothProcedure.RegisterAll(); Commands.ArimaProcedure.RegisterAll(); Commands.TwoStepCluster.RegisterAll(); Commands.TreeProcedure.RegisterAll(); Commands.CreateCommand.RegisterAll(); Commands.RocAnalysis.RegisterAll(); Commands.BayesProcedures.RegisterAll(); Commands.KnnProcedure.RegisterAll(); Commands.LinearProcedure.RegisterAll(); Commands.MultipleImputation.RegisterAll(); Commands.NaiveBayesProcedure.RegisterAll(); Commands.OptimalScaling.RegisterAll(); Commands.OutputCommands.RegisterAll();
     }
 
     public void ReplaceDataset(Dataset ds)
