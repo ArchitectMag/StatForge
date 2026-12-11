@@ -142,7 +142,7 @@ public sealed class Session(DataEditor editor, OutputDocument output)
         Commands.PowerProcedures.RegisterAll();
         Commands.TimeSeriesProcedures.RegisterAll();
         Commands.ProbitProcedure.RegisterAll();
-        Commands.CodebookProcedure.RegisterAll(); Commands.QuantileRegression.RegisterAll(); Commands.RatioStatistics.RegisterAll(); Commands.SeasonProcedure.RegisterAll(); Commands.GenlinProcedure.RegisterAll(); Commands.TimeSeriesUtilities.RegisterAll(); Commands.ProportionsProcedure.RegisterAll(); Commands.AnovaProcedure.RegisterAll(); Commands.MvaProcedure.RegisterAll(); Commands.LoglinearProcedures.RegisterAll(); Commands.CorrespondenceOlap.RegisterAll(); Commands.NptestsProcedure.RegisterAll(); Commands.VarcompProcedure.RegisterAll(); Commands.NlrProcedure.RegisterAll(); Commands.MixedProcedure.RegisterAll(); Commands.FileUtilities.RegisterAll(); Commands.CtablesProcedure.RegisterAll(); Commands.ForecastSupport.RegisterAll(); Commands.ExsmoothProcedure.RegisterAll(); Commands.ArimaProcedure.RegisterAll(); Commands.TwoStepCluster.RegisterAll(); Commands.TreeProcedure.RegisterAll(); Commands.CreateCommand.RegisterAll(); Commands.RocAnalysis.RegisterAll(); Commands.BayesProcedures.RegisterAll(); Commands.KnnProcedure.RegisterAll(); Commands.LinearProcedure.RegisterAll(); Commands.MultipleImputation.RegisterAll(); Commands.NaiveBayesProcedure.RegisterAll(); Commands.OptimalScaling.RegisterAll(); Commands.OutputCommands.RegisterAll();
+        Commands.CodebookProcedure.RegisterAll(); Commands.QuantileRegression.RegisterAll(); Commands.RatioStatistics.RegisterAll(); Commands.SeasonProcedure.RegisterAll(); Commands.GenlinProcedure.RegisterAll(); Commands.TimeSeriesUtilities.RegisterAll(); Commands.ProportionsProcedure.RegisterAll(); Commands.AnovaProcedure.RegisterAll(); Commands.MvaProcedure.RegisterAll(); Commands.LoglinearProcedures.RegisterAll(); Commands.CorrespondenceOlap.RegisterAll(); Commands.NptestsProcedure.RegisterAll(); Commands.VarcompProcedure.RegisterAll(); Commands.NlrProcedure.RegisterAll(); Commands.MixedProcedure.RegisterAll(); Commands.FileUtilities.RegisterAll(); Commands.CtablesProcedure.RegisterAll(); Commands.ForecastSupport.RegisterAll(); Commands.ExsmoothProcedure.RegisterAll(); Commands.ArimaProcedure.RegisterAll(); Commands.TwoStepCluster.RegisterAll(); Commands.TreeProcedure.RegisterAll(); Commands.CreateCommand.RegisterAll(); Commands.RocAnalysis.RegisterAll(); Commands.BayesProcedures.RegisterAll(); Commands.KnnProcedure.RegisterAll(); Commands.LinearProcedure.RegisterAll(); Commands.MultipleImputation.RegisterAll(); Commands.NaiveBayesProcedure.RegisterAll(); Commands.OptimalScaling.RegisterAll(); Commands.OutputCommands.RegisterAll(); Commands.ProgramCommands.RegisterAll();
     }
 
     public void ReplaceDataset(Dataset ds)
@@ -171,11 +171,33 @@ public sealed class Session(DataEditor editor, OutputDocument output)
     public void Run(string syntax) => RunCommands(CommandSplitter.Split(syntax));
 
     /// <summary>Runs split commands; DO IF / LOOP / DO REPEAT structures are collected and run as one unit.</summary>
-    internal void RunCommands(IReadOnlyList<string> commands)
+    internal void RunCommands(IReadOnlyList<string> input)
     {
+        var commands = input.ToList();
+        int expansions = 0;
         for (int i = 0; i < commands.Count; i++)
         {
             string head = BlockInterpreter.Head(commands[i]);
+            if (head == "DEFINE") { i = DefineMacro(commands, i); continue; }
+            if (Macros.Count > 0 && !commands[i].StartsWith("BEGIN DATA", StringComparison.Ordinal) && Macros.TryExpand(commands[i], out var expanded))
+            {
+                if (++expansions > 100_000) { Fail("Macro", commands[i], "Macro expansion does not end (a macro may call itself)."); return; }
+                if (Settings.TryGetValue("MPRINT", out var mp) && mp.ToUpperInvariant() is "ON" or "YES")
+                {
+                    var log = new OutputProcedure("Macro", commands[i] + ".");
+                    log.Add(new OutputText("Macro Expansion", expanded.Trim(), OutputTextKind.Log));
+                    Output.Add(log);
+                }
+                commands.RemoveAt(i);
+                commands.InsertRange(i, CommandSplitter.Split(expanded.TrimEnd().EndsWith('.') ? expanded : expanded.TrimEnd() + "."));
+                i--;
+                continue;
+            }
+            if (head is "INPUT" or "FILE" && Command.Parse(commands[i]).Name is "INPUT PROGRAM" or "FILE TYPE" && Command.Parse(commands[i]).Name is var blockName)
+            {
+                i = RunInputBlock(commands, i, blockName == "INPUT PROGRAM" ? "END INPUT PROGRAM" : "END FILE TYPE");
+                continue;
+            }
             if (BlockInterpreter.IsStart(head))
             {
                 int end = BlockInterpreter.FindEnd(commands, i);
@@ -196,6 +218,58 @@ public sealed class Session(DataEditor editor, OutputDocument output)
             else
                 RunCommand(commands[i]);
         }
+    }
+
+    /// <summary>Macros defined with DEFINE … !ENDDEFINE.</summary>
+    public MacroProcessor Macros { get; } = new();
+
+    /// <summary>Collects DEFINE … !ENDDEFINE (the splitter cut the body at its periods) and defines the macro; returns the last index.</summary>
+    private int DefineMacro(List<string> commands, int start)
+    {
+        int end = start;
+        while (end < commands.Count && !System.Text.RegularExpressions.Regex.IsMatch(commands[end], @"!ENDDEFINE\s*$", System.Text.RegularExpressions.RegexOptions.IgnoreCase)) end++;
+        if (end >= commands.Count) { Fail("DEFINE", commands[start], "DEFINE has no matching !ENDDEFINE."); return commands.Count; }
+        string text = string.Join(".\n", commands.Skip(start).Take(end - start + 1));
+        var p = new OutputProcedure("Define", text + ".");
+        try { Macros.Define(text); }
+        catch (SyntaxException ex) { p.Error(ex.Message + "\nExecution of this command stops."); }
+        Output.Add(p);
+        return end;
+    }
+
+    /// <summary>INPUT PROGRAM … END INPUT PROGRAM or FILE TYPE … END FILE TYPE, with the BEGIN DATA block after it; returns the last index used.</summary>
+    private int RunInputBlock(List<string> commands, int start, string endName)
+    {
+        int end = -1;
+        for (int j = start + 1; j < commands.Count; j++)
+            if (BlockInterpreter.Head(commands[j]) == "END" && Command.Parse(commands[j]).Name == endName) { end = j; break; }
+        if (end < 0) { Fail(endName[4..], commands[start], $"{endName[4..]} has no matching {endName}."); return commands.Count; }
+        List<string>? inline = null;
+        int last = end;
+        if (end + 1 < commands.Count && (commands[end + 1] == "BEGIN DATA" || commands[end + 1].StartsWith("BEGIN DATA\n", StringComparison.Ordinal)))
+        {
+            string text = commands[end + 1];
+            int nl = text.IndexOf('\n');
+            inline = nl < 0 ? [] : text[(nl + 1)..].Split('\n').Select(l => l.TrimEnd('\r')).ToList();
+            last = end + 1;
+        }
+        var body = commands.Skip(start + 1).Take(end - start - 1).ToList();
+        bool input = endName == "END INPUT PROGRAM";
+        var proc = new OutputProcedure(input ? "Input Program" : "File Type", string.Join(".\n", commands.Skip(start).Take(end - start + 1)) + ".");
+        var culture = CultureInfo.CurrentCulture;
+        CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+        try
+        {
+            if (input) BlockInterpreter.RunInputProgram(this, body, inline, proc);
+            else BlockInterpreter.RunFileType(this, commands[start], body, inline, proc);
+        }
+        catch (Exception ex) when (ex is SyntaxException or ArgumentException or InvalidOperationException or KeyNotFoundException or IOException)
+        {
+            proc.Error(ex.Message + "\nExecution of this command stops.");
+        }
+        finally { CultureInfo.CurrentCulture = culture; }
+        Output.Add(proc);
+        return last;
     }
 
     /// <summary>The MODEL PROGRAM block for the next NLR / CNLR command.</summary>

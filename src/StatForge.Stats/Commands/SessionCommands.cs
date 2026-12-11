@@ -394,17 +394,8 @@ public static class SessionCommands
                 var data = new double[rows.Count];
                 for (int r = 0; r < rows.Count; r++)
                 {
-                    string raw = (rows[r][f] ?? "").Trim();
-                    if (raw.Length == 0 || raw == ".") { data[r] = double.NaN; continue; }
-                    if (!double.TryParse(raw.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out double d))
-                    {
-                        Warn($"DATA LIST: \"{raw}\" is not a valid number for {fd.Name} (case {r + 1}). It is set to system-missing.");
-                        data[r] = double.NaN;
-                        continue;
-                    }
-                    // FIXED (n): implied decimals unless the field already has a decimal point.
-                    if (fd.ImpliedDecimals && fd.Decimals > 0 && !raw.Contains('.')) d /= System.Math.Pow(10, fd.Decimals);
-                    data[r] = d;
+                    data[r] = ToNumber(rows[r][f], fd, out bool bad);
+                    if (bad) Warn($"DATA LIST: \"{rows[r][f]!.Trim()}\" is not a valid number for {fd.Name} (case {r + 1}). It is set to system-missing.");
                 }
                 ds.InsertVariable(f, v, new NumericColumn(data));
             }
@@ -412,8 +403,27 @@ public static class SessionCommands
         s.ReplaceDataset(ds);
     }
 
+    /// <summary>A numeric field value: blank or "." is system-missing; FIXED (n) applies implied decimals.</summary>
+    internal static double ToNumber(string? text, DataListSpec.Field fd, out bool bad)
+    {
+        bad = false;
+        string raw = (text ?? "").Trim();
+        if (raw.Length == 0 || raw == ".") return double.NaN;
+        if (!double.TryParse(raw.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out double d)) { bad = true; return double.NaN; }
+        // FIXED (n): implied decimals unless the field already has a decimal point.
+        if (fd.ImpliedDecimals && fd.Decimals > 0 && !raw.Contains('.')) d /= System.Math.Pow(10, fd.Decimals);
+        return d;
+    }
+
+    /// <summary>The columns of a FIXED field in a record (blank when the record is shorter); <paramref name="offset"/> shifts the columns right.</summary>
+    internal static string FieldText(string line, DataListSpec.Field fd, int offset = 0)
+    {
+        int start = fd.Start - 1 + offset, end = fd.End + offset;
+        return start < line.Length ? line.Substring(start, System.Math.Min(end, line.Length) - start) : "";
+    }
+
     /// <summary>Values of a FREE / LIST record: separated by blanks or commas; quoted strings keep their blanks.</summary>
-    private static List<string?> SplitFree(string line)
+    internal static List<string?> SplitFree(string line)
     {
         var values = new List<string?>();
         int i = 0;

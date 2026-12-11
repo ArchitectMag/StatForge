@@ -183,7 +183,7 @@ internal static partial class BlockInterpreter
 
     // ---- statements -----------------------------------------------------------------------------
 
-    private enum Flow { Next, Break }
+    private enum Flow { Next, Break, Stop }
 
     private abstract class Stmt
     {
@@ -191,10 +191,11 @@ internal static partial class BlockInterpreter
         public abstract Flow Exec(int row);
     }
 
-    private sealed class Program(Session s)
+    private sealed class Program(Session s, Dataset? ds = null, InputContext? input = null)
     {
         public Session S { get; } = s;
-        public Dataset Ds => S.Dataset;
+        public Dataset Ds => ds ?? S.Dataset;
+        public InputContext? Input => input;
         public Func<int, XValue> Expr(List<Token> t) => ExpressionCompiler.Compile(Ds, t, S.Vectors);
     }
 
@@ -321,7 +322,9 @@ internal static partial class BlockInterpreter
                     _index[row] = i;
                 }
                 if (_loopIf != null && _loopIf(row).N != 1) break;
-                if (RunAll(body, row) == Flow.Break) break;
+                var flow = RunAll(body, row);
+                if (flow == Flow.Stop) return Flow.Stop;
+                if (flow == Flow.Break) break;
                 if (_endIf != null && _endIf(row).N == 1) break;
                 i += step;
             }
@@ -338,7 +341,7 @@ internal static partial class BlockInterpreter
     private static Flow RunAll(List<Stmt> body, int row)
     {
         foreach (var st in body)
-            if (st.Exec(row) == Flow.Break) return Flow.Break;
+            if (st.Exec(row) is var f and not Flow.Next) return f;
         return Flow.Next;
     }
 
@@ -401,6 +404,7 @@ internal static partial class BlockInterpreter
                 case "EXECUTE":
                     break;
                 default:
+                    if (_input != null && ParseInputStatement(s, cmd, list)) break;
                     throw new SyntaxException($"{head} is not supported inside DO IF / LOOP structures (supported: COMPUTE, IF, DO IF, LOOP, BREAK, VECTOR).");
             }
         }

@@ -2,7 +2,7 @@
 
 IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründeki 328 komut adı) ile StatForge'un söz dizimi işlemcisinin karşılaştırması. Yalnızca komut adları karşılaştırıldı; bir komutun "var" olması tüm alt komutlarının desteklendiği anlamına gelmez, desteklenmeyen seçenekler çıktıda uyarı verir.
 
-**Toplam:** 210 / 328 komut (64%). Bu belge `tools/coverage` betiğiyle yeniden üretilir.
+**Toplam:** 221 / 328 komut (67%). Bu belge `tools/coverage` betiğiyle yeniden üretilir.
 
 ## Bayes ve güç analizi (17 / 19)
 
@@ -192,23 +192,31 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `CSSELECT` | — yok |  |
 | `CSTABULATE` | — yok |  |
 
-## Program, oturum ve veri girişi (28 / 57)
+## Program, oturum ve veri girişi (39 / 57)
 
 | Komut | Durum | Not |
 |---|---|---|
 | `ADD DOCUMENT` | ✅ var |  |
 | `BEGIN DATA` | ✅ var |  |
 | `CD` | ✅ var |  |
+| `DEFINE` | ✅ var |  |
 | `DOCUMENT` | ✅ var |  |
 | `DROP DOCUMENTS` | ✅ var |  |
 | `ECHO` | ✅ var |  |
+| `END CASE` | ✅ var |  |
+| `END FILE` | ✅ var |  |
+| `END FILE TYPE` | ✅ var |  |
+| `END INPUT PROGRAM` | ✅ var |  |
 | `ERASE` | ✅ var |  |
 | `EXECUTE` | ✅ var |  |
+| `FILE TYPE` | ✅ var |  |
 | `FINISH` | ✅ var |  |
 | `INCLUDE` | ✅ var |  |
+| `INPUT PROGRAM` | ✅ var |  |
 | `INSERT` | 🟡 kısmi | ERROR=CONTINUE |
 | `INSERT EXEC` | ✅ var |  |
 | `INSERT HIDDEN` | ✅ var |  |
+| `LEAVE` | ✅ var |  |
 | `N OF CASES` | ✅ var |  |
 | `NEW FILE` | ✅ var |  |
 | `NUMERIC` | ✅ var |  |
@@ -217,6 +225,9 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `PRINT EJECT` | ✅ var |  |
 | `PRINT FORMATS` | ✅ var |  |
 | `PRINT SPACE` | ✅ var |  |
+| `RECORD TYPE` | ✅ var |  |
+| `REPEATING DATA` | ✅ var |  |
+| `REREAD` | ✅ var |  |
 | `RESTORE` | ✅ var |  |
 | `SET` | 🟡 kısmi | SEED ve MXLOOPS uygulanır, diğerleri saklanır |
 | `SHOW` | ✅ var |  |
@@ -229,28 +240,17 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `BEGIN GRAPHSRV` | — yok |  |
 | `BEGIN PROGRAM` | — yok |  |
 | `CACHE` | — yok |  |
-| `DEFINE` | — yok |  |
-| `END CASE` | — yok |  |
 | `END EXPR` | — yok |  |
-| `END FILE` | — yok |  |
-| `END FILE TYPE` | — yok |  |
-| `END INPUT PROGRAM` | — yok |  |
 | `END MATRIX` | — yok |  |
 | `END PROGRAM` | — yok |  |
 | `EXTENSION` | — yok |  |
-| `FILE TYPE` | — yok |  |
 | `HOST` | — yok |  |
-| `INPUT PROGRAM` | — yok |  |
 | `KEYED DATA LIST` | — yok |  |
-| `LEAVE` | — yok |  |
 | `MATRIX` | — yok |  |
 | `MATRIX DATA` | — yok |  |
 | `MCONVERT` | — yok |  |
 | `PERMISSIONS` | — yok |  |
 | `POINT` | — yok |  |
-| `RECORD TYPE` | — yok |  |
-| `REPEATING DATA` | — yok |  |
-| `REREAD` | — yok |  |
 | `SCRIPT` | — yok |  |
 | `TDISPLAY` | — yok |  |
 
