@@ -2,7 +2,7 @@
 
 IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründeki 328 komut adı) ile StatForge'un söz dizimi işlemcisinin karşılaştırması. Yalnızca komut adları karşılaştırıldı; bir komutun "var" olması tüm alt komutlarının desteklendiği anlamına gelmez, desteklenmeyen seçenekler çıktıda uyarı verir.
 
-**Toplam:** 224 / 328 komut (68%). Bu belge `tools/coverage` betiğiyle yeniden üretilir.
+**Toplam:** 230 / 328 komut (70%). Bu belge `tools/coverage` betiğiyle yeniden üretilir.
 
 ## Bayes ve güç analizi (17 / 19)
 
@@ -177,20 +177,20 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `TABLES` | — yok |  |
 | `VERIFY` | — yok |  |
 
-## Karmaşık örneklem (Complex Samples) (0 / 10)
+## Karmaşık örneklem (Complex Samples) (6 / 10)
 
 | Komut | Durum | Not |
 |---|---|---|
+| `CSDESCRIPTIVES` | ✅ var |  |
+| `CSPLAN ANALYSIS` | ✅ var |  |
+| `CSPLAN SAMPLE` | ✅ var |  |
+| `CSPLAN VIEW` | ✅ var |  |
+| `CSSELECT` | ✅ var |  |
+| `CSTABULATE` | ✅ var |  |
 | `CSCOXREG` | — yok |  |
-| `CSDESCRIPTIVES` | — yok |  |
 | `CSGLM` | — yok |  |
 | `CSLOGISTIC` | — yok |  |
 | `CSORDINAL` | — yok |  |
-| `CSPLAN ANALYSIS` | — yok |  |
-| `CSPLAN SAMPLE` | — yok |  |
-| `CSPLAN VIEW` | — yok |  |
-| `CSSELECT` | — yok |  |
-| `CSTABULATE` | — yok |  |
 
 ## Program, oturum ve veri girişi (39 / 57)
 

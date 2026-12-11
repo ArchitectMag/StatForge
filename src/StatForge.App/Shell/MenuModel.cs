@@ -63,7 +63,8 @@ public static class Cmd
         AnalyzeExsmooth = "analyze.forecast.exsmooth", AnalyzeArima = "analyze.forecast.arima", AnalyzeAreg = "analyze.forecast.areg",
         AnalyzeTwoStep = "analyze.classify.twostep", AnalyzeTree = "analyze.classify.tree", TransformCreateTs = "transform.createts",
         AnalyzeRocAnalysis = "analyze.classify.rocanalysis", AnalyzeBayesOneSample = "analyze.bayes.onesample", AnalyzeBayesBinomial = "analyze.bayes.binomial", AnalyzeBayesRelated = "analyze.bayes.related",
-        AnalyzeBayesIndependent = "analyze.bayes.independent", AnalyzeBayesCorrelation = "analyze.bayes.correlation", AnalyzeBayesRegression = "analyze.bayes.regression", AnalyzeBayesAnova = "analyze.bayes.anova", AnalyzeKnn = "analyze.knn", AnalyzeAutoLinear = "analyze.autolinear", AnalyzeMiPatterns = "analyze.mi.patterns", AnalyzeMiImpute = "analyze.mi.impute", AnalyzeCatreg = "analyze.catreg", AnalyzeCatpca = "analyze.catpca", AnalyzeNaiveBayes = "analyze.naivebayes", AnalyzeMlp = "analyze.mlp", AnalyzeRbf = "analyze.rbf";
+        AnalyzeBayesIndependent = "analyze.bayes.independent", AnalyzeBayesCorrelation = "analyze.bayes.correlation", AnalyzeBayesRegression = "analyze.bayes.regression", AnalyzeBayesAnova = "analyze.bayes.anova", AnalyzeKnn = "analyze.knn", AnalyzeAutoLinear = "analyze.autolinear", AnalyzeMiPatterns = "analyze.mi.patterns", AnalyzeMiImpute = "analyze.mi.impute", AnalyzeCatreg = "analyze.catreg", AnalyzeCatpca = "analyze.catpca", AnalyzeNaiveBayes = "analyze.naivebayes", AnalyzeMlp = "analyze.mlp", AnalyzeRbf = "analyze.rbf",
+        AnalyzeCsSelect = "analyze.cs.select", AnalyzeCsPrepare = "analyze.cs.prepare", AnalyzeCsFrequencies = "analyze.cs.frequencies", AnalyzeCsDescriptives = "analyze.cs.descriptives", AnalyzeCsCrosstabs = "analyze.cs.crosstabs", AnalyzeCsRatios = "analyze.cs.ratios";
 
     public const string GraphsChartBuilder = "graphs.builder", GraphsBar = "graphs.bar", GraphsLine = "graphs.line",
         GraphsPie = "graphs.pie", GraphsBoxplot = "graphs.boxplot", GraphsScatter = "graphs.scatter", GraphsHistogram = "graphs.histogram";
@@ -396,7 +397,14 @@ public static class MenuModel
             M("Multiple Imputation", "Çoklu Atama",
                 I("Analyze _Patterns...", "_Örüntüleri Çözümle...", Cmd.AnalyzeMiPatterns),
                 I("_Impute Missing Data Values...", "Eksik Veri Değerlerini _Ata...", Cmd.AnalyzeMiImpute)),
-            M("Comp_lex Samples", "_Karmaşık Örnekler"),
+            M("Comp_lex Samples", "_Karmaşık Örnekler",
+                I("_Select a Sample...", "Örneklem _Seç...", Cmd.AnalyzeCsSelect),
+                I("_Prepare for Analysis...", "Analize _Hazırla...", Cmd.AnalyzeCsPrepare),
+                Sep,
+                I("_Frequencies...", "_Frekanslar...", Cmd.AnalyzeCsFrequencies),
+                I("_Descriptives...", "_Betimleyiciler...", Cmd.AnalyzeCsDescriptives),
+                I("_Crosstabs...", "_Çapraz Tablolar...", Cmd.AnalyzeCsCrosstabs),
+                I("_Ratios...", "_Oranlar...", Cmd.AnalyzeCsRatios)),
             I("Simulation...", "Simülasyon..."),
             M("_Quality Control", "_Kalite Kontrol"),
             M("Spatial and Temporal Modeling", "Uzamsal ve Zamansal Modelleme"),

@@ -156,6 +156,20 @@ public class DialogSyntaxTests : StatsTestBase
                 (Cmd.AnalyzeNaiveBayes, "target") => ["cat"],
                 (Cmd.AnalyzeNaiveBayes, "factors") => ["grp"],
                 (Cmd.AnalyzeNaiveBayes, "covs") => ["s1", "s2"],
+                (Cmd.AnalyzeCsSelect, "strata") => ["grp"],
+                (Cmd.AnalyzeCsSelect, "cluster") => ["g3"],
+                (Cmd.AnalyzeCsSelect, "mos") => ["s2"],
+                (Cmd.AnalyzeCsPrepare, "weight") => ["s1"],
+                (Cmd.AnalyzeCsPrepare, "strata") => ["grp"],
+                (Cmd.AnalyzeCsPrepare, "cluster") => ["g3"],
+                (Cmd.AnalyzeCsPrepare, "inclprob") => [],
+                (Cmd.AnalyzeCsFrequencies, "vars") => ["cat"],
+                (Cmd.AnalyzeCsDescriptives, "vars") => ["s2", "s3"],
+                (Cmd.AnalyzeCsCrosstabs, "rows") => ["cat"],
+                (Cmd.AnalyzeCsCrosstabs, "col") => ["y"],
+                (Cmd.AnalyzeCsRatios, "num") => ["s2"],
+                (Cmd.AnalyzeCsRatios, "den") => ["s3"],
+                (_, "subpop") when def.Command.StartsWith("analyze.cs.", StringComparison.Ordinal) => ["sex"],
                 _ => VarsById.TryGetValue(box.Id, out var x) ? x : ["s1"],
             };
             v.VarLists[box.Id] = [.. (box.Multi ? vars : vars.Take(1))];
@@ -168,6 +182,14 @@ public class DialogSyntaxTests : StatsTestBase
             StatForge.App.Syntax.ForeignFileCommands.RegisterAll();
             string ext = def.Command == Cmd.FileExportExcel ? ".xlsx" : def.Command == Cmd.FileExportStata ? ".dta" : def.Command == Cmd.FileExportPortable ? ".por" : ".csv";
             v.Set("outfile", Path.Combine(Path.GetTempPath(), "sf_dialog_export" + ext));
+        }
+        if (All(def.Items).OfType<Field>().Any(f => f.Id == "plan"))
+        {
+            // Complex samples: a plan file for the sample data (weight s1, strata grp, clusters g3).
+            string plan = Path.Combine(Path.GetTempPath(), $"sf_dialog_{def.Command}.csaplan").Replace('\\', '/');
+            if (def.Command is not (Cmd.AnalyzeCsSelect or Cmd.AnalyzeCsPrepare))
+                Run($"CSPLAN ANALYSIS /PLAN FILE='{plan}' /PLANVARS ANALYSISWEIGHT=s1 /DESIGN STRATA=grp CLUSTER=g3 /ESTIMATOR TYPE=WR.");
+            v.Set("plan", plan);
         }
         if (def.Command == Cmd.DataCompareDatasets) { v.VarLists["ids"] = ["id"]; v.VarLists["vars"] = []; }
         if (All(def.Items).OfType<Field>().Any(f => f.Id == "file"))
