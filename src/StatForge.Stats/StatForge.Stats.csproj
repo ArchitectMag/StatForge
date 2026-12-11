@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\StatForge.Core\StatForge.Core.csproj" />
+    <InternalsVisibleTo Include="StatForge.Tests" />
   </ItemGroup>
 
   <ItemGroup>
