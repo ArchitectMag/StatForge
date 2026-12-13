@@ -247,5 +247,210 @@ public static partial class DialogDefinitions
         {
             Validate = v => CommonError(v) ?? (v.S("ttest").Trim().Length > 0 && !Num(v.S("ttest"), out _) ? Loc.T("The t test value must be a number.", "t testi değeri bir sayı olmalıdır.") : null),
         };
+
+        // ================= Regression models (CSGLM, CSLOGISTIC, CSORDINAL, CSCOXREG) =================
+        Ctl[] ModelSubs(bool exp, bool iterative, Ctl[] extraPrint) =>
+        [
+            new Sub("Statistics...", "İstatistikler...",
+            [
+                new Check("par", "Estimate", "Kestirim", true),
+                new Check("se", "Standard error", "Standart hata", true),
+                new Check("ci", "Confidence interval", "Güven aralığı", true),
+                new Check("ttest", "t test", "t testi", true),
+                .. (Ctl[])(exp ? [new Check("exp", "Exponentiated estimate", "Üstel kestirim", true)] : []),
+                new Check("deff", "Design effect", "Tasarım etkisi"),
+                new Check("deffsqrt", "Square root of design effect", "Tasarım etkisinin karekökü"),
+                new Field("level", "Confidence level (%)", "Güven düzeyi (%)", "95", Width: 60),
+                .. extraPrint,
+                new Check("covb", "Covariances of parameter estimates", "Parametre kestirimlerinin kovaryansları"),
+                new Check("corb", "Correlations of parameter estimates", "Parametre kestirimlerinin korelasyonları"),
+            ]),
+            new Sub("Hypothesis Tests...", "Hipotez Testleri...",
+            [
+                new Radio("testtype", "Test statistic", "Test istatistiği",
+                [
+                    new("F", "Wald F", "Wald F"), new("ADJF", "Adjusted Wald F", "Düzeltilmiş Wald F"),
+                    new("CHISQUARE", "Wald chi-square", "Wald ki-kare"), new("ADJCHISQUARE", "Adjusted Wald chi-square", "Düzeltilmiş Wald ki-kare"),
+                ], "F"),
+                new Radio("padjust", "Multiple comparisons", "Çoklu karşılaştırmalar",
+                [
+                    new("LSD", "Least significant difference", "En küçük anlamlı fark"), new("BONFERRONI", "Bonferroni", "Bonferroni"),
+                    new("SEQBONFERRONI", "Sequential Bonferroni", "Ardışık Bonferroni"), new("SIDAK", "Sidak", "Sidak"), new("SEQSIDAK", "Sequential Sidak", "Ardışık Sidak"),
+                ], "LSD"),
+            ]),
+            new Sub("Options...", "Seçenekler...",
+            [
+                new Field("domval", "Subpopulation value (for the subpopulation variable)", "Alt kitle değeri (alt kitle değişkeni için)", "", Width: 100),
+                new Check("include", "Treat user-missing values of categorical variables as valid", "Kategorik değişkenlerin kullanıcı eksik değerlerini geçerli say"),
+                .. (Ctl[])(iterative ? [new Field("maxiter", "Maximum iterations", "En fazla yineleme", "100", Width: 60), new Check("history", "Iteration history", "Yineleme geçmişi")] : []),
+            ]),
+        ];
+        string Quote(string val) => Num(val, out _) ? val.Trim() : "'" + val.Trim().Trim('\'', '"').Replace("'", "''") + "'";
+        string ModelVars(Values v, string lead) =>
+            lead + (v.Vars("factors").Count > 0 ? " BY " + v.VarText("factors") : "") + (v.Vars("covs").Count > 0 ? " WITH " + v.VarText("covs") : "");
+        string?[] ModelLines(Values v, bool exp, bool iterative, IEnumerable<string> printExtra, string critExtra = "")
+        {
+            var st = new[] { ("par", "PARAMETER"), ("se", "SE"), ("ci", "CINTERVAL"), ("ttest", "TTEST"), ("exp", "EXP"), ("deff", "DEFF"), ("deffsqrt", "DEFFSQRT") }
+                .Where(x => (x.Item1 != "exp" || exp) && v.B(x.Item1)).Select(x => x.Item2).ToList();
+            var print = new List<string> { "SAMPLEINFO" };
+            print.AddRange(printExtra);
+            if (v.B("covb")) print.Add("COVB");
+            if (v.B("corb")) print.Add("CORB");
+            if (iterative && v.B("history")) print.Add("HISTORY");
+            string crit = $"CRITERIA CILEVEL={v.S("level").Trim()}" + (iterative && v.S("maxiter").Trim().Length > 0 ? $" MXITER={v.S("maxiter").Trim()}" : "") + critExtra;
+            return
+            [
+                Sub($"PLAN FILE={Q(v.S("plan"))}"),
+                If(st.Count > 0, Sub("STATISTICS " + string.Join(" ", st))),
+                Sub($"TEST TYPE={v.S("testtype")} PADJUST={v.S("padjust")}"),
+                Sub(crit),
+                If(v.Vars("subpop").Count > 0, Sub($"DOMAIN VARIABLE={v.VarText("subpop")}({Quote(v.S("domval"))})")),
+                Sub($"MISSING CLASSMISSING={(v.B("include") ? "INCLUDE" : "EXCLUDE")}"),
+                Sub("PRINT " + string.Join(" ", print)),
+            ];
+        }
+        string? ModelError(Values v, bool iterative)
+        {
+            if (PlanError(v) is { } e) return e;
+            if (!System.IO.File.Exists(v.S("plan").Trim().Trim('\'', '"'))) return Loc.T("The plan file does not exist. Create it with Prepare for Analysis or Select a Sample.", "Plan dosyası yok. Analize Hazırla veya Örneklem Seç ile oluşturun.");
+            if (!Num(v.S("level"), out double l) || l < 0 || l >= 100) return Loc.T("The confidence level must be at least 0 and less than 100.", "Güven düzeyi 0 ile 100 arasında olmalıdır.");
+            if (v.Vars("subpop").Count > 0 && v.S("domval").Trim().Length == 0) return Loc.T("Enter the subpopulation value (Options).", "Alt kitle değerini girin (Seçenekler).");
+            if (iterative && (!int.TryParse(v.S("maxiter").Trim(), out int mi) || mi < 1)) return Loc.T("The maximum number of iterations must be a positive integer.", "En fazla yineleme sayısı pozitif bir tam sayı olmalıdır.");
+            var used = v.Vars("factors").Concat(v.Vars("covs")).ToList();
+            if (used.Distinct().Count() != used.Count) return Loc.T("A variable can be used only once.", "Bir değişken yalnızca bir kez kullanılabilir.");
+            if (v.Vars("subpop").Any(used.Contains)) return Loc.T("The subpopulation variable cannot be a predictor.", "Alt kitle değişkeni bir yordayıcı olamaz.");
+            return null;
+        }
+        VarBox Subpopulation() => new("subpop", "Subpopulation (domain; value in Options)", "Alt Kitle (alan; değeri Seçenekler'de)", Multi: false);
+        VarBox Factors() => new("factors", "Factors", "Faktörler");
+        VarBox Covariates() => new("covs", "Covariates", "Ortak Değişkenler", NumericOnly: true);
+
+        // ---- General Linear Model
+        yield return new DialogDef(Cmd.AnalyzeCsGlm, "Complex Samples General Linear Model", "Karmaşık Örneklem Genel Doğrusal Model",
+        [
+            new VarBox("dep", "Dependent Variable", "Bağımlı Değişken", Multi: false, NumericOnly: true, Min: 1),
+            Factors(), Covariates(),
+            new VarBox("emm", "Estimated Marginal Means for (factors)", "Tahmini Marjinal Ortalamalar (faktörler)"),
+            Subpopulation(),
+            PlanField(false),
+            new Check("summary", "Model summary (R square)", "Model özeti (R kare)", true),
+            .. ModelSubs(false, false, []),
+            new Sub("Save...", "Kaydet...",
+            [
+                new Check("pred", "Predicted values", "Tahmin edilen değerler"),
+                new Check("resid", "Residuals", "Artıklar"),
+            ]),
+        ], v => Join([$"CSGLM {ModelVars(v, v.VarText("dep"))}", .. ModelLines(v, false, false, v.B("summary") ? ["VARIABLEINFO", "SUMMARY"] : ["VARIABLEINFO"]),
+            .. v.Vars("emm").Select(f => Sub($"EMMEANS TABLES={f} COMPARE={f} CONTRAST=SIMPLE")),
+            If(v.B("pred") || v.B("resid"), Sub("SAVE" + (v.B("pred") ? " PRED" : "") + (v.B("resid") ? " RESID" : "")))]))
+        {
+            Validate = v => ModelError(v, false) ?? (v.Vars("dep").Any(d => v.Vars("factors").Contains(d) || v.Vars("covs").Contains(d)) ? Loc.T("The dependent variable cannot be a predictor.", "Bağımlı değişken bir yordayıcı olamaz.")
+                : v.Vars("emm").Any(f => !v.Vars("factors").Contains(f)) ? Loc.T("Estimated marginal means need variables from the factor list.", "Tahmini marjinal ortalamalar faktör listesindeki değişkenleri gerektirir.") : null),
+        };
+
+        // ---- Logistic Regression
+        yield return new DialogDef(Cmd.AnalyzeCsLogistic, "Complex Samples Logistic Regression", "Karmaşık Örneklem Lojistik Regresyon",
+        [
+            new VarBox("dep", "Dependent Variable", "Bağımlı Değişken", Multi: false, Min: 1),
+            Factors(), Covariates(), Subpopulation(),
+            PlanField(false),
+            new Radio("ref", "Reference category of the dependent variable", "Bağımlı değişkenin referans kategorisi",
+                [new("HIGH", "Highest value", "En yüksek değer"), new("LOW", "Lowest value", "En düşük değer")], "HIGH"),
+            new Check("or", "Odds ratios", "Olasılık oranları"),
+            .. ModelSubs(true, true, [new Check("classtable", "Classification table", "Sınıflandırma tablosu"), new Check("summary", "Pseudo R-square", "Sözde R kare", true)]),
+            new Sub("Save...", "Kaydet...",
+            [
+                new Check("predval", "Predicted category", "Tahmin edilen kategori"),
+                new Check("predprob", "Predicted probabilities", "Tahmin edilen olasılıklar"),
+            ]),
+        ], v =>
+        {
+            var print = new List<string> { "VARIABLEINFO" };
+            if (v.B("summary")) print.Add("SUMMARY");
+            if (v.B("classtable")) print.Add("CLASSTABLE");
+            return Join([$"CSLOGISTIC {ModelVars(v, $"{v.VarText("dep")}({v.S("ref")})")}", .. ModelLines(v, true, true, print),
+                If(v.B("or") && v.Vars("factors").Count > 0, Sub($"ODDSRATIOS FACTOR=[{v.VarText("factors")}]")),
+                If(v.B("or") && v.Vars("covs").Count > 0, Sub($"ODDSRATIOS COVARIATE=[{v.VarText("covs")}]")),
+                If(v.B("predval") || v.B("predprob"), Sub("SAVE" + (v.B("predval") ? " PREDVAL" : "") + (v.B("predprob") ? " PREDPROB" : "")))]);
+        })
+        {
+            Validate = v => ModelError(v, true) ?? (v.Vars("dep").Any(d => v.Vars("factors").Contains(d) || v.Vars("covs").Contains(d)) ? Loc.T("The dependent variable cannot be a predictor.", "Bağımlı değişken bir yordayıcı olamaz.") : null),
+        };
+
+        // ---- Ordinal Regression
+        yield return new DialogDef(Cmd.AnalyzeCsOrdinal, "Complex Samples Ordinal Regression", "Karmaşık Örneklem Sıralı Regresyon",
+        [
+            new VarBox("dep", "Dependent Variable", "Bağımlı Değişken", Multi: false, Min: 1),
+            Factors(), Covariates(), Subpopulation(),
+            PlanField(false),
+            new Radio("order", "Response categories", "Yanıt kategorileri", [new("ASCENDING", "Ascending", "Artan"), new("DESCENDING", "Descending", "Azalan")], "ASCENDING"),
+            new Radio("link", "Link function", "Bağlantı işlevi",
+            [
+                new("LOGIT", "Logit", "Logit"), new("PROBIT", "Probit", "Probit"), new("CLOGLOG", "Complementary log-log", "Tümleyen log-log"),
+                new("NLOGLOG", "Negative log-log", "Negatif log-log"), new("CAUCHIT", "Cauchit", "Cauchit"),
+            ], "LOGIT"),
+            new Check("or", "Odds ratios", "Olasılık oranları"),
+            .. ModelSubs(true, true, [new Check("classtable", "Classification table", "Sınıflandırma tablosu"), new Check("summary", "Pseudo R-square", "Sözde R kare", true)]),
+            new Sub("Save...", "Kaydet...",
+            [
+                new Check("predval", "Predicted category", "Tahmin edilen kategori"),
+                new Check("predprob", "Predicted probabilities", "Tahmin edilen olasılıklar"),
+                new Check("cumprob", "Cumulative probabilities", "Birikimli olasılıklar"),
+            ]),
+        ], v =>
+        {
+            var print = new List<string> { "VARIABLEINFO" };
+            if (v.B("summary")) print.Add("SUMMARY");
+            if (v.B("classtable")) print.Add("CLASSTABLE");
+            return Join([$"CSORDINAL {ModelVars(v, $"{v.VarText("dep")}({v.S("order")})")}", .. ModelLines(v, true, true, print),
+                Sub($"LINK FUNCTION={v.S("link")}"),
+                If(v.B("or") && v.Vars("factors").Count > 0, Sub($"ODDSRATIOS FACTOR=[{v.VarText("factors")}]")),
+                If(v.B("or") && v.Vars("covs").Count > 0, Sub($"ODDSRATIOS COVARIATE=[{v.VarText("covs")}]")),
+                If(v.B("predval") || v.B("predprob") || v.B("cumprob"),
+                    Sub("SAVE" + (v.B("predval") ? " PREDVAL" : "") + (v.B("predprob") ? " PREDPROB" : "") + (v.B("cumprob") ? " CUMPROB" : "")))]);
+        })
+        {
+            Validate = v => ModelError(v, true) ?? (v.Vars("dep").Any(d => v.Vars("factors").Contains(d) || v.Vars("covs").Contains(d)) ? Loc.T("The dependent variable cannot be a predictor.", "Bağımlı değişken bir yordayıcı olamaz.") : null),
+        };
+
+        // ---- Cox Regression
+        yield return new DialogDef(Cmd.AnalyzeCsCox, "Complex Samples Cox Regression", "Karmaşık Örneklem Cox Regresyonu",
+        [
+            new VarBox("time", "Time (end of the interval)", "Zaman (aralık sonu)", Multi: false, NumericOnly: true, Min: 1),
+            new VarBox("start", "Start time (optional)", "Başlangıç zamanı (isteğe bağlı)", Multi: false, NumericOnly: true),
+            new VarBox("status", "Status", "Durum", Multi: false, Min: 1),
+            Factors(), Covariates(), Subpopulation(),
+            PlanField(false),
+            new Field("event", "Values indicating the event (e.g. 1 or 1 THRU 3)", "Olayı gösteren değerler (ör. 1 veya 1 THRU 3)", "1", Width: 140),
+            new Radio("ties", "Ties", "Eşitlikler", [new("EFRON", "Efron", "Efron"), new("BRESLOW", "Breslow", "Breslow")], "EFRON"),
+            .. ModelSubs(true, true, []),
+            new Sub("Save...", "Kaydet...",
+            [
+                new Check("xbeta", "Linear predictor", "Doğrusal yordayıcı"),
+                new Check("martingale", "Martingale residuals", "Martingale artıkları"),
+                new Check("coxsnell", "Cox-Snell residuals", "Cox-Snell artıkları"),
+                new Check("score", "Score residuals", "Skor artıkları"),
+                new Check("dfbeta", "DFBETA", "DFBETA"),
+            ]),
+        ], v =>
+        {
+            var save = new[] { ("xbeta", "XBETA"), ("martingale", "MARTINGALE"), ("coxsnell", "COXSNELL"), ("score", "SCORE"), ("dfbeta", "DFBETA") }
+                .Where(x => v.B(x.Item1)).Select(x => x.Item2).ToList();
+            string times = (v.Vars("start").Count > 0 ? v.VarText("start") + " " : "") + v.VarText("time");
+            string ev = v.S("event").Trim();
+            return Join([$"CSCOXREG {ModelVars(v, times)}", Sub($"VARIABLES STATUS={v.VarText("status")}({ev})"), .. ModelLines(v, true, true, ["EVENTINFO"], $" TIES={v.S("ties")}"),
+                If(save.Count > 0, Sub("SAVE " + string.Join(" ", save)))]);
+        })
+        {
+            Validate = v =>
+            {
+                if (ModelError(v, true) is { } e) return e;
+                if (v.S("event").Trim().Length == 0) return Loc.T("Enter the values that indicate the event.", "Olayı gösteren değerleri girin.");
+                var lead = v.Vars("time").Concat(v.Vars("start")).Concat(v.Vars("status")).ToList();
+                if (lead.Distinct().Count() != lead.Count || lead.Any(x => v.Vars("factors").Contains(x) || v.Vars("covs").Contains(x)))
+                    return Loc.T("Time, start time, status and predictors must be different variables.", "Zaman, başlangıç zamanı, durum ve yordayıcılar farklı değişkenler olmalıdır.");
+                return null;
+            },
+        };
     }
 }

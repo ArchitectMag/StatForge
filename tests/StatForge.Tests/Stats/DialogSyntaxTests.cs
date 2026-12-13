@@ -30,7 +30,7 @@ public class DialogSyntaxTests : StatsTestBase
     private static readonly Dictionary<string, string> FieldValues = new()
     {
         ["target"] = "newvar", ["expr"] = "MEAN(s1, s2) + 1", ["map"] = "(1=10) (2 thru 3=20) (ELSE=COPY)", ["name"] = "newv", ["values"] = "1 2",
-        ["cond"] = "s1 > 45", ["label"] = "Test label", ["pct"] = "10 90", ["ntiles"] = "", ["expvals"] = "", ["scale"] = "Test scale",
+        ["cond"] = "s1 > 45", ["label"] = "Test label", ["pct"] = "10 90", ["ntiles"] = "", ["expvals"] = "", ["scale"] = "Test scale", ["domval"] = "M",
     };
 
     private static void Fill(DialogDef def, Values v, bool allChecks)
@@ -169,6 +169,21 @@ public class DialogSyntaxTests : StatsTestBase
                 (Cmd.AnalyzeCsCrosstabs, "col") => ["y"],
                 (Cmd.AnalyzeCsRatios, "num") => ["s2"],
                 (Cmd.AnalyzeCsRatios, "den") => ["s3"],
+                (Cmd.AnalyzeCsGlm, "dep") => ["s2"],
+                (Cmd.AnalyzeCsGlm, "factors") => ["cat"],
+                (Cmd.AnalyzeCsGlm, "covs") => ["s3"],
+                (Cmd.AnalyzeCsGlm, "emm") => ["cat"],
+                (Cmd.AnalyzeCsLogistic, "dep") => ["y"],
+                (Cmd.AnalyzeCsLogistic, "factors") => ["cat"],
+                (Cmd.AnalyzeCsLogistic, "covs") => ["s3"],
+                (Cmd.AnalyzeCsOrdinal, "dep") => ["cat"],
+                (Cmd.AnalyzeCsOrdinal, "factors") => ["y"],
+                (Cmd.AnalyzeCsOrdinal, "covs") => ["s2"],
+                (Cmd.AnalyzeCsCox, "time") => ["s2"],
+                (Cmd.AnalyzeCsCox, "start") => [],
+                (Cmd.AnalyzeCsCox, "status") => ["y"],
+                (Cmd.AnalyzeCsCox, "factors") => ["cat"],
+                (Cmd.AnalyzeCsCox, "covs") => ["s3"],
                 (_, "subpop") when def.Command.StartsWith("analyze.cs.", StringComparison.Ordinal) => ["sex"],
                 _ => VarsById.TryGetValue(box.Id, out var x) ? x : ["s1"],
             };
@@ -229,6 +244,25 @@ public class DialogSyntaxTests : StatsTestBase
                     .Where(t => t.Kind == OutputTextKind.Warning && t.Text.Contains("not supported", StringComparison.OrdinalIgnoreCase)).Select(t => t.Text).ToList();
                 Assert.True(problems.Count == 0, syntax + "\n" + string.Join("\n", problems));
             }
+        }
+    }
+
+    /// <summary>The complex samples model dialogs accept their filled-in defaults, so <see cref="PastedSyntaxRuns"/> really runs them.</summary>
+    [Theory]
+    [InlineData(Cmd.AnalyzeCsGlm)]
+    [InlineData(Cmd.AnalyzeCsLogistic)]
+    [InlineData(Cmd.AnalyzeCsOrdinal)]
+    [InlineData(Cmd.AnalyzeCsCox)]
+    public void ComplexSamplesModelDialogsValidate(string command)
+    {
+        var def = DialogDefinitions.All().Single(d => d.Command == command);
+        foreach (bool allChecks in new[] { false, true })
+        {
+            var v = AnalysisDialogs.Defaults(def);
+            v.Dataset = Sample();
+            Fill(def, v, allChecks);
+            Assert.Null(def.Validate?.Invoke(v));
+            Assert.Contains("DOMAIN VARIABLE=sex('M')", def.Syntax(v));
         }
     }
 

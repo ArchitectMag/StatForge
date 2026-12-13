@@ -12,7 +12,7 @@ dayanıp dayanmadığına göre yapıldı. Her satır bir sürüm grubudur; grup
 | 4 | Sinir ağları | MLP, RBF | ✅ 0.19.0 (tek bağımlı değişken; /PLOT ve OUTFILE yok) |
 | 5 | Genelleştirilmiş doğrusal karma modeller | GENLINMIXED | ✅ 0.20.0 (pseudo-likelihood; çok kategorili/sıralı hedef, negatif binom, tekrarlı ölçüm kovaryansı ve EMMEANS karşılaştırmaları yok) |
 | 6 | Karmaşık örneklem I | CSPLAN, CSSELECT, CSDESCRIPTIVES, CSTABULATE | ✅ 0.21.0 (Taylor doğrusallaştırması; UNEQUAL_WOR tahmini, ortak olasılık dosyası ve Chromy seçimi yok) |
-| 7 | Karmaşık örneklem II | CSGLM, CSLOGISTIC, CSORDINAL, CSCOXREG | Anket verisinde modeller |
+| 7 | Karmaşık örneklem II | CSGLM, CSLOGISTIC, CSORDINAL, CSCOXREG | ✅ 0.22.0 (sözde-olabilirlik + sandviç varyans; iç içe etkiler, NONPARALLEL, OUTFILE, Cox taban fonksiyonu/grafikleri ve TESTASSUMPTIONS yok) |
 | 8 | Log-doğrusal ve uyum | LOGLINEAR, MULTIPLE CORRESPONDENCE, BOOTSTRAP | |
 | 9 | Grafikler | GGRAPH (GPL alt kümesi), BEGIN GPL / END GPL, SPCHART | Grafik Oluşturucu söz dizimi |
 | 10 | Matris dili | MATRIX–END MATRIX, MATRIX DATA, MCONVERT | |

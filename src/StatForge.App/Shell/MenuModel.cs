@@ -64,7 +64,8 @@ public static class Cmd
         AnalyzeTwoStep = "analyze.classify.twostep", AnalyzeTree = "analyze.classify.tree", TransformCreateTs = "transform.createts",
         AnalyzeRocAnalysis = "analyze.classify.rocanalysis", AnalyzeBayesOneSample = "analyze.bayes.onesample", AnalyzeBayesBinomial = "analyze.bayes.binomial", AnalyzeBayesRelated = "analyze.bayes.related",
         AnalyzeBayesIndependent = "analyze.bayes.independent", AnalyzeBayesCorrelation = "analyze.bayes.correlation", AnalyzeBayesRegression = "analyze.bayes.regression", AnalyzeBayesAnova = "analyze.bayes.anova", AnalyzeKnn = "analyze.knn", AnalyzeAutoLinear = "analyze.autolinear", AnalyzeMiPatterns = "analyze.mi.patterns", AnalyzeMiImpute = "analyze.mi.impute", AnalyzeCatreg = "analyze.catreg", AnalyzeCatpca = "analyze.catpca", AnalyzeNaiveBayes = "analyze.naivebayes", AnalyzeMlp = "analyze.mlp", AnalyzeRbf = "analyze.rbf",
-        AnalyzeCsSelect = "analyze.cs.select", AnalyzeCsPrepare = "analyze.cs.prepare", AnalyzeCsFrequencies = "analyze.cs.frequencies", AnalyzeCsDescriptives = "analyze.cs.descriptives", AnalyzeCsCrosstabs = "analyze.cs.crosstabs", AnalyzeCsRatios = "analyze.cs.ratios";
+        AnalyzeCsSelect = "analyze.cs.select", AnalyzeCsPrepare = "analyze.cs.prepare", AnalyzeCsFrequencies = "analyze.cs.frequencies", AnalyzeCsDescriptives = "analyze.cs.descriptives", AnalyzeCsCrosstabs = "analyze.cs.crosstabs", AnalyzeCsRatios = "analyze.cs.ratios",
+        AnalyzeCsGlm = "analyze.cs.glm", AnalyzeCsLogistic = "analyze.cs.logistic", AnalyzeCsOrdinal = "analyze.cs.ordinal", AnalyzeCsCox = "analyze.cs.cox";
 
     public const string GraphsChartBuilder = "graphs.builder", GraphsBar = "graphs.bar", GraphsLine = "graphs.line",
         GraphsPie = "graphs.pie", GraphsBoxplot = "graphs.boxplot", GraphsScatter = "graphs.scatter", GraphsHistogram = "graphs.histogram";
@@ -404,7 +405,12 @@ public static class MenuModel
                 I("_Frequencies...", "_Frekanslar...", Cmd.AnalyzeCsFrequencies),
                 I("_Descriptives...", "_Betimleyiciler...", Cmd.AnalyzeCsDescriptives),
                 I("_Crosstabs...", "_Çapraz Tablolar...", Cmd.AnalyzeCsCrosstabs),
-                I("_Ratios...", "_Oranlar...", Cmd.AnalyzeCsRatios)),
+                I("_Ratios...", "_Oranlar...", Cmd.AnalyzeCsRatios),
+                Sep,
+                I("_General Linear Model...", "_Genel Doğrusal Model...", Cmd.AnalyzeCsGlm),
+                I("_Logistic Regression...", "_Lojistik Regresyon...", Cmd.AnalyzeCsLogistic),
+                I("_Ordinal Regression...", "_Sıralı Regresyon...", Cmd.AnalyzeCsOrdinal),
+                I("Co_x Regression...", "Co_x Regresyonu...", Cmd.AnalyzeCsCox)),
             I("Simulation...", "Simülasyon..."),
             M("_Quality Control", "_Kalite Kontrol"),
             M("Spatial and Temporal Modeling", "Uzamsal ve Zamansal Modelleme"),
