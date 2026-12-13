@@ -106,7 +106,10 @@ public sealed class Command
             var t = rest[i];
             if (t.IsPunct("(")) depth++;
             if (t.IsPunct(")")) depth--;
-            if (depth == 0 && t.IsPunct("/"))
+            // A fraction such as 1/3 in an L matrix (CUSTOM / LMATRIX / KMATRIX) is not a subcommand separator.
+            bool fraction = subName is "CUSTOM" or "LMATRIX" or "KMATRIX" && i > 0 && rest[i - 1].Kind == TokenKind.Number
+                && i + 1 < rest.Count && rest[i + 1].Kind == TokenKind.Number;
+            if (depth == 0 && t.IsPunct("/") && !fraction)
             {
                 if (subName != null) subs.Add(new Subcommand(subName, current));
                 // "/NAME =" or "/NAME" ; a bare "/" followed by a non-identifier starts an unnamed group.
