@@ -87,6 +87,9 @@ public sealed class Session(DataEditor editor, OutputDocument output)
     /// <summary>A DATA LIST waiting for its BEGIN DATA block.</summary>
     internal Commands.DataListSpec? PendingDataList { get; set; }
 
+    /// <summary>BOOTSTRAP settings waiting for the next procedure that reads the data.</summary>
+    internal Commands.BootstrapSpec? PendingBootstrap { get; set; }
+
     /// <summary>Nesting depth of INSERT / INCLUDE files (guards against a file inserting itself).</summary>
     internal int IncludeDepth { get; set; }
 
@@ -142,7 +145,7 @@ public sealed class Session(DataEditor editor, OutputDocument output)
         Commands.PowerProcedures.RegisterAll();
         Commands.TimeSeriesProcedures.RegisterAll();
         Commands.ProbitProcedure.RegisterAll();
-        Commands.CodebookProcedure.RegisterAll(); Commands.QuantileRegression.RegisterAll(); Commands.RatioStatistics.RegisterAll(); Commands.SeasonProcedure.RegisterAll(); Commands.GenlinProcedure.RegisterAll(); Commands.TimeSeriesUtilities.RegisterAll(); Commands.ProportionsProcedure.RegisterAll(); Commands.AnovaProcedure.RegisterAll(); Commands.MvaProcedure.RegisterAll(); Commands.LoglinearProcedures.RegisterAll(); Commands.CorrespondenceOlap.RegisterAll(); Commands.NptestsProcedure.RegisterAll(); Commands.VarcompProcedure.RegisterAll(); Commands.NlrProcedure.RegisterAll(); Commands.MixedProcedure.RegisterAll(); Commands.FileUtilities.RegisterAll(); Commands.CtablesProcedure.RegisterAll(); Commands.ForecastSupport.RegisterAll(); Commands.ExsmoothProcedure.RegisterAll(); Commands.ArimaProcedure.RegisterAll(); Commands.TwoStepCluster.RegisterAll(); Commands.TreeProcedure.RegisterAll(); Commands.CreateCommand.RegisterAll(); Commands.RocAnalysis.RegisterAll(); Commands.BayesProcedures.RegisterAll(); Commands.KnnProcedure.RegisterAll(); Commands.LinearProcedure.RegisterAll(); Commands.MultipleImputation.RegisterAll(); Commands.NaiveBayesProcedure.RegisterAll(); Commands.OptimalScaling.RegisterAll(); Commands.OutputCommands.RegisterAll(); Commands.ProgramCommands.RegisterAll(); Commands.NeuralNetworks.RegisterAll(); Commands.GenlinMixed.RegisterAll(); Commands.ComplexSamples.CsCommands.RegisterAll();
+        Commands.CodebookProcedure.RegisterAll(); Commands.QuantileRegression.RegisterAll(); Commands.RatioStatistics.RegisterAll(); Commands.SeasonProcedure.RegisterAll(); Commands.GenlinProcedure.RegisterAll(); Commands.TimeSeriesUtilities.RegisterAll(); Commands.ProportionsProcedure.RegisterAll(); Commands.AnovaProcedure.RegisterAll(); Commands.MvaProcedure.RegisterAll(); Commands.LoglinearProcedures.RegisterAll(); Commands.CorrespondenceOlap.RegisterAll(); Commands.NptestsProcedure.RegisterAll(); Commands.VarcompProcedure.RegisterAll(); Commands.NlrProcedure.RegisterAll(); Commands.MixedProcedure.RegisterAll(); Commands.FileUtilities.RegisterAll(); Commands.CtablesProcedure.RegisterAll(); Commands.ForecastSupport.RegisterAll(); Commands.ExsmoothProcedure.RegisterAll(); Commands.ArimaProcedure.RegisterAll(); Commands.TwoStepCluster.RegisterAll(); Commands.TreeProcedure.RegisterAll(); Commands.CreateCommand.RegisterAll(); Commands.RocAnalysis.RegisterAll(); Commands.BayesProcedures.RegisterAll(); Commands.KnnProcedure.RegisterAll(); Commands.LinearProcedure.RegisterAll(); Commands.MultipleImputation.RegisterAll(); Commands.NaiveBayesProcedure.RegisterAll(); Commands.OptimalScaling.RegisterAll(); Commands.OutputCommands.RegisterAll(); Commands.ProgramCommands.RegisterAll(); Commands.NeuralNetworks.RegisterAll(); Commands.GenlinMixed.RegisterAll(); Commands.ComplexSamples.CsCommands.RegisterAll(); Commands.LoglinearCommand.RegisterAll(); Commands.MultipleCorrespondence.RegisterAll(); Commands.Bootstrap.RegisterAll();
     }
 
     public void ReplaceDataset(Dataset ds)
@@ -361,7 +364,12 @@ public sealed class Session(DataEditor editor, OutputDocument output)
         try
         {
             if (!Silent.Contains(cmd.Name)) proc.Add(new OutputTitle(title));
-            run(this, cmd, proc);
+            if (PendingBootstrap is { } boot && !Silent.Contains(cmd.Name))
+            {
+                PendingBootstrap = null;
+                Commands.Bootstrap.Execute(this, cmd, run, proc, boot);
+            }
+            else run(this, cmd, proc);
             if (!Silent.Contains(cmd.Name)) EndOfProcedure();
         }
         catch (SyntaxException ex)

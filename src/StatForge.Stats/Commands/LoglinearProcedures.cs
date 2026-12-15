@@ -162,10 +162,10 @@ public static class LoglinearProcedures
 
     // ================================================================ shared parsing
 
-    private sealed record Factor(Variable Var, double Lo, double Hi);
+    internal sealed record Factor(Variable Var, double Lo, double Hi);
 
     /// <summary>"a(1,2) b c(1,3)": factors with integer ranges (a range applies to the names before it).</summary>
-    private static List<Factor> RangedFactors(Dataset ds, List<Token> spec, ref int pos, string proc, bool rangeRequired)
+    internal static List<Factor> RangedFactors(Dataset ds, List<Token> spec, ref int pos, string proc, bool rangeRequired)
     {
         var factors = new List<Factor>();
         var pending = new List<Variable>();
