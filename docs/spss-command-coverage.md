@@ -2,7 +2,7 @@
 
 IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründeki 328 komut adı) ile StatForge'un söz dizimi işlemcisinin karşılaştırması. Yalnızca komut adları karşılaştırıldı; bir komutun "var" olması tüm alt komutlarının desteklendiği anlamına gelmez, desteklenmeyen seçenekler çıktıda uyarı verir.
 
-**Toplam:** 234 / 328 komut (71%). Bu belge `tools/coverage` betiğiyle yeniden üretilir.
+**Toplam:** 237 / 328 komut (72%). Bu belge `tools/coverage` betiğiyle yeniden üretilir.
 
 ## Bayes ve güç analizi (17 / 19)
 
@@ -99,13 +99,14 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `VGRAPH` | — yok |  |
 | `XGRAPH` | — yok |  |
 
-## İstatistik prosedürleri (55 / 73)
+## İstatistik prosedürleri (58 / 73)
 
 | Komut | Durum | Not |
 |---|---|---|
 | `2SLS` | 🟡 kısmi | ANOVA ikinci aşama regresyonundan; /APPLY yok |
 | `ADD VALUE LABELS` | ✅ var |  |
 | `ANOVA` | 🟡 kısmi | tek dizayn belirtimi; MCA ana etkiler modelinden |
+| `BOOTSTRAP` | 🟡 kısmi | istatistikler ayrı "Bootstrap for …" tablolarında havuzlanır |
 | `CATPCA` | ✅ var |  |
 | `CATREG` | ✅ var |  |
 | `CLEAR TRANSFORMATIONS` | ✅ var |  |
@@ -131,10 +132,12 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `HILOGLINEAR` | 🟡 kısmi | /CWEIGHT (yapısal sıfırlar) ve /PLOT yok |
 | `KM` | 🟡 kısmi | /STRATA ve /SAVE yok |
 | `LOGISTIC REGRESSION` | ✅ var |  |
+| `LOGLINEAR` | 🟡 kısmi | /PLOT yok |
 | `MANOVA` | 🟡 kısmi | tekrarlı ölçümler (WSFACTORS), /CONTRAST, /DISCRIM, /PCOMPS ve iç içe terimler yok |
 | `MEANS` | ✅ var |  |
 | `MIXED` | 🟡 kısmi | COVTYPE VC, ID, DIAG, CS, UN; /REPEATED, /EMMEANS, /TEST, iç içe terimler ve Kenward-Roger yok (Satterthwaite) |
 | `MULT RESPONSE` | ✅ var |  |
+| `MULTIPLE CORRESPONDENCE` | 🟡 kısmi | /CONFIGURATION, /OUTFILE ve BIPLOT, RESID, TRANS grafikleri yok |
 | `NLR` | 🟡 kısmi | türevler sayısal; /LOSS, /BOOTSTRAP ve /OUTFILE yok |
 | `NOMREG` | 🟡 kısmi | yalnız ana etkiler; adımsal yöntem yok |
 | `NONPAR CORR` | ✅ var |  |
@@ -160,11 +163,8 @@ IBM SPSS Statistics 27'nin komut listesi (kurulumdaki `syntax_xml` klasöründek
 | `WLS` | 🟡 kısmi | /APPLY yok |
 | `ALSCAL` | — yok |  |
 | `ANACOR` | — yok |  |
-| `BOOTSTRAP` | — yok |  |
 | `CONJOINT` | — yok |  |
 | `HOMALS` | — yok |  |
-| `LOGLINEAR` | — yok |  |
-| `MULTIPLE CORRESPONDENCE` | — yok |  |
 | `ORTHOPLAN` | — yok |  |
 | `OVERALS` | — yok |  |
 | `PLANCARDS` | — yok |  |

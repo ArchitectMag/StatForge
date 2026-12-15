@@ -184,6 +184,12 @@ public class DialogSyntaxTests : StatsTestBase
                 (Cmd.AnalyzeCsCox, "status") => ["y"],
                 (Cmd.AnalyzeCsCox, "factors") => ["cat"],
                 (Cmd.AnalyzeCsCox, "covs") => ["s3"],
+                (Cmd.AnalyzeMca, "vars") => ["g3", "cat", "grp"],
+                (Cmd.AnalyzeMca, "supp") => [],
+                (Cmd.AnalyzeLoglinLogit, "dep") => ["grp"],
+                (Cmd.AnalyzeLoglinLogit, "factors") => ["g3"],
+                (Cmd.AnalyzeLoglinLogit, "covs") => [],
+                (Cmd.AnalyzeBootstrap, "strata") => ["grp"],
                 (_, "subpop") when def.Command.StartsWith("analyze.cs.", StringComparison.Ordinal) => ["sex"],
                 _ => VarsById.TryGetValue(box.Id, out var x) ? x : ["s1"],
             };
@@ -264,6 +270,24 @@ public class DialogSyntaxTests : StatsTestBase
             Assert.Null(def.Validate?.Invoke(v));
             Assert.Contains("DOMAIN VARIABLE=sex('M')", def.Syntax(v));
         }
+    }
+
+    /// <summary>Multiple correspondence, logit loglinear and bootstrap dialogs accept their filled-in defaults and run.</summary>
+    [Theory]
+    [InlineData(Cmd.AnalyzeMca, "Discrimination Measures")]
+    [InlineData(Cmd.AnalyzeLoglinLogit, "Goodness-of-Fit Tests")]
+    [InlineData(Cmd.AnalyzeBootstrap, "Bootstrap for Descriptive Statistics")]
+    public void CategoriesDialogsValidateAndRun(string command, string table)
+    {
+        var def = DialogDefinitions.All().Single(d => d.Command == command);
+        var v = AnalysisDialogs.Defaults(def);
+        v.Dataset = Sample();
+        Fill(def, v, false);
+        if (command == Cmd.AnalyzeBootstrap) v.Set("samples", "20");
+        Assert.Null(def.Validate?.Invoke(v));
+        string syntax = def.Syntax(v) + (command == Cmd.AnalyzeBootstrap ? "\nDESCRIPTIVES VARIABLES=s1." : "");
+        var doc = Run(syntax, Sample());
+        Assert.Contains(doc.Procedures.SelectMany(p => p.Items).OfType<PivotTable>(), t => t.Title == table);
     }
 
     /// <summary>The dialog window lays out variable boxes only at the top level; nested ones would never be shown.</summary>

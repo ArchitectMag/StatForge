@@ -12,6 +12,7 @@ $partial = @{
     'DISPLAY' = 'DICTIONARY / VARIABLES'; 'FACTOR' = 'PC ve PAF; dik döndürmeler'; 'UNIANOVA' = 'Tip I/III KT';
     'MATCH FILES' = 'tek veri kümesi modeli: /FILE=* ve dosyalar'; 'ADD FILES' = 'tek veri kümesi modeli: /FILE=* ve dosyalar';
     'CLUSTER' = 'SEUCLID, EUCLID, BLOCK, CHEBYCHEV, COSINE, CORRELATION; buz saçağı grafiği yok'; 'QUICK CLUSTER' = '/INITIAL ve /FILE yok';
+    'LOGLINEAR' = '/PLOT yok'; 'MULTIPLE CORRESPONDENCE' = '/CONFIGURATION, /OUTFILE ve BIPLOT, RESID, TRANS grafikleri yok'; 'BOOTSTRAP' = 'istatistikler ayrı "Bootstrap for …" tablolarında havuzlanır';
     'DISCRIMINANT' = 'doğrudan giriş (adımsal seçim yok)'; 'KM' = '/STRATA ve /SAVE yok'; 'ROC' = 'parametrik olmayan (FREE) standart hata';
     'PPLOT' = 'NORMAL, EXPONENTIAL, UNIFORM, LOGISTIC, LAPLACE; dönüşüm yok'; 'CURVEFIT' = '11 model; /SAVE yok';
     'SET' = 'SEED ve MXLOOPS uygulanır, diğerleri saklanır'; 'INSERT' = 'ERROR=CONTINUE'; 'DATA LIST' = 'FIXED, FREE, LIST';

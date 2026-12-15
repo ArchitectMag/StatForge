@@ -65,7 +65,8 @@ public static class Cmd
         AnalyzeRocAnalysis = "analyze.classify.rocanalysis", AnalyzeBayesOneSample = "analyze.bayes.onesample", AnalyzeBayesBinomial = "analyze.bayes.binomial", AnalyzeBayesRelated = "analyze.bayes.related",
         AnalyzeBayesIndependent = "analyze.bayes.independent", AnalyzeBayesCorrelation = "analyze.bayes.correlation", AnalyzeBayesRegression = "analyze.bayes.regression", AnalyzeBayesAnova = "analyze.bayes.anova", AnalyzeKnn = "analyze.knn", AnalyzeAutoLinear = "analyze.autolinear", AnalyzeMiPatterns = "analyze.mi.patterns", AnalyzeMiImpute = "analyze.mi.impute", AnalyzeCatreg = "analyze.catreg", AnalyzeCatpca = "analyze.catpca", AnalyzeNaiveBayes = "analyze.naivebayes", AnalyzeMlp = "analyze.mlp", AnalyzeRbf = "analyze.rbf",
         AnalyzeCsSelect = "analyze.cs.select", AnalyzeCsPrepare = "analyze.cs.prepare", AnalyzeCsFrequencies = "analyze.cs.frequencies", AnalyzeCsDescriptives = "analyze.cs.descriptives", AnalyzeCsCrosstabs = "analyze.cs.crosstabs", AnalyzeCsRatios = "analyze.cs.ratios",
-        AnalyzeCsGlm = "analyze.cs.glm", AnalyzeCsLogistic = "analyze.cs.logistic", AnalyzeCsOrdinal = "analyze.cs.ordinal", AnalyzeCsCox = "analyze.cs.cox";
+        AnalyzeCsGlm = "analyze.cs.glm", AnalyzeCsLogistic = "analyze.cs.logistic", AnalyzeCsOrdinal = "analyze.cs.ordinal", AnalyzeCsCox = "analyze.cs.cox",
+        AnalyzeMca = "analyze.dimred.mca", AnalyzeLoglinLogit = "analyze.loglin.logit", AnalyzeBootstrap = "analyze.bootstrap";
 
     public const string GraphsChartBuilder = "graphs.builder", GraphsBar = "graphs.bar", GraphsLine = "graphs.line",
         GraphsPie = "graphs.pie", GraphsBoxplot = "graphs.boxplot", GraphsScatter = "graphs.scatter", GraphsHistogram = "graphs.histogram";
@@ -338,7 +339,7 @@ public static class MenuModel
             I("Mediation Analysis...", "Aracılık Analizi..."),
             M("L_oglinear", "_Loglineer",
                 I("_General...", "_Genel...", Cmd.AnalyzeLoglinGeneral),
-                I("_Logit...", "_Logit..."),
+                I("_Logit...", "_Logit...", Cmd.AnalyzeLoglinLogit),
                 I("_Model Selection...", "_Model Seçimi...", Cmd.AnalyzeLoglinModelSelection)),
             M("Neural Net_works", "Sinir _Ağları",
                 I("_Multilayer Perceptron...", "Çok Katmanlı _Algılayıcı...", Cmd.AnalyzeMlp),
@@ -357,7 +358,8 @@ public static class MenuModel
             M("_Dimension Reduction", "_Boyut Azaltma",
                 I("_Factor...", "_Faktör...", Cmd.AnalyzeFactor),
                 I("_Correspondence Analysis...", "_Uyum Analizi...", Cmd.AnalyzeCorrespondence),
-                I("_Optimal Scaling...", "_En İyi Ölçekleme...", Cmd.AnalyzeCatpca)),
+                I("_Optimal Scaling...", "_En İyi Ölçekleme...", Cmd.AnalyzeCatpca),
+                I("_Multiple Correspondence...", "Ç_oklu Uyum Analizi...", Cmd.AnalyzeMca)),
             M("Sc_ale", "Ö_lçek",
                 I("_Reliability Analysis...", "_Güvenilirlik Analizi...", Cmd.AnalyzeReliability),
                 I("_Weighted Kappa...", "_Ağırlıklı Kappa...", Cmd.AnalyzeWeightedKappa),
@@ -411,6 +413,7 @@ public static class MenuModel
                 I("_Logistic Regression...", "_Lojistik Regresyon...", Cmd.AnalyzeCsLogistic),
                 I("_Ordinal Regression...", "_Sıralı Regresyon...", Cmd.AnalyzeCsOrdinal),
                 I("Co_x Regression...", "Co_x Regresyonu...", Cmd.AnalyzeCsCox)),
+            I("_Bootstrapping...", "_Bootstrap...", Cmd.AnalyzeBootstrap),
             I("Simulation...", "Simülasyon..."),
             M("_Quality Control", "_Kalite Kontrol"),
             M("Spatial and Temporal Modeling", "Uzamsal ve Zamansal Modelleme"),
